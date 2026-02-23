@@ -104,12 +104,10 @@ const ReleasesSection = () => {
                     className="border border-primary/30 bg-surface transition-all duration-500 group-hover:-translate-y-4 group-hover:rotate-0 group-hover:shadow-[0_20px_60px_rgba(201,168,76,0.25)]"
                     style={{ width: 220, height: 220 }}
                   >
-                    <div className="w-full h-[140px]" style={{ background: release.gradient }}>
-                      {release.live && (
-                        <div className="w-full h-full flex items-end p-4">
-                          <span className="font-script text-primary text-2xl italic opacity-60">Lights</span>
-                        </div>
-                      )}
+                    <div className="w-full h-[140px] overflow-hidden" style={{ background: release.gradient }}>
+                      {release.live ? (
+                        <img src={anwarCover} alt="Anwar – Lights cover" className="w-full h-full object-cover" loading="lazy" />
+                      ) : null}
                     </div>
                     <div className="p-4">
                       <p className="font-editorial text-foreground text-sm">{release.artist}</p>
