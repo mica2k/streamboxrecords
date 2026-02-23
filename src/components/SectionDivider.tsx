@@ -1,0 +1,22 @@
+interface SectionDividerProps {
+  direction: 'left' | 'right';
+}
+
+const SectionDivider = ({ direction }: SectionDividerProps) => {
+  const text = '— STREAMBOX RECORDS — RHODE-SAINT-GENÈSE — BELGIQUE — 2025 — SBR —';
+
+  return (
+    <div className="w-full h-10 bg-background overflow-hidden flex items-center" aria-hidden="true">
+      <div className={direction === 'left' ? 'ticker-left' : 'ticker-right'} style={{ display: 'flex', whiteSpace: 'nowrap' }}>
+        <span className="font-ui text-[10px] tracking-[0.4em] uppercase text-primary/70 px-4">
+          {text}
+        </span>
+        <span className="font-ui text-[10px] tracking-[0.4em] uppercase text-primary/70 px-4">
+          {text}
+        </span>
+      </div>
+    </div>
+  );
+};
+
+export default SectionDivider;

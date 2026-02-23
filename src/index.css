@@ -71,6 +71,13 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
+  /* Custom cursor (fine pointer only) */
+  @media (pointer: fine) {
+    * {
+      cursor: none !important;
+    }
+  }
+
   /* Film grain overlay */
   body::before {
     content: '';
@@ -88,18 +95,45 @@
 }
 
 @layer components {
-  /* Scroll reveal */
-  .reveal {
+  /* ===== DATA-REVEAL SCROLL ANIMATION ===== */
+  [data-reveal] {
     opacity: 0;
-    transform: translateY(32px);
-    transition: opacity var(--transition-slow), transform var(--transition-slow);
+    transform: translateY(40px);
+    transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1), transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
   }
-  .reveal.visible {
+  [data-reveal].revealed {
     opacity: 1;
     transform: translateY(0);
   }
 
-  /* Marquee */
+  /* ===== CURSOR SPIN (4s) ===== */
+  @keyframes cursorSpin {
+    to { transform: rotate(360deg); }
+  }
+  .animate-cursor-spin {
+    animation: cursorSpin 4s linear infinite;
+  }
+
+  /* ===== VINYL SPIN (8s) ===== */
+  @keyframes vinylSpin {
+    to { transform: rotate(360deg) translateY(-50%); }
+  }
+  .animate-vinyl-spin {
+    animation: vinylSpin 8s linear infinite;
+    transform-origin: center center;
+  }
+
+  /* ===== BRUSH STROKE DRAW-ON ===== */
+  .brush-path {
+    stroke-dasharray: 2000;
+    stroke-dashoffset: 2000;
+    animation: drawStroke 2.5s ease-out 0.8s forwards;
+  }
+  @keyframes drawStroke {
+    to { stroke-dashoffset: 0; }
+  }
+
+  /* ===== MARQUEE (artists section) ===== */
   @keyframes marquee {
     0% { transform: translateX(0); }
     100% { transform: translateX(-50%); }
@@ -108,7 +142,23 @@
     animation: marquee 20s linear infinite;
   }
 
-  /* Scroll indicator pulse */
+  /* ===== TICKER DIVIDERS ===== */
+  @keyframes tickerLeft {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  @keyframes tickerRight {
+    from { transform: translateX(-50%); }
+    to { transform: translateX(0); }
+  }
+  .ticker-left {
+    animation: tickerLeft 20s linear infinite;
+  }
+  .ticker-right {
+    animation: tickerRight 20s linear infinite;
+  }
+
+  /* ===== SCROLL INDICATOR PULSE ===== */
   @keyframes scroll-pulse {
     0%, 100% { opacity: 0.3; transform: scaleY(1); }
     50% { opacity: 1; transform: scaleY(1.2); }
@@ -117,20 +167,20 @@
     animation: scroll-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
   }
 
-  /* Small caps utility */
+  /* ===== SMALL CAPS UTILITY ===== */
   .small-caps {
     font-variant: small-caps;
     text-transform: lowercase;
     letter-spacing: 0.2em;
   }
 
-  /* Gold underline active */
+  /* ===== LANG ACTIVE ===== */
   .lang-active {
     border-bottom: 1px solid hsl(var(--primary));
     padding-bottom: 2px;
   }
 
-  /* Nav scrolled state */
+  /* ===== NAV SCROLLED ===== */
   .nav-scrolled {
     border-bottom: 1px solid hsl(var(--border));
   }
@@ -151,4 +201,29 @@ html {
 ::selection {
   background: hsl(var(--primary) / 0.3);
   color: hsl(var(--foreground));
+}
+
+/* ===== PREFERS-REDUCED-MOTION ===== */
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] {
+    transform: none;
+    transition: opacity 0.2s ease;
+  }
+  [data-reveal].revealed {
+    opacity: 1;
+  }
+
+  .animate-cursor-spin,
+  .animate-vinyl-spin,
+  .animate-marquee,
+  .ticker-left,
+  .ticker-right,
+  .animate-scroll-pulse {
+    animation: none !important;
+  }
+
+  .brush-path {
+    animation: none !important;
+    stroke-dashoffset: 0;
+  }
 }
