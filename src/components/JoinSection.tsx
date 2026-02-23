@@ -1,0 +1,56 @@
+import { useState } from 'react';
+import { useLanguage } from '@/contexts/LanguageContext';
+
+const JoinSection = () => {
+  const { t } = useLanguage();
+  const [email, setEmail] = useState('');
+  const [sent, setSent] = useState(false);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (email) {
+      window.location.href = `mailto:contact@streamboxrecords.be?subject=Demo%20Submission&body=From:%20${encodeURIComponent(email)}`;
+      setSent(true);
+    }
+  };
+
+  return (
+    <section className="py-24 md:py-40 px-6 md:px-12" aria-label="Join SBR">
+      <div className="max-w-[700px] mx-auto text-center">
+        <h2 className="font-editorial font-bold text-foreground text-3xl md:text-5xl mb-4 reveal">
+          {t.join.heading}
+        </h2>
+        <p className="font-script text-primary text-2xl md:text-4xl mb-8 reveal">
+          {t.join.subheading}
+        </p>
+        <p className="font-ui font-light text-muted-foreground text-sm md:text-base leading-[1.8] mb-12 reveal">
+          {t.join.body}
+        </p>
+
+        {!sent ? (
+          <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-3 max-w-md mx-auto reveal">
+            <input
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder={t.join.placeholder}
+              aria-label="Email"
+              className="flex-1 bg-surface border border-border px-4 py-3 text-sm font-ui text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none transition-colors"
+            />
+            <button
+              type="submit"
+              className="bg-primary text-primary-foreground px-6 py-3 text-sm font-ui font-medium tracking-wide hover:opacity-90 transition-opacity"
+            >
+              {t.join.submit}
+            </button>
+          </form>
+        ) : (
+          <p className="text-primary font-ui text-sm reveal visible">✓ Message envoyé</p>
+        )}
+      </div>
+    </section>
+  );
+};
+
+export default JoinSection;
