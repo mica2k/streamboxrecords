@@ -1,0 +1,50 @@
+{
+  "nav": {
+    "about": "About",
+    "artists": "Artists",
+    "releases": "From the label",
+    "contact": "Contact"
+  },
+  "hero": {
+    "label": "STREAMBOX RECORDS — BELGIUM — 2025",
+    "line1": "MUSIC IS",
+    "line2": "a human story.",
+    "manifesto": "Where artists are shareholders."
+  },
+  "about": {
+    "sectionLabel": "THE LABEL",
+    "pullQuote": "We built the label we always wanted to sign to.",
+    "body": "Streambox Records is an independent music label based in Rhode-Saint-Genèse, Belgium. Founded in 2025, SBR is built on a simple but radical idea: artists are not products. At SBR, every artist becomes a co-shareholder of the label they help build. No extractive deals. No creative compromise. Just music made by humans, for humans.",
+    "card1Title": "Artist equity",
+    "card2Title": "Rhode-Saint-Genèse, Belgium",
+    "card3Title": "Founded in 2025"
+  },
+  "artists": {
+    "sectionTitle": "OUR ARTISTS",
+    "anwarBio": "Anwar makes music that lives in the silence between what you feel and what you say. His debut album Lights is available now — a record about finding yourself in the dark.",
+    "listenCta": "Listen to Lights →",
+    "marquee": "— LIGHTS — AVAILABLE NOW — STREAMBOX RECORDS — 2025 — ANWAR —"
+  },
+  "releases": {
+    "sectionTitle": "FROM THE LABEL",
+    "outNow": "OUT NOW",
+    "comingSoon": "COMING SOON",
+    "tba": "TO BE ANNOUNCED"
+  },
+  "join": {
+    "heading": "You make music.",
+    "subheading": "We make it matter.",
+    "body": "SBR is always listening. If you believe your voice deserves more than a streaming royalty — let's talk. You might not just sign with us. You might co-own us.",
+    "placeholder": "your@email.com",
+    "submit": "Send"
+  },
+  "footer": {
+    "addressLabel": "Address",
+    "tagline": "Where artists are shareholders",
+    "rights": "STREAMBOX RECORDS © 2025 — BELGIUM — ALL RIGHTS RESERVED"
+  },
+  "meta": {
+    "title": "Streambox Records | Independent Music Label — Belgium",
+    "description": "Streambox Records (SBR) is an independent music label based in Belgium. Artists are shareholders of the label."
+  }
+}

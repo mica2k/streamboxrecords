@@ -1,0 +1,50 @@
+{
+  "nav": {
+    "about": "Over ons",
+    "artists": "Artiesten",
+    "releases": "Van het label",
+    "contact": "Contact"
+  },
+  "hero": {
+    "label": "STREAMBOX RECORDS — BELGIË — 2025",
+    "line1": "MUZIEK IS",
+    "line2": "een menselijk verhaal.",
+    "manifesto": "Waar artiesten aandeelhouder zijn."
+  },
+  "about": {
+    "sectionLabel": "HET LABEL",
+    "pullQuote": "We bouwden het label waar we zelf hadden willen tekenen.",
+    "body": "Streambox Records is een onafhankelijk muziekelabel gevestigd in Rhode-Sint-Genesius, België. Opgericht in 2025, is SBR gebouwd op een eenvoudig maar radicaal idee: artiesten zijn geen producten. Bij SBR wordt elke artiest mede-aandeelhouder van het label dat hij mee helpt bouwen. Geen uitbuitende contracten. Geen creatief compromis. Gewoon muziek gemaakt door mensen, voor mensen.",
+    "card1Title": "Artiest-aandeelhouderschap",
+    "card2Title": "Rhode-Sint-Genesius, België",
+    "card3Title": "Opgericht in 2025"
+  },
+  "artists": {
+    "sectionTitle": "ONZE ARTIESTEN",
+    "anwarBio": "Anwar maakt muziek die leeft in de stilte tussen wat je voelt en wat je zegt. Zijn debuutalbum Lights is nu beschikbaar — een plaat over het vinden van jezelf in het donker.",
+    "listenCta": "Luister naar Lights →",
+    "marquee": "— LIGHTS — NU BESCHIKBAAR — STREAMBOX RECORDS — 2025 — ANWAR —"
+  },
+  "releases": {
+    "sectionTitle": "VAN HET LABEL",
+    "outNow": "BESCHIKBAAR",
+    "comingSoon": "BINNENKORT",
+    "tba": "NOG AAN TE KONDIGEN"
+  },
+  "join": {
+    "heading": "Jij maakt muziek.",
+    "subheading": "Wij zorgen dat het telt.",
+    "body": "SBR luistert altijd. Als jij gelooft dat je stem meer verdient dan een streamingvergoeding — laten we praten. Je tekent misschien niet alleen bij ons. Je bezit misschien een deel van ons.",
+    "placeholder": "jouw@email.com",
+    "submit": "Versturen"
+  },
+  "footer": {
+    "addressLabel": "Adres",
+    "tagline": "Waar artiesten aandeelhouder zijn",
+    "rights": "STREAMBOX RECORDS © 2025 — BELGIË — ALLE RECHTEN VOORBEHOUDEN"
+  },
+  "meta": {
+    "title": "Streambox Records | Onafhankelijk Muziekelabel — België",
+    "description": "Streambox Records (SBR) is een onafhankelijk muziekelabel in België. Artiesten zijn aandeelhouders van het label."
+  }
+}
