@@ -131,11 +131,9 @@ const ReleasesSection = () => {
             {releases.map((release, i) => (
               <article key={i} data-reveal>
                 <div className="aspect-square mb-3 overflow-hidden" style={{ background: release.gradient }}>
-                  {release.live && (
-                    <div className="w-full h-full flex items-end p-4">
-                      <span className="font-script text-primary text-xl italic opacity-60">Lights</span>
-                    </div>
-                  )}
+                  {release.live ? (
+                    <img src={anwarCover} alt="Anwar – Lights cover" className="w-full h-full object-cover" loading="lazy" />
+                  ) : null}
                 </div>
                 <p className="font-editorial text-foreground text-sm">{release.artist}</p>
                 <p className="font-ui text-primary italic text-xs mt-1">{release.title}</p>

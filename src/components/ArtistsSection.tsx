@@ -13,10 +13,7 @@ const ArtistsSection = () => {
         <div className="grid md:grid-cols-2 gap-0" data-reveal>
           {/* Left: editorial photo placeholder */}
           <div className="relative aspect-[4/5] md:aspect-auto overflow-hidden">
-            <div
-              className="absolute inset-0"
-              style={{ background: 'linear-gradient(135deg, #1a1209 0%, #2a1f0a 40%, #1a1510 100%)' }}
-            />
+            <img src={anwarCover} alt="Anwar – Lights" className="absolute inset-0 w-full h-full object-cover" loading="lazy" />
             <div className="absolute bottom-6 left-6 md:bottom-10 md:left-10 z-10">
               <h2 className="font-editorial font-black text-foreground text-[15vw] md:text-[6vw] leading-[0.85] tracking-tight">
                 ANWAR
