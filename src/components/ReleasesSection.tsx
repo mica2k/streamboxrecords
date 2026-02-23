@@ -1,5 +1,6 @@
 import { useRef, useState, useEffect } from 'react';
 import { useLanguage } from '@/contexts/LanguageContext';
+import anwarCover from '@/assets/anwar-lights-cover.jpg';
 
 const fanTransforms = [
   { rotate: -6, x: -180 },

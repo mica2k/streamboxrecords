@@ -1,4 +1,5 @@
 import { useLanguage } from '@/contexts/LanguageContext';
+import anwarCover from '@/assets/anwar-lights-cover.jpg';
 
 const ArtistsSection = () => {
   const { t } = useLanguage();
