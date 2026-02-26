@@ -30,7 +30,7 @@ const HeroSection = () => {
       {/* Subtle diagonal gradient */}
       <div className="absolute inset-0 bg-gradient-to-br from-background via-background to-card opacity-50" />
 
-      <div className="relative z-10 max-w-[1200px] w-full">
+      <div className="relative z-10 max-w-[1200px] w-full" style={{ transform: `translateY(${parallaxY}px)`, willChange: 'transform' }}>
         {/* Label */}
         <p className="small-caps text-primary text-[0.65rem] md:text-xs tracking-[0.3em] mb-8 md:mb-12" data-reveal>
           {t.hero.label}
