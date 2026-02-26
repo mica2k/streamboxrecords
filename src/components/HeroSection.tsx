@@ -1,10 +1,12 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useLanguage } from '@/contexts/LanguageContext';
 
 const HeroSection = () => {
   const { t } = useLanguage();
   const [showText, setShowText] = useState(false);
   const [vinylFalling, setVinylFalling] = useState(false);
+  const heroRef = useRef<HTMLElement>(null);
+  const [parallaxY, setParallaxY] = useState(0);
 
   // Brush stroke: show filled text after draw animation completes (0.8s delay + 2.5s animation)
   useEffect(() => {
@@ -12,21 +14,23 @@ const HeroSection = () => {
     return () => clearTimeout(timer);
   }, []);
 
-  // Vinyl: fall away on scroll past 70% of viewport
+  // Vinyl fall + parallax
   useEffect(() => {
     const onScroll = () => {
-      setVinylFalling(window.scrollY > window.innerHeight * 0.7);
+      const sy = window.scrollY;
+      setVinylFalling(sy > window.innerHeight * 0.7);
+      setParallaxY(sy * 0.3);
     };
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
   return (
-    <section className="relative min-h-[100dvh] flex items-center justify-center px-6 md:px-12 overflow-hidden" aria-label="Hero">
+    <section ref={heroRef} className="relative min-h-[100dvh] flex items-center justify-center px-6 md:px-12 overflow-hidden" aria-label="Hero">
       {/* Subtle diagonal gradient */}
       <div className="absolute inset-0 bg-gradient-to-br from-background via-background to-card opacity-50" />
 
-      <div className="relative z-10 max-w-[1200px] w-full">
+      <div className="relative z-10 max-w-[1200px] w-full" style={{ transform: `translateY(${parallaxY}px)`, willChange: 'transform' }}>
         {/* Label */}
         <p className="small-caps text-primary text-[0.65rem] md:text-xs tracking-[0.3em] mb-8 md:mb-12" data-reveal>
           {t.hero.label}

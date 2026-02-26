@@ -40,9 +40,9 @@ const JoinSection = () => {
             />
             <button
               type="submit"
-              className="bg-primary text-primary-foreground px-6 py-3 text-sm font-ui font-medium tracking-wide hover:opacity-90 transition-opacity"
+              className="relative overflow-hidden bg-primary text-primary-foreground px-6 py-3 text-sm font-ui font-medium tracking-wide group/submit transition-all duration-300 hover:shadow-[0_0_30px_rgba(201,168,76,0.3)]"
             >
-              {t.join.submit}
+              <span className="relative z-10">{t.join.submit}</span>
             </button>
           </form>
         ) : (

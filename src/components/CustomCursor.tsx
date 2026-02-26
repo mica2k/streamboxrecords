@@ -1,16 +1,39 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 
 const CustomCursor = () => {
-  const [pos, setPos] = useState({ x: -100, y: -100 });
+  const dotRef = useRef<HTMLDivElement>(null);
+  const ringRef = useRef<HTMLDivElement>(null);
+  const pos = useRef({ x: -100, y: -100 });
+  const ringPos = useRef({ x: -100, y: -100 });
   const [hovering, setHovering] = useState(false);
+  const [clicking, setClicking] = useState(false);
   const [isCoarse, setIsCoarse] = useState(true);
+  const rafId = useRef<number>(0);
+
+  const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+
+  const animate = useCallback(() => {
+    ringPos.current.x = lerp(ringPos.current.x, pos.current.x, 0.15);
+    ringPos.current.y = lerp(ringPos.current.y, pos.current.y, 0.15);
+
+    if (dotRef.current) {
+      dotRef.current.style.transform = `translate(${pos.current.x}px, ${pos.current.y}px) translate(-50%, -50%)`;
+    }
+    if (ringRef.current) {
+      ringRef.current.style.transform = `translate(${ringPos.current.x}px, ${ringPos.current.y}px) translate(-50%, -50%) scale(${hovering ? 1.8 : clicking ? 0.8 : 1})`;
+    }
+
+    rafId.current = requestAnimationFrame(animate);
+  }, [hovering, clicking]);
 
   useEffect(() => {
     const coarse = window.matchMedia('(pointer: coarse)').matches;
     setIsCoarse(coarse);
     if (coarse) return;
 
-    const onMove = (e: MouseEvent) => setPos({ x: e.clientX, y: e.clientY });
+    const onMove = (e: MouseEvent) => {
+      pos.current = { x: e.clientX, y: e.clientY };
+    };
 
     const onOver = (e: MouseEvent) => {
       const target = e.target as HTMLElement;
@@ -26,46 +49,66 @@ const CustomCursor = () => {
       }
     };
 
+    const onDown = () => setClicking(true);
+    const onUp = () => setClicking(false);
+
     window.addEventListener('mousemove', onMove, { passive: true });
     document.addEventListener('mouseover', onOver, { passive: true });
     document.addEventListener('mouseout', onOut, { passive: true });
+    window.addEventListener('mousedown', onDown);
+    window.addEventListener('mouseup', onUp);
+
+    rafId.current = requestAnimationFrame(animate);
 
     return () => {
       window.removeEventListener('mousemove', onMove);
       document.removeEventListener('mouseover', onOver);
       document.removeEventListener('mouseout', onOut);
+      window.removeEventListener('mousedown', onDown);
+      window.removeEventListener('mouseup', onUp);
+      cancelAnimationFrame(rafId.current);
     };
-  }, []);
+  }, [animate]);
 
   if (isCoarse) return null;
 
   return (
-    <div
-      className="fixed pointer-events-none z-[99999]"
-      style={{ left: pos.x, top: pos.y, transform: 'translate(-50%, -50%)' }}
-    >
-      <div className={`transition-transform duration-200 ${hovering ? 'scale-[1.4]' : 'scale-100'}`}>
-        <svg width="24" height="24" viewBox="0 0 24 24" className="animate-cursor-spin" aria-hidden="true">
-          <circle cx="12" cy="12" r="11" fill="#0D0D0D" stroke="#1a1a1a" strokeWidth="0.5" />
-          <circle cx="12" cy="12" r="9" fill="none" stroke="#2a2a2a" strokeWidth="0.4" />
-          <circle cx="12" cy="12" r="7" fill="none" stroke="#2a2a2a" strokeWidth="0.4" />
-          <circle cx="12" cy="12" r="5" fill="none" stroke="#2a2a2a" strokeWidth="0.4" />
-          <circle cx="12" cy="12" r="3" fill="#C9A84C" />
-          <text x="12" y="13.5" textAnchor="middle" fill="white" fontSize="3" fontFamily="Inter, sans-serif" fontWeight="700">SBR</text>
-        </svg>
-        {hovering && (
-          <svg
-            width="14" height="14" viewBox="0 0 14 14"
-            className="absolute -top-1 -right-2"
-            style={{ transform: 'rotate(45deg)' }}
-            aria-hidden="true"
-          >
-            <line x1="2" y1="14" x2="10" y2="4" stroke="#C9A84C" strokeWidth="1.5" strokeLinecap="round" />
-            <circle cx="10" cy="4" r="1.5" fill="none" stroke="#C9A84C" strokeWidth="1" />
-          </svg>
-        )}
+    <>
+      {/* Dot — follows instantly */}
+      <div
+        ref={dotRef}
+        className="fixed top-0 left-0 pointer-events-none z-[99999]"
+        style={{ willChange: 'transform' }}
+      >
+        <div
+          className="rounded-full bg-primary"
+          style={{
+            width: 8,
+            height: 8,
+            transition: 'width 0.2s, height 0.2s',
+            ...(hovering ? { width: 6, height: 6 } : {}),
+          }}
+        />
       </div>
-    </div>
+
+      {/* Ring — trails behind with lerp */}
+      <div
+        ref={ringRef}
+        className="fixed top-0 left-0 pointer-events-none z-[99998]"
+        style={{ willChange: 'transform' }}
+      >
+        <div
+          className="rounded-full border border-primary/60"
+          style={{
+            width: 40,
+            height: 40,
+            transition: 'border-color 0.3s, opacity 0.3s',
+            mixBlendMode: 'difference',
+            ...(hovering ? { borderColor: 'hsl(42, 50%, 54%)' } : {}),
+          }}
+        />
+      </div>
+    </>
   );
 };
 

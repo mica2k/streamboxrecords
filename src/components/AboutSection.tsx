@@ -76,10 +76,10 @@ const AboutSection = () => {
             {valueCards.map((card, i) => (
               <div
                 key={i}
-                className="border border-primary/30 bg-background/50 p-8 flex flex-col items-center text-center gap-4 hover:border-primary transition-colors duration-500"
+                className="border border-primary/30 bg-background/50 p-8 flex flex-col items-center text-center gap-4 hover:border-primary hover:-translate-y-2 transition-all duration-500 group"
                 data-reveal
               >
-                <span className="text-primary">{card.icon}</span>
+                <span className="text-primary transition-transform duration-500 group-hover:scale-110">{card.icon}</span>
                 <h3 className="font-ui text-sm text-foreground small-caps tracking-[0.15em]">{card.title}</h3>
               </div>
             ))}
@@ -135,10 +135,10 @@ const AboutSection = () => {
           {valueCards.map((card, i) => (
             <div
               key={i}
-              className="border border-primary/30 bg-background/50 p-8 flex flex-col items-center text-center gap-4 hover:border-primary transition-colors duration-500"
+              className="border border-primary/30 bg-background/50 p-8 flex flex-col items-center text-center gap-4 hover:border-primary hover:-translate-y-2 transition-all duration-500 group"
               data-reveal
             >
-              <span className="text-primary">{card.icon}</span>
+              <span className="text-primary transition-transform duration-500 group-hover:scale-110">{card.icon}</span>
               <h3 className="font-ui text-sm text-foreground small-caps tracking-[0.15em]">{card.title}</h3>
             </div>
           ))}

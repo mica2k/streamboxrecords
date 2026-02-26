@@ -11,14 +11,20 @@ const ArtistsSection = () => {
 
         {/* Anwar spotlight */}
         <div className="grid md:grid-cols-2 gap-0" data-reveal>
-          {/* Left: editorial photo placeholder */}
-          <div className="relative aspect-[4/5] md:aspect-auto overflow-hidden">
-            <img src={anwarCover} alt="Anwar – Lights" className="absolute inset-0 w-full h-full object-cover" loading="lazy" />
+          {/* Left: editorial photo */}
+          <div className="relative aspect-[4/5] md:aspect-auto overflow-hidden group">
+            <img
+              src={anwarCover}
+              alt="Anwar – Lights"
+              className="absolute inset-0 w-full h-full object-cover transition-transform duration-[1.2s] ease-out group-hover:scale-105"
+              loading="lazy"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-background/80 via-background/20 to-transparent" />
             <div className="absolute bottom-6 left-6 md:bottom-10 md:left-10 z-10">
               <h2 className="font-editorial font-black text-foreground text-[15vw] md:text-[6vw] leading-[0.85] tracking-tight">
                 ANWAR
               </h2>
-              <div className="w-20 h-[2px] bg-primary mt-3 mb-3" />
+              <div className="w-20 h-[2px] bg-primary mt-3 mb-3 origin-left transition-transform duration-700 group-hover:scale-x-150" />
               <p className="font-script text-primary text-2xl md:text-3xl italic">Lights</p>
             </div>
           </div>
@@ -30,10 +36,13 @@ const ArtistsSection = () => {
             </p>
             <a
               href="#"
-              className="inline-flex self-start items-center border border-primary text-primary px-6 py-3 text-sm font-ui tracking-wide hover:bg-primary hover:text-primary-foreground transition-all duration-500"
+              className="inline-flex self-start items-center border border-primary text-primary px-6 py-3 text-sm font-ui tracking-wide group/btn relative overflow-hidden transition-colors duration-500"
               aria-label={t.artists.listenCta}
             >
-              {t.artists.listenCta}
+              <span className="absolute inset-0 bg-primary translate-y-full group-hover/btn:translate-y-0 transition-transform duration-500 ease-out" />
+              <span className="relative z-10 group-hover/btn:text-primary-foreground transition-colors duration-500">
+                {t.artists.listenCta}
+              </span>
             </a>
           </div>
         </div>

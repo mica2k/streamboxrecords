@@ -101,7 +101,7 @@ const ReleasesSection = () => {
                   }}
                 >
                   <div
-                    className="border border-primary/30 bg-surface transition-all duration-500 group-hover:-translate-y-4 group-hover:rotate-0 group-hover:shadow-[0_20px_60px_rgba(201,168,76,0.25)]"
+                    className="border border-primary/30 bg-surface transition-all duration-700 ease-out group-hover:-translate-y-4 group-hover:rotate-0 group-hover:shadow-[0_20px_60px_rgba(201,168,76,0.2)] group-hover:border-primary/60"
                     style={{ width: 220, height: 220 }}
                   >
                     <div className="w-full h-[140px] overflow-hidden" style={{ background: release.gradient }}>
