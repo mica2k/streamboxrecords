@@ -16,7 +16,7 @@ export default {
       fontFamily: {
         editorial: ['Playfair Display', 'Georgia', 'serif'],
         ui: ['Inter', 'system-ui', 'sans-serif'],
-        script: ['Pinyon Script', 'cursive'],
+        script: ['Cormorant Garamond', 'Playfair Display', 'serif'],
       },
       colors: {
         border: "hsl(var(--border))",

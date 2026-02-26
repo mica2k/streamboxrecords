@@ -75,7 +75,7 @@ const HeroSection = () => {
         <div className="w-[40%] h-px bg-primary mb-8" data-reveal />
 
         {/* Manifesto line */}
-        <p className="small-caps text-muted-foreground text-xs md:text-sm font-ui font-light tracking-[0.15em]" data-reveal>
+        <p className="small-caps text-muted-foreground text-sm md:text-base font-ui font-light tracking-[0.15em]" data-reveal>
           {t.hero.manifesto}
         </p>
 

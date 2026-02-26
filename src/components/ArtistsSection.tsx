@@ -31,7 +31,7 @@ const ArtistsSection = () => {
 
           {/* Right: bio + CTA */}
           <div className="bg-surface p-8 md:p-12 flex flex-col justify-center">
-            <p className="font-ui font-light text-foreground leading-[1.8] text-sm md:text-base mb-8">
+            <p className="font-ui font-light text-foreground leading-[1.9] text-base md:text-lg mb-10">
               {t.artists.anwarBio}
             </p>
             <a
