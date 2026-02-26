@@ -5,6 +5,8 @@ const HeroSection = () => {
   const { t } = useLanguage();
   const [showText, setShowText] = useState(false);
   const [vinylFalling, setVinylFalling] = useState(false);
+  const heroRef = useRef<HTMLElement>(null);
+  const [parallaxY, setParallaxY] = useState(0);
 
   // Brush stroke: show filled text after draw animation completes (0.8s delay + 2.5s animation)
   useEffect(() => {
