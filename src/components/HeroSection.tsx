@@ -14,10 +14,12 @@ const HeroSection = () => {
     return () => clearTimeout(timer);
   }, []);
 
-  // Vinyl: fall away on scroll past 70% of viewport
+  // Vinyl fall + parallax
   useEffect(() => {
     const onScroll = () => {
-      setVinylFalling(window.scrollY > window.innerHeight * 0.7);
+      const sy = window.scrollY;
+      setVinylFalling(sy > window.innerHeight * 0.7);
+      setParallaxY(sy * 0.3);
     };
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
