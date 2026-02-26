@@ -12,7 +12,7 @@ const ArtistsSection = () => {
         {/* Anwar spotlight */}
         <div className="grid md:grid-cols-2 gap-0" data-reveal>
           {/* Left: editorial photo */}
-          <div className="relative aspect-[4/5] md:aspect-auto overflow-hidden group">
+          <div className="relative aspect-[3/4] md:aspect-auto md:min-h-[600px] overflow-hidden group">
             <img
               src={anwarCover}
               alt="Anwar – Lights"
