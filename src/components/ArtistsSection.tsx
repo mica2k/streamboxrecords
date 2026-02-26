@@ -12,7 +12,7 @@ const ArtistsSection = () => {
         {/* Anwar spotlight */}
         <div className="grid md:grid-cols-2 gap-0" data-reveal>
           {/* Left: editorial photo */}
-          <div className="relative aspect-[4/5] md:aspect-auto overflow-hidden group">
+          <div className="relative aspect-[3/4] md:aspect-auto md:min-h-[600px] overflow-hidden group">
             <img
               src={anwarCover}
               alt="Anwar – Lights"
@@ -31,7 +31,7 @@ const ArtistsSection = () => {
 
           {/* Right: bio + CTA */}
           <div className="bg-surface p-8 md:p-12 flex flex-col justify-center">
-            <p className="font-ui font-light text-foreground leading-[1.8] text-sm md:text-base mb-8">
+            <p className="font-ui font-light text-foreground leading-[1.9] text-base md:text-lg mb-10">
               {t.artists.anwarBio}
             </p>
             <a

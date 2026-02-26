@@ -5,32 +5,32 @@
 @layer base {
   :root {
     /* SBR Design System */
-    --background: 0 0% 5.1%;
-    --foreground: 40 20% 93%;
+    --background: 0 0% 2.5%;
+    --foreground: 40 15% 92%;
 
-    --card: 0 0% 7.8%;
-    --card-foreground: 40 20% 93%;
+    --card: 0 0% 5%;
+    --card-foreground: 40 15% 92%;
 
-    --popover: 0 0% 7.8%;
-    --popover-foreground: 40 20% 93%;
+    --popover: 0 0% 5%;
+    --popover-foreground: 40 15% 92%;
 
     --primary: 42 50% 54%;
-    --primary-foreground: 0 0% 5.1%;
+    --primary-foreground: 0 0% 2.5%;
 
-    --secondary: 0 0% 7.8%;
-    --secondary-foreground: 40 20% 93%;
+    --secondary: 0 0% 5%;
+    --secondary-foreground: 40 15% 92%;
 
-    --muted: 0 0% 16.5%;
-    --muted-foreground: 30 5% 52%;
+    --muted: 0 0% 12%;
+    --muted-foreground: 30 5% 48%;
 
     --accent: 42 50% 54%;
-    --accent-foreground: 0 0% 5.1%;
+    --accent-foreground: 0 0% 2.5%;
 
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 210 40% 98%;
 
-    --border: 0 0% 16.5%;
-    --input: 0 0% 16.5%;
+    --border: 0 0% 12%;
+    --input: 0 0% 12%;
     --ring: 42 50% 54%;
 
     --radius: 0px;
@@ -38,23 +38,23 @@
     /* SBR Custom tokens */
     --color-gold: 42 50% 54%;
     --color-gold-light: 40 58% 68%;
-    --color-surface: 0 0% 7.8%;
+    --color-surface: 0 0% 5%;
     --color-text-muted: 30 5% 52%;
 
     --font-editorial: 'Playfair Display', Georgia, serif;
     --font-ui: 'Inter', system-ui, sans-serif;
-    --font-script: 'Pinyon Script', cursive;
+    --font-script: 'Cormorant Garamond', 'Playfair Display', serif;
 
     --transition-slow: 800ms cubic-bezier(0.16, 1, 0.3, 1);
     --transition-med: 400ms cubic-bezier(0.16, 1, 0.3, 1);
 
-    --sidebar-background: 0 0% 5.1%;
-    --sidebar-foreground: 40 20% 93%;
+    --sidebar-background: 0 0% 2.5%;
+    --sidebar-foreground: 40 15% 92%;
     --sidebar-primary: 42 50% 54%;
-    --sidebar-primary-foreground: 0 0% 5.1%;
-    --sidebar-accent: 0 0% 7.8%;
-    --sidebar-accent-foreground: 40 20% 93%;
-    --sidebar-border: 0 0% 16.5%;
+    --sidebar-primary-foreground: 0 0% 2.5%;
+    --sidebar-accent: 0 0% 5%;
+    --sidebar-accent-foreground: 40 15% 92%;
+    --sidebar-border: 0 0% 12%;
     --sidebar-ring: 42 50% 54%;
   }
 }

@@ -17,13 +17,13 @@ const JoinSection = () => {
   return (
     <section className="py-24 md:py-40 px-6 md:px-12" aria-label="Join SBR">
       <div className="max-w-[700px] mx-auto text-center">
-        <h2 className="font-editorial font-bold text-foreground text-3xl md:text-5xl mb-4" data-reveal>
+        <h2 className="font-editorial font-bold text-foreground text-4xl md:text-6xl mb-4" data-reveal>
           {t.join.heading}
         </h2>
-        <p className="font-script text-primary text-2xl md:text-4xl mb-8" data-reveal>
+        <p className="font-script text-primary text-2xl md:text-4xl mb-8 italic" data-reveal>
           {t.join.subheading}
         </p>
-        <p className="font-ui font-light text-muted-foreground text-sm md:text-base leading-[1.8] mb-12" data-reveal>
+        <p className="font-ui font-light text-muted-foreground text-base md:text-lg leading-[1.9] mb-12" data-reveal>
           {t.join.body}
         </p>
 

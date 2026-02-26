@@ -39,12 +39,12 @@ const ReleasesSection = () => {
       gradient: 'linear-gradient(135deg, #1a1209 0%, #2a1f0a 60%, #3a2f1a 100%)',
     },
     {
-      artist: '???',
-      title: t.releases.tba,
+      artist: 'Anwar',
+      title: 'Lights',
       year: '2025',
-      status: t.releases.comingSoon,
-      live: false,
-      gradient: 'linear-gradient(135deg, #0f0f0f 0%, #1a1a1a 100%)',
+      status: t.releases.outNow,
+      live: true,
+      gradient: 'linear-gradient(135deg, #1a1209 0%, #2a1f0a 60%, #3a2f1a 100%)',
     },
     {
       artist: '???',
@@ -52,7 +52,7 @@ const ReleasesSection = () => {
       year: '2025',
       status: t.releases.comingSoon,
       live: false,
-      gradient: 'linear-gradient(135deg, #0f0f0f 0%, #1a1a1a 100%)',
+      gradient: 'linear-gradient(135deg, #080808 0%, #111 100%)',
     },
     {
       artist: '???',
@@ -60,7 +60,7 @@ const ReleasesSection = () => {
       year: '2026',
       status: t.releases.comingSoon,
       live: false,
-      gradient: 'linear-gradient(135deg, #111 0%, #1a1a1a 100%)',
+      gradient: 'linear-gradient(135deg, #080808 0%, #111 100%)',
     },
   ];
 

@@ -68,7 +68,7 @@ const AboutSection = () => {
             </blockquote>
           </div>
           {textBlocks.map((text, i) => (
-            <p key={i} className="font-ui font-light text-foreground leading-[1.8] text-sm mb-6" data-reveal>
+            <p key={i} className="font-ui font-light text-foreground leading-[1.9] text-base mb-6" data-reveal>
               {text}
             </p>
           ))}
@@ -114,7 +114,7 @@ const AboutSection = () => {
               {textBlocks.map((text, i) => (
                 <p
                   key={i}
-                  className="absolute inset-0 flex items-center font-ui font-light text-foreground leading-[1.8] text-base"
+                  className="absolute inset-0 flex items-center font-ui font-light text-foreground leading-[1.9] text-lg"
                   style={{
                     opacity: activeBlock === i ? 1 : 0,
                     transform: `translateY(${activeBlock === i ? 0 : 30}px)`,

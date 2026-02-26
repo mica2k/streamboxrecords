@@ -32,7 +32,7 @@ const HeroSection = () => {
 
       <div className="relative z-10 max-w-[1200px] w-full" style={{ transform: `translateY(${parallaxY}px)`, willChange: 'transform' }}>
         {/* Label */}
-        <p className="small-caps text-primary text-[0.65rem] md:text-xs tracking-[0.3em] mb-8 md:mb-12" data-reveal>
+        <p className="small-caps text-primary text-xs md:text-sm tracking-[0.3em] mb-8 md:mb-12" data-reveal>
           {t.hero.label}
         </p>
 
@@ -75,7 +75,7 @@ const HeroSection = () => {
         <div className="w-[40%] h-px bg-primary mb-8" data-reveal />
 
         {/* Manifesto line */}
-        <p className="small-caps text-muted-foreground text-xs md:text-sm font-ui font-light tracking-[0.15em]" data-reveal>
+        <p className="small-caps text-muted-foreground text-sm md:text-base font-ui font-light tracking-[0.15em]" data-reveal>
           {t.hero.manifesto}
         </p>
 

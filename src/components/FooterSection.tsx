@@ -10,7 +10,7 @@ const FooterSection = () => {
           {/* Address */}
           <div>
             <p className="small-caps text-primary text-[0.65rem] tracking-[0.2em] mb-4">{t.footer.addressLabel}</p>
-            <address className="font-ui font-light text-sm text-foreground not-italic leading-relaxed">
+            <address className="font-ui font-light text-base text-foreground not-italic leading-relaxed">
               Streambox Records / Streambox SRL<br />
               Rue de la Station 141<br />
               Rhode-Saint-Genèse, Belgique
