@@ -68,7 +68,7 @@ const AboutSection = () => {
             </blockquote>
           </div>
           {textBlocks.map((text, i) => (
-            <p key={i} className="font-ui font-light text-foreground leading-[1.8] text-sm mb-6" data-reveal>
+            <p key={i} className="font-ui font-light text-foreground leading-[1.9] text-base mb-6" data-reveal>
               {text}
             </p>
           ))}
