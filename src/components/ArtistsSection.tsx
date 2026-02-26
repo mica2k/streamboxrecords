@@ -36,10 +36,13 @@ const ArtistsSection = () => {
             </p>
             <a
               href="#"
-              className="inline-flex self-start items-center border border-primary text-primary px-6 py-3 text-sm font-ui tracking-wide hover:bg-primary hover:text-primary-foreground transition-all duration-500"
+              className="inline-flex self-start items-center border border-primary text-primary px-6 py-3 text-sm font-ui tracking-wide group/btn relative overflow-hidden transition-colors duration-500"
               aria-label={t.artists.listenCta}
             >
-              {t.artists.listenCta}
+              <span className="absolute inset-0 bg-primary translate-y-full group-hover/btn:translate-y-0 transition-transform duration-500 ease-out" />
+              <span className="relative z-10 group-hover/btn:text-primary-foreground transition-colors duration-500">
+                {t.artists.listenCta}
+              </span>
             </a>
           </div>
         </div>
