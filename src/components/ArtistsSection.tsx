@@ -1,4 +1,5 @@
 import { useLanguage } from '@/contexts/LanguageContext';
+import { Link } from 'react-router-dom';
 import anwarCover from '@/assets/anwar-lights-cover.jpg';
 
 const ArtistsSection = () => {
@@ -45,6 +46,17 @@ const ArtistsSection = () => {
               </span>
             </a>
           </div>
+        </div>
+
+        {/* Link to artists page */}
+        <div className="mt-10 text-right" data-reveal>
+          <Link
+            to="/artists"
+            className="inline-flex items-center font-ui text-sm text-primary hover:text-foreground transition-colors duration-300 tracking-wide group/link"
+          >
+            <span>{t.artists.discoverAll}</span>
+            <span className="ml-2 transition-transform duration-300 group-hover/link:translate-x-1">→</span>
+          </Link>
         </div>
 
         {/* Marquee */}

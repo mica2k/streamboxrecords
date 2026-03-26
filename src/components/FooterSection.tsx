@@ -1,4 +1,5 @@
 import { useLanguage } from '@/contexts/LanguageContext';
+import { Link } from 'react-router-dom';
 
 const FooterSection = () => {
   const { t } = useLanguage();
@@ -67,10 +68,16 @@ const FooterSection = () => {
         </div>
 
         {/* Bottom bar */}
-        <div className="border-t border-border pt-6">
-          <p className="font-ui text-[0.6rem] text-muted-foreground tracking-[0.2em] text-center uppercase">
+        <div className="border-t border-border pt-6 flex items-center justify-between">
+          <p className="font-ui text-[0.6rem] text-muted-foreground tracking-[0.2em] uppercase">
             {t.footer.rights}
           </p>
+          <Link
+            to="/investors"
+            className="font-ui text-[0.55rem] text-muted-foreground/40 hover:text-muted-foreground tracking-[0.15em] uppercase transition-colors duration-300"
+          >
+            {t.nav.investors}
+          </Link>
         </div>
       </div>
     </footer>

@@ -26,7 +26,6 @@ const Navbar = () => {
   const homeAnchors = isHome
     ? [
         { href: '#about', label: t.nav.about },
-        { href: '#artists', label: t.nav.artists },
         { href: '#releases', label: t.nav.releases },
         { href: '#contact', label: t.nav.contact },
       ]
@@ -36,7 +35,6 @@ const Navbar = () => {
     { to: '/vision', label: t.nav.vision },
     { to: '/artists', label: t.nav.artistsPage },
     { to: '/team', label: t.nav.team },
-    { to: '/investors', label: t.nav.investors },
   ];
 
   return (
