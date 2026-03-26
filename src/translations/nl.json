@@ -3,7 +3,11 @@
     "about": "Over ons",
     "artists": "Artiesten",
     "releases": "Van het label",
-    "contact": "Contact"
+    "contact": "Contact",
+    "vision": "Onze Visie",
+    "artistsPage": "Onze Artiesten",
+    "team": "Het Team",
+    "investors": "Investeerders"
   },
   "hero": {
     "label": "STREAMBOX RECORDS — BELGIË — 2025",
@@ -48,5 +52,39 @@
   "meta": {
     "title": "Streambox Records | Onafhankelijk Muziekelabel — België",
     "description": "Streambox Records (SBR) is een onafhankelijk muziekelabel in België. Artiesten staan centraal bij het label."
+  },
+  "ethos": {
+    "title": "Streambox Records, 2025 en verder",
+    "p1": "De creatieve geesten. De buitenbeentjes. De vastberadenen. De onvermoeibaaren. De onafhankelijke denkers. De strijders en de echte gelovigen.",
+    "p2": "Dit zijn de artiesten met wie we samenwerken. Ze zijn extreem zeldzaam. En we zijn enthousiast als we ze vinden.",
+    "p3": "We beginnen vroeg — soms wanneer een project niet meer is dan een idee. We weten dat deze cruciale eerste beslissingen een exponentiële invloed kunnen hebben op de curve van een carrière.",
+    "p4": "Onze stijl is niet voor iedereen. We duwen als we potentieel zien. We zijn direct. Sommigen houden niet van onze aanpak. De meesten die ons kennen wel.",
+    "p5": "Ons team weerspiegelt de artiesten met wie we werken: hongerige overachievers met een diepgewortelde behoefte om te creëren. Velen komen uit bescheiden achtergronden. Ieder deelt de mentaliteit van een artiest.",
+    "p6": "We waarderen teamwork boven showmanship. Onze bijdrage aan een project komt altijd van meerdere van ons die samen werken.",
+    "p7": "Ons team is klein. We geven de voorkeur aan een paar mensen met diverse sterktes, gefocust op een klein aantal artiesten. Ons netwerk is sterk.",
+    "p8": "We zullen er altijd zijn voor onze artiesten. We staan naast hen. We meten onze verplichtingen niet in maanden. We meten ze in decennia."
+  },
+  "artistsPage": {
+    "title": "Onze Artiesten",
+    "subtitle": "De stemmen die Streambox Records definiëren.",
+    "viewProfile": "Bekijk profiel"
+  },
+  "teamPage": {
+    "title": "Het Team",
+    "subtitle": "De mensen achter het label.",
+    "roles": {
+      "founder": "Oprichter & Directeur",
+      "creative": "Creatieve Directie",
+      "operations": "Operaties & Artiestenrelaties"
+    }
+  },
+  "investorLogin": {
+    "title": "Investeerdersportaal",
+    "subtitle": "Gereserveerd voor partners van Streambox Records.",
+    "email": "E-mailadres",
+    "password": "Wachtwoord",
+    "login": "Inloggen",
+    "forgot": "Wachtwoord vergeten?",
+    "noAccess": "Om toegang aan te vragen, neem contact met ons op."
   }
 }

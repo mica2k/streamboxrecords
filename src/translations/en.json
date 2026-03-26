@@ -3,7 +3,11 @@
     "about": "About",
     "artists": "Artists",
     "releases": "From the label",
-    "contact": "Contact"
+    "contact": "Contact",
+    "vision": "Our Vision",
+    "artistsPage": "Our Artists",
+    "team": "The Team",
+    "investors": "Investors"
   },
   "hero": {
     "label": "STREAMBOX RECORDS — BELGIUM — 2025",
@@ -48,5 +52,39 @@
   "meta": {
     "title": "Streambox Records | Independent Music Label — Belgium",
     "description": "Streambox Records (SBR) is an independent music label based in Belgium. Artists are at the heart of the label."
+  },
+  "ethos": {
+    "title": "Streambox Records, 2025 and beyond",
+    "p1": "The creative spirits. The outsiders. The resolute. The determined. The indefatigable. The independent thinkers. The fighters and the true believers.",
+    "p2": "These are the artists with whom we partner. They're extremely rare. And we're ecstatic when we find them.",
+    "p3": "We partner early — sometimes when a project is no more than an idea. We know these crucial first decisions can have an exponential influence on the curve of a career.",
+    "p4": "Our style is not for everyone. We push when we see potential. We are direct. Some don't like our approach. Most who know us do.",
+    "p5": "Our team mirrors the artists with whom we partner: hungry overachievers with a deep-rooted need to create. Many come from humble backgrounds. Each shares the mindset of an artist, and knows what it means to walk that path.",
+    "p6": "We value teamwork over showmanship. Our contribution to a project always comes from several of us working together.",
+    "p7": "Our team is small. We prefer a few people with diverse strengths focused on a small number of artists. Our network is strong. Our advantage comes from legendary artists helping each other.",
+    "p8": "We will always be there for our artists. We stand by them. We don't measure our commitments in months. We measure them in decades."
+  },
+  "artistsPage": {
+    "title": "Our Artists",
+    "subtitle": "The voices that define Streambox Records.",
+    "viewProfile": "View profile"
+  },
+  "teamPage": {
+    "title": "The Team",
+    "subtitle": "The people behind the label.",
+    "roles": {
+      "founder": "Founder & Director",
+      "creative": "Creative Direction",
+      "operations": "Operations & Artist Relations"
+    }
+  },
+  "investorLogin": {
+    "title": "Investor Portal",
+    "subtitle": "Reserved for Streambox Records partners.",
+    "email": "Email address",
+    "password": "Password",
+    "login": "Sign in",
+    "forgot": "Forgot password?",
+    "noAccess": "To request access, contact us."
   }
 }
