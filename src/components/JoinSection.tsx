@@ -9,7 +9,7 @@ const JoinSection = () => {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (email) {
-      window.location.href = `mailto:contact@streambox-records.com?subject=Demo%20Submission&body=From:%20${encodeURIComponent(email)}`;
+      window.location.href = `mailto:contact@streambox-records.be?subject=Demo%20Submission&body=From:%20${encodeURIComponent(email)}`;
       setSent(true);
     }
   };
