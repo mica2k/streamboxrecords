@@ -33,11 +33,11 @@ const FooterSection = () => {
           {/* Links */}
           <div className="flex flex-col items-start md:items-end gap-3">
             <a
-              href="mailto:contact@streamboxrecords.be"
+              href="mailto:contact@streambox-records.com"
               className="font-ui text-sm text-foreground hover:text-primary transition-colors"
-              aria-label="Email contact@streamboxrecords.be"
+              aria-label="Email contact@streambox-records.com"
             >
-              contact@streamboxrecords.be
+              contact@streambox-records.com
             </a>
             <div className="flex gap-4 mt-2">
               {/* Instagram */}
