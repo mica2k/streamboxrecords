@@ -4,15 +4,17 @@ import { useLanguage } from '@/contexts/LanguageContext';
 const HeroSection = () => {
   const { t } = useLanguage();
   const [showLine2, setShowLine2] = useState(false);
+  const [drawCircle, setDrawCircle] = useState(false);
   const [showManifesto, setShowManifesto] = useState(false);
   const [vinylFalling, setVinylFalling] = useState(false);
   const heroRef = useRef<HTMLElement>(null);
   const [parallaxY, setParallaxY] = useState(0);
 
   useEffect(() => {
-    const t1 = setTimeout(() => setShowLine2(true), 600);
-    const t2 = setTimeout(() => setShowManifesto(true), 1400);
-    return () => { clearTimeout(t1); clearTimeout(t2); };
+    const t1 = setTimeout(() => setShowLine2(true), 400);
+    const t2 = setTimeout(() => setDrawCircle(true), 1200);
+    const t3 = setTimeout(() => setShowManifesto(true), 1800);
+    return () => { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); };
   }, []);
 
   useEffect(() => {
@@ -29,45 +31,61 @@ const HeroSection = () => {
     <section ref={heroRef} className="relative min-h-[100dvh] flex items-center justify-center px-6 md:px-12 overflow-hidden" aria-label="Hero">
       <div className="absolute inset-0 bg-gradient-to-br from-background via-background to-card opacity-50" />
 
-      <div className="relative z-10 max-w-[1200px] w-full" style={{ transform: `translateY(${parallaxY}px)`, willChange: 'transform' }}>
-        {/* Label */}
-        <p className="small-caps text-muted-foreground text-xs md:text-sm tracking-[0.3em] mb-8 md:mb-12" data-reveal>
-          {t.hero.label}
-        </p>
-
-        {/* Main heading */}
-        <h1 className="mb-8 md:mb-10">
-          <span className="block font-editorial font-black text-foreground text-[12vw] md:text-[7vw] leading-[0.9] tracking-tight">
-            {t.hero.line1}
-          </span>
-          <span
-            className="block font-editorial italic text-primary text-[12vw] md:text-[7vw] leading-[1] mt-2"
-            style={{
-              opacity: showLine2 ? 1 : 0,
-              transform: showLine2 ? 'translateY(0)' : 'translateY(20px)',
-              transition: 'opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1)',
-            }}
-          >
-            {t.hero.line2}
-          </span>
-        </h1>
-
-        {/* Minimal line — thin, animated width */}
-        <div
-          className="h-px bg-primary mb-8 origin-left"
+      <div
+        className="relative z-10 max-w-[900px] w-full text-center"
+        style={{ transform: `translateY(${parallaxY}px)`, willChange: 'transform' }}
+      >
+        {/* Main heading — Sequoia style: centered, one statement */}
+        <h1
+          className="font-editorial text-foreground text-[2rem] md:text-[3.5rem] lg:text-[4.2rem] leading-[1.15] tracking-tight"
           style={{
-            width: showManifesto ? '120px' : '0px',
-            transition: 'width 1s cubic-bezier(0.16, 1, 0.3, 1)',
+            opacity: showLine2 ? 1 : 0,
+            transform: showLine2 ? 'translateY(0)' : 'translateY(16px)',
+            transition: 'opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1)',
           }}
-        />
+        >
+          {t.hero.line1}{' '}
+          {t.hero.line2Start}
+          {/* Circled word */}
+          <span className="relative inline-block">
+            {t.hero.line2Highlight}
+            {/* Hand-drawn SVG circle */}
+            <svg
+              className="absolute pointer-events-none"
+              style={{
+                left: '-12%',
+                top: '-20%',
+                width: '124%',
+                height: '140%',
+              }}
+              viewBox="0 0 200 80"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M30,55 C10,40 8,20 40,12 C72,4 130,2 165,12 C200,22 198,45 175,58 C152,71 90,72 50,65 C25,60 18,50 30,42"
+                stroke="hsl(38 65% 50%)"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                fill="none"
+                style={{
+                  strokeDasharray: 420,
+                  strokeDashoffset: drawCircle ? 0 : 420,
+                  transition: 'stroke-dashoffset 1.2s cubic-bezier(0.65, 0, 0.35, 1)',
+                }}
+              />
+            </svg>
+          </span>
+          {t.hero.line2End}
+        </h1>
 
         {/* Manifesto */}
         <p
-          className="small-caps text-muted-foreground text-sm md:text-base font-ui font-light tracking-[0.15em]"
+          className="font-ui text-muted-foreground text-sm md:text-base font-light tracking-[0.12em] mt-8 md:mt-12 uppercase"
           style={{
             opacity: showManifesto ? 1 : 0,
-            transform: showManifesto ? 'translateY(0)' : 'translateY(10px)',
-            transition: 'opacity 0.6s ease 0.2s, transform 0.6s ease 0.2s',
+            transform: showManifesto ? 'translateY(0)' : 'translateY(8px)',
+            transition: 'opacity 0.6s ease 0.1s, transform 0.6s ease 0.1s',
           }}
         >
           {t.hero.manifesto}
@@ -75,7 +93,7 @@ const HeroSection = () => {
 
         {/* Scroll indicator */}
         <div className="absolute bottom-12 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2">
-          <div className="w-px h-10 bg-primary/40 animate-scroll-pulse" />
+          <div className="w-px h-10 bg-primary/30 animate-scroll-pulse" />
         </div>
       </div>
 
@@ -83,17 +101,17 @@ const HeroSection = () => {
       <div
         className={`absolute hidden md:block ${vinylFalling ? 'vinyl-falling' : 'animate-vinyl-spin'}`}
         style={{
-          left: '60%',
+          right: '5%',
           top: '50%',
           transform: vinylFalling ? 'translateY(200px) rotate(720deg)' : 'translateY(-50%)',
-          opacity: vinylFalling ? 0 : 1,
+          opacity: vinylFalling ? 0 : 0.15,
           transition: vinylFalling
             ? 'transform 1.2s cubic-bezier(0.4, 0, 1, 1), opacity 0.8s ease'
             : 'none',
           willChange: 'transform, opacity',
         }}
       >
-        <svg width="280" height="280" viewBox="0 0 280 280" aria-hidden="true">
+        <svg width="240" height="240" viewBox="0 0 280 280" aria-hidden="true">
           <defs>
             <radialGradient id="vinylGrad" cx="50%" cy="50%" r="50%">
               <stop offset="0%" stopColor="hsl(0 0% 10%)" />
@@ -117,13 +135,13 @@ const HeroSection = () => {
         style={{
           right: '-20px',
           top: '15%',
-          opacity: vinylFalling ? 0 : 0.25,
+          opacity: vinylFalling ? 0 : 0.15,
           transition: vinylFalling
             ? 'transform 1.2s cubic-bezier(0.4, 0, 1, 1), opacity 0.8s ease'
             : 'none',
         }}
       >
-        <svg width="160" height="160" viewBox="0 0 280 280" aria-hidden="true">
+        <svg width="140" height="140" viewBox="0 0 280 280" aria-hidden="true">
           <circle cx="140" cy="140" r="138" fill="hsl(0 0% 6%)" stroke="hsl(0 0% 16%)" strokeWidth="0.5" />
           {[55, 80, 105].map((r) => (
             <circle key={r} cx="140" cy="140" r={r} fill="none" stroke="hsl(0 0% 12%)" strokeWidth="0.3" />

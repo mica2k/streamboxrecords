@@ -11,8 +11,10 @@
   },
   "hero": {
     "label": "STREAMBOX RECORDS — BELGIQUE — 2025",
-    "line1": "LA MUSIQUE EST",
-    "line2": "une histoire humaine.",
+    "line1": "La musique est",
+    "line2Start": "une histoire ",
+    "line2Highlight": "humaine",
+    "line2End": ".",
     "manifesto": "Là où la musique est faite pour durer."
   },
   "about": {
