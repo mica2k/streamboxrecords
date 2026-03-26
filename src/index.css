@@ -6,31 +6,31 @@
   :root {
     /* SBR Design System */
     --background: 0 0% 2.5%;
-    --foreground: 40 15% 92%;
+    --foreground: 0 0% 95%;
 
     --card: 0 0% 5%;
-    --card-foreground: 40 15% 92%;
+    --card-foreground: 0 0% 95%;
 
     --popover: 0 0% 5%;
-    --popover-foreground: 40 15% 92%;
+    --popover-foreground: 0 0% 95%;
 
     --primary: 42 50% 54%;
     --primary-foreground: 0 0% 2.5%;
 
     --secondary: 0 0% 5%;
-    --secondary-foreground: 40 15% 92%;
+    --secondary-foreground: 0 0% 95%;
 
     --muted: 0 0% 12%;
-    --muted-foreground: 30 5% 48%;
+    --muted-foreground: 0 0% 60%;
 
     --accent: 42 50% 54%;
     --accent-foreground: 0 0% 2.5%;
 
     --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
+    --destructive-foreground: 0 0% 98%;
 
-    --border: 0 0% 12%;
-    --input: 0 0% 12%;
+    --border: 0 0% 14%;
+    --input: 0 0% 14%;
     --ring: 42 50% 54%;
 
     --radius: 0px;
@@ -39,11 +39,11 @@
     --color-gold: 42 50% 54%;
     --color-gold-light: 40 58% 68%;
     --color-surface: 0 0% 5%;
-    --color-text-muted: 30 5% 52%;
+    --color-text-muted: 0 0% 55%;
 
-    --font-editorial: 'Playfair Display', Georgia, serif;
-    --font-ui: 'Inter', system-ui, sans-serif;
-    --font-script: 'Cormorant Garamond', 'Playfair Display', serif;
+    --font-editorial: 'DM Serif Display', Georgia, serif;
+    --font-ui: 'DM Sans', system-ui, sans-serif;
+    --font-script: 'DM Serif Display', Georgia, serif;
 
     --transition-slow: 800ms cubic-bezier(0.16, 1, 0.3, 1);
     --transition-med: 400ms cubic-bezier(0.16, 1, 0.3, 1);
