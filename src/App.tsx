@@ -5,6 +5,10 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import Index from "./pages/Index";
+import EthosPage from "./pages/EthosPage";
+import ArtistsPage from "./pages/ArtistsPage";
+import TeamPage from "./pages/TeamPage";
+import InvestorLoginPage from "./pages/InvestorLoginPage";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -18,6 +22,10 @@ const App = () => (
         <BrowserRouter>
           <Routes>
             <Route path="/" element={<Index />} />
+            <Route path="/vision" element={<EthosPage />} />
+            <Route path="/artists" element={<ArtistsPage />} />
+            <Route path="/team" element={<TeamPage />} />
+            <Route path="/investors" element={<InvestorLoginPage />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>

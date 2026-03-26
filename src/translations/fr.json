@@ -3,7 +3,11 @@
     "about": "À propos",
     "artists": "Artistes",
     "releases": "Du label",
-    "contact": "Contact"
+    "contact": "Contact",
+    "vision": "Notre Vision",
+    "artistsPage": "Nos Artistes",
+    "team": "L'Équipe",
+    "investors": "Investisseurs"
   },
   "hero": {
     "label": "STREAMBOX RECORDS — BELGIQUE — 2025",
@@ -48,5 +52,39 @@
   "meta": {
     "title": "Streambox Records | Label de Musique Indépendant — België · Belgique",
     "description": "Streambox Records (SBR) est un label de musique indépendant basé en Belgique. Les artistes font partie intégrante du label."
+  },
+  "ethos": {
+    "title": "Streambox Records, 2025 et au-delà",
+    "p1": "Les esprits créatifs. Les outsiders. Les têtes dures. Les déterminés. Les infatigables. Les penseurs indépendants. Ceux qui se battent et ceux qui croient vraiment.",
+    "p2": "Ce sont les artistes avec qui on travaille. Ils sont extrêmement rares. Et on est galvanisés quand on les trouve.",
+    "p3": "On s'engage tôt — parfois quand un projet n'est encore qu'une idée. On sait que ces premières décisions cruciales peuvent avoir une influence exponentielle sur la trajectoire d'une carrière.",
+    "p4": "Notre style n'est pas pour tout le monde. On pousse quand on voit du potentiel. On est directs. Certains n'aiment pas notre approche. La plupart de ceux qui nous connaissent, si.",
+    "p5": "Notre équipe reflète les artistes avec qui on travaille : des ambitieux enracinés avec un besoin profond de créer. Beaucoup viennent de milieux modestes. Chacun partage l'esprit d'un artiste et sait ce que ça signifie de parcourir ce chemin.",
+    "p6": "On valorise le travail d'équipe plutôt que le showmanship. Notre contribution à un projet vient toujours de plusieurs d'entre nous travaillant ensemble.",
+    "p7": "Notre équipe est petite. On préfère quelques personnes aux forces diverses, concentrées sur un petit nombre d'artistes. Notre réseau est solide. Notre avantage vient d'artistes légendaires qui s'entraident.",
+    "p8": "On sera toujours là pour nos artistes. On reste à leurs côtés. On ne mesure pas nos engagements en mois. On les mesure en décennies."
+  },
+  "artistsPage": {
+    "title": "Nos Artistes",
+    "subtitle": "Les voix qui définissent Streambox Records.",
+    "viewProfile": "Voir le profil"
+  },
+  "teamPage": {
+    "title": "L'Équipe",
+    "subtitle": "Les personnes derrière le label.",
+    "roles": {
+      "founder": "Fondateur & Directeur",
+      "creative": "Direction Artistique",
+      "operations": "Opérations & Relations Artistes"
+    }
+  },
+  "investorLogin": {
+    "title": "Portail Investisseurs",
+    "subtitle": "Espace réservé aux partenaires de Streambox Records.",
+    "email": "Adresse e-mail",
+    "password": "Mot de passe",
+    "login": "Se connecter",
+    "forgot": "Mot de passe oublié ?",
+    "noAccess": "Pour demander un accès, contactez-nous."
   }
 }

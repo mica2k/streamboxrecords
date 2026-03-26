@@ -1,10 +1,13 @@
 import { useState, useEffect } from 'react';
 import { useLanguage, Lang } from '@/contexts/LanguageContext';
+import { Link, useLocation } from 'react-router-dom';
 
 const Navbar = () => {
   const { lang, setLang, t } = useLanguage();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const location = useLocation();
+  const isHome = location.pathname === '/';
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -12,12 +15,28 @@ const Navbar = () => {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  // Close mobile menu on route change
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [location.pathname]);
+
   const langs: Lang[] = ['fr', 'nl', 'en'];
-  const navLinks = [
-    { href: '#about', label: t.nav.about },
-    { href: '#artists', label: t.nav.artists },
-    { href: '#releases', label: t.nav.releases },
-    { href: '#contact', label: t.nav.contact },
+
+  // Hybrid nav: home anchors + page links
+  const homeAnchors = isHome
+    ? [
+        { href: '#about', label: t.nav.about },
+        { href: '#artists', label: t.nav.artists },
+        { href: '#releases', label: t.nav.releases },
+        { href: '#contact', label: t.nav.contact },
+      ]
+    : [];
+
+  const pageLinks = [
+    { to: '/vision', label: t.nav.vision },
+    { to: '/artists', label: t.nav.artistsPage },
+    { to: '/team', label: t.nav.team },
+    { to: '/investors', label: t.nav.investors },
   ];
 
   return (
@@ -31,21 +50,46 @@ const Navbar = () => {
     >
       <div className="max-w-[1400px] mx-auto px-6 md:px-12 flex items-center justify-between h-16 md:h-20">
         {/* Logo */}
-        <a href="#" className="font-ui font-bold text-foreground tracking-[0.15em] text-sm relative" aria-label="Streambox Records home">
+        <Link
+          to="/"
+          className="font-ui font-bold text-foreground tracking-[0.15em] text-sm relative"
+          aria-label="Streambox Records home"
+        >
           SBR
           <span className="absolute bottom-0 left-0 w-full h-px bg-primary" />
-        </a>
+        </Link>
 
         {/* Desktop nav */}
-        <div className="hidden md:flex items-center gap-8">
-          {navLinks.map((link) => (
+        <div className="hidden md:flex items-center gap-6">
+          {/* Home anchors (only on homepage) */}
+          {homeAnchors.map((link) => (
             <a
               key={link.href}
               href={link.href}
-              className="small-caps text-muted-foreground hover:text-primary transition-colors text-xs font-ui"
+              className="nav-link-hover small-caps text-muted-foreground hover:text-primary transition-colors text-xs font-ui"
             >
               {link.label}
             </a>
+          ))}
+
+          {/* Separator if on homepage */}
+          {isHome && homeAnchors.length > 0 && (
+            <span className="w-px h-4 bg-border" />
+          )}
+
+          {/* Page links */}
+          {pageLinks.map((link) => (
+            <Link
+              key={link.to}
+              to={link.to}
+              className={`nav-link-hover small-caps text-xs font-ui transition-colors ${
+                location.pathname === link.to
+                  ? 'text-primary'
+                  : 'text-muted-foreground hover:text-primary'
+              }`}
+            >
+              {link.label}
+            </Link>
           ))}
         </div>
 
@@ -81,24 +125,47 @@ const Navbar = () => {
 
       {/* Mobile drawer */}
       {mobileOpen && (
-        <div className="md:hidden fixed inset-0 top-16 bg-background/95 z-40 flex flex-col items-center justify-center gap-8"
+        <div
+          className="md:hidden fixed inset-0 top-16 bg-background/95 z-40 flex flex-col items-center justify-center gap-6"
           style={{ backdropFilter: 'blur(20px)' }}
         >
-          {navLinks.map((link) => (
-            <a
-              key={link.href}
-              href={link.href}
+          {/* Home anchors */}
+          {isHome &&
+            homeAnchors.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                onClick={() => setMobileOpen(false)}
+                className="font-editorial text-2xl text-foreground hover:text-primary transition-colors"
+              >
+                {link.label}
+              </a>
+            ))}
+
+          {isHome && <div className="w-12 h-px bg-border" />}
+
+          {/* Page links */}
+          {pageLinks.map((link) => (
+            <Link
+              key={link.to}
+              to={link.to}
               onClick={() => setMobileOpen(false)}
-              className="font-editorial text-2xl text-foreground hover:text-primary transition-colors"
+              className={`font-editorial text-xl transition-colors ${
+                location.pathname === link.to ? 'text-primary' : 'text-foreground hover:text-primary'
+              }`}
             >
               {link.label}
-            </a>
+            </Link>
           ))}
-          <div className="flex items-center gap-2 mt-8">
+
+          <div className="flex items-center gap-2 mt-6">
             {langs.map((l) => (
               <button
                 key={l}
-                onClick={() => { setLang(l); setMobileOpen(false); }}
+                onClick={() => {
+                  setLang(l);
+                  setMobileOpen(false);
+                }}
                 className={`small-caps text-sm px-2 py-1 ${
                   lang === l ? 'text-primary lang-active' : 'text-muted-foreground'
                 }`}

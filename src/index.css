@@ -180,6 +180,28 @@
     padding-bottom: 2px;
   }
 
+  /* ===== NAV LINK HOVER (Sequoia-inspired) ===== */
+  .nav-link-hover {
+    position: relative;
+    padding-bottom: 2px;
+  }
+  .nav-link-hover::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 1px;
+    background: hsl(var(--primary));
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .nav-link-hover:hover::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+
   /* ===== NAV SCROLLED ===== */
   .nav-scrolled {
     border-bottom: 1px solid hsl(var(--border));
