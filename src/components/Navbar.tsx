@@ -7,8 +7,6 @@ const Navbar = () => {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
-  const isHome = location.pathname === '/';
-
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -22,16 +20,8 @@ const Navbar = () => {
 
   const langs: Lang[] = ['fr', 'nl', 'en'];
 
-  // Hybrid nav: home anchors + page links
-  const homeAnchors = isHome
-    ? [
-        { href: '#about', label: t.nav.about },
-        { href: '#releases', label: t.nav.releases },
-        { href: '#contact', label: t.nav.contact },
-      ]
-    : [];
-
   const pageLinks = [
+    { to: '/', label: t.nav.home },
     { to: '/vision', label: t.nav.vision },
     { to: '/artists', label: t.nav.artistsPage },
     { to: '/team', label: t.nav.team },
@@ -59,23 +49,6 @@ const Navbar = () => {
 
         {/* Desktop nav */}
         <div className="hidden md:flex items-center gap-6">
-          {/* Home anchors (only on homepage) */}
-          {homeAnchors.map((link) => (
-            <a
-              key={link.href}
-              href={link.href}
-              className="nav-link-hover small-caps text-muted-foreground hover:text-primary transition-colors text-xs font-ui"
-            >
-              {link.label}
-            </a>
-          ))}
-
-          {/* Separator if on homepage */}
-          {isHome && homeAnchors.length > 0 && (
-            <span className="w-px h-4 bg-border" />
-          )}
-
-          {/* Page links */}
           {pageLinks.map((link) => (
             <Link
               key={link.to}
@@ -127,21 +100,6 @@ const Navbar = () => {
           className="md:hidden fixed inset-0 top-16 bg-background/95 z-40 flex flex-col items-center justify-center gap-6"
           style={{ backdropFilter: 'blur(20px)' }}
         >
-          {/* Home anchors */}
-          {isHome &&
-            homeAnchors.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                onClick={() => setMobileOpen(false)}
-                className="font-editorial text-2xl text-foreground hover:text-primary transition-colors"
-              >
-                {link.label}
-              </a>
-            ))}
-
-          {isHome && <div className="w-12 h-px bg-border" />}
-
           {/* Page links */}
           {pageLinks.map((link) => (
             <Link
