@@ -8,8 +8,8 @@ RewriteCond %{HTTPS} off
 RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
 # WWW to non-WWW redirect
-RewriteCond %{HTTP_HOST} ^www\.streambox-records\.com [NC]
-RewriteRule ^(.*)$ https://streambox-records.com/$1 [L,R=301]
+RewriteCond %{HTTP_HOST} ^www\.streambox-records\.be [NC]
+RewriteRule ^(.*)$ https://streambox-records.be/$1 [L,R=301]
 
 # Security headers
 <IfModule mod_headers.c>
