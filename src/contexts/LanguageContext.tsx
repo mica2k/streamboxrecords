@@ -8,6 +8,7 @@ export type Lang = 'fr' | 'nl' | 'en';
 const translations = { fr, nl, en } as const;
 
 
+// Force type refresh after translation updates
 type Translations = typeof fr;
 
 interface LanguageContextType {
