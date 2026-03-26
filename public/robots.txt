@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://streamboxrecords.be/sitemap.xml
+Sitemap: https://streambox-records.com/sitemap.xml
