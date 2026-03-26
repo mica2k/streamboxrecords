@@ -7,6 +7,7 @@ export type Lang = 'fr' | 'nl' | 'en';
 
 const translations = { fr, nl, en } as const;
 
+
 type Translations = typeof fr;
 
 interface LanguageContextType {
