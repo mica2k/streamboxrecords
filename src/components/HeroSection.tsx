@@ -46,17 +46,15 @@ const HeroSection = () => {
         >
           {t.hero.line1}{' '}
           {t.hero.line2Start}
-          {/* Circled word */}
           <span className="relative inline-block">
             {t.hero.line2Highlight}
-            {/* Hand-drawn SVG circle */}
             <svg
               className="absolute pointer-events-none"
               style={{
-                left: '-12%',
-                top: '-20%',
-                width: '124%',
-                height: '140%',
+                left: '-14%',
+                top: '-25%',
+                width: '128%',
+                height: '150%',
               }}
               viewBox="0 0 200 80"
               fill="none"
@@ -64,7 +62,7 @@ const HeroSection = () => {
             >
               <path
                 d="M30,55 C10,40 8,20 40,12 C72,4 130,2 165,12 C200,22 198,45 175,58 C152,71 90,72 50,65 C25,60 18,50 30,42"
-                stroke="hsl(38 65% 50%)"
+                stroke="hsl(var(--primary))"
                 strokeWidth="1.8"
                 strokeLinecap="round"
                 fill="none"

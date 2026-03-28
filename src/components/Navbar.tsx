@@ -84,7 +84,7 @@ const Navbar = () => {
 
         {/* Mobile hamburger */}
         <button
-          className="md:hidden flex flex-col gap-1.5 p-2"
+          className="md:hidden flex flex-col gap-1.5 p-2 z-50 relative"
           onClick={() => setMobileOpen(!mobileOpen)}
           aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
           aria-expanded={mobileOpen}
@@ -97,8 +97,7 @@ const Navbar = () => {
       {/* Mobile drawer */}
       {mobileOpen && (
         <div
-          className="md:hidden fixed inset-0 top-16 bg-background/95 z-40 flex flex-col items-center justify-center gap-6"
-          style={{ backdropFilter: 'blur(20px)' }}
+          className="md:hidden fixed inset-0 top-0 bg-background z-40 flex flex-col items-center justify-center gap-8"
         >
           {/* Page links */}
           {pageLinks.map((link) => (

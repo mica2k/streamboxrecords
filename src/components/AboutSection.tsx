@@ -63,7 +63,7 @@ const AboutSection = () => {
         <div className="max-w-[1200px] mx-auto">
           <div className="mb-16" data-reveal>
             <p className="small-caps text-primary text-xs tracking-[0.2em] mb-8">{t.about.sectionLabel}</p>
-            <blockquote className="font-script text-primary text-[8vw] leading-[1.3]">
+            <blockquote className="font-script text-primary text-[7vw] leading-[1.3]">
               &ldquo;{t.about.pullQuote}&rdquo;
             </blockquote>
           </div>
