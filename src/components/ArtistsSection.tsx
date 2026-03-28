@@ -1,6 +1,7 @@
 import { useLanguage } from '@/contexts/LanguageContext';
 import { Link } from 'react-router-dom';
 import anwarCover from '@/assets/anwar-lights-cover.jpg';
+import PencilCircle from '@/components/PencilCircle';
 
 const ArtistsSection = () => {
   const { t } = useLanguage();
@@ -26,7 +27,9 @@ const ArtistsSection = () => {
                 ANWAR
               </h2>
               <div className="w-20 h-[2px] bg-primary mt-3 mb-3 origin-left transition-transform duration-700 group-hover:scale-x-150" />
-              <p className="font-script text-primary text-2xl md:text-3xl italic">Lights</p>
+              <p className="font-script text-primary text-2xl md:text-3xl italic">
+                <PencilCircle>Lights</PencilCircle>
+              </p>
             </div>
           </div>
 

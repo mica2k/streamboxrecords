@@ -63,9 +63,33 @@ const AboutSection = () => {
         <div className="max-w-[1200px] mx-auto">
           <div className="mb-16" data-reveal>
             <p className="small-caps text-primary text-xs tracking-[0.2em] mb-8">{t.about.sectionLabel}</p>
-            <blockquote className="font-script text-primary text-[8vw] leading-[1.3]">
+            <blockquote className="font-script text-primary text-[7vw] leading-[1.3]">
               &ldquo;{t.about.pullQuote}&rdquo;
             </blockquote>
+          </div>
+          {textBlocks.map((text, i) => (
+            <p key={i} className="font-ui font-light text-foreground leading-[1.9] text-base mb-6" data-reveal>
+              {text}
+            </p>
+          ))}
+          <div className="grid grid-cols-1 gap-6 mt-12">
+            {valueCards.map((card, i) => (
+              <div
+                key={i}
+                className="border border-primary/30 bg-background/50 p-8 flex flex-col items-center text-center gap-4 hover:border-primary hover:-translate-y-2 transition-all duration-500 group"
+                data-reveal
+              >
+                <span className="text-primary transition-transform duration-500 group-hover:scale-110">{card.icon}</span>
+                <h3 className="font-ui text-sm text-foreground small-caps tracking-[0.15em]">{card.title}</h3>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  // Desktop: sticky scrollytelling — unchanged below
           </div>
           {textBlocks.map((text, i) => (
             <p key={i} className="font-ui font-light text-foreground leading-[1.9] text-base mb-6" data-reveal>

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useLanguage } from '@/contexts/LanguageContext';
+import PencilCircle from '@/components/PencilCircle';
 
 const JoinSection = () => {
   const { t } = useLanguage();
@@ -14,11 +15,20 @@ const JoinSection = () => {
     }
   };
 
+  // Split heading to wrap "music" with pencil circle
+  const headingParts = t.join.heading.split(/(music|musique|muziek)/i);
+
   return (
     <section className="py-24 md:py-40 px-6 md:px-12" aria-label="Join SBR">
       <div className="max-w-[700px] mx-auto text-center">
         <h2 className="font-editorial font-bold text-foreground text-4xl md:text-6xl mb-4" data-reveal>
-          {t.join.heading}
+          {headingParts.map((part, i) =>
+            /^(music|musique|muziek)$/i.test(part) ? (
+              <PencilCircle key={i}>{part}</PencilCircle>
+            ) : (
+              <span key={i}>{part}</span>
+            )
+          )}
         </h2>
         <p className="font-script text-primary text-2xl md:text-4xl mb-8 italic" data-reveal>
           {t.join.subheading}
