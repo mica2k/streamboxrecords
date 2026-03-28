@@ -97,7 +97,7 @@ const Navbar = () => {
       {/* Mobile drawer */}
       {mobileOpen && (
         <div
-          className="md:hidden fixed inset-0 top-0 bg-background z-40 flex flex-col items-center justify-center gap-8"
+          className="md:hidden fixed inset-0 bg-background z-40 flex flex-col items-center justify-center gap-10"
         >
           {/* Page links */}
           {pageLinks.map((link) => (
