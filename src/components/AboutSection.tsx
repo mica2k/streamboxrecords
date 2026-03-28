@@ -87,6 +87,7 @@ const AboutSection = () => {
         </div>
       </section>
     );
+  }
 
   // Desktop: sticky scrollytelling
   return (
