@@ -40,10 +40,13 @@ const Navbar = () => {
     <nav
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
         scrolled || mobileOpen
-          ? 'nav-scrolled bg-background/95'
-          : 'bg-background/95 md:bg-transparent'
+          ? 'nav-scrolled bg-background'
+          : 'bg-background md:bg-transparent'
       }`}
-      style={{ backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)' }}
+      style={{
+        backdropFilter: mobileOpen ? 'none' : 'blur(12px)',
+        WebkitBackdropFilter: mobileOpen ? 'none' : 'blur(12px)',
+      }}
       role="navigation"
       aria-label="Main navigation"
     >
