@@ -3,10 +3,9 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import anwarCover from '@/assets/anwar-lights-cover.jpg';
 
 const fanTransforms = [
-  { rotate: -6, x: -180 },
-  { rotate: -2, x: -60 },
-  { rotate: 3, x: 60 },
-  { rotate: 7, x: 180 },
+  { rotate: -4, x: -140 },
+  { rotate: 0, x: 0 },
+  { rotate: 4, x: 140 },
 ];
 
 const ReleasesSection = () => {
@@ -39,15 +38,7 @@ const ReleasesSection = () => {
       gradient: 'linear-gradient(135deg, #1a1209 0%, #2a1f0a 60%, #3a2f1a 100%)',
     },
     {
-      artist: 'Anwar',
-      title: 'Lights',
-      year: '2025',
-      status: t.releases.outNow,
-      live: true,
-      gradient: 'linear-gradient(135deg, #1a1209 0%, #2a1f0a 60%, #3a2f1a 100%)',
-    },
-    {
-      artist: '???',
+      artist: 'To be announced',
       title: t.releases.tba,
       year: '2025',
       status: t.releases.comingSoon,
@@ -55,7 +46,7 @@ const ReleasesSection = () => {
       gradient: 'linear-gradient(135deg, #080808 0%, #111 100%)',
     },
     {
-      artist: '???',
+      artist: 'To be announced',
       title: t.releases.tba,
       year: '2026',
       status: t.releases.comingSoon,

@@ -95,43 +95,49 @@ const Navbar = () => {
       </div>
 
       {/* Mobile drawer */}
-      {mobileOpen && (
-        <div
-          className="md:hidden fixed inset-0 bg-background z-40 flex flex-col items-center justify-center gap-10"
-        >
-          {/* Page links */}
-          {pageLinks.map((link) => (
-            <Link
-              key={link.to}
-              to={link.to}
-              onClick={() => setMobileOpen(false)}
-              className={`font-editorial text-xl transition-colors ${
-                location.pathname === link.to ? 'text-primary' : 'text-foreground hover:text-primary'
-              }`}
-            >
-              {link.label}
-            </Link>
-          ))}
+      <div
+        className={`md:hidden fixed inset-0 bg-background z-40 flex flex-col items-center justify-center gap-8 transition-all duration-500 ${
+          mobileOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+        }`}
+      >
+        {/* Page links */}
+        {pageLinks.map((link) => (
+          <Link
+            key={link.to}
+            to={link.to}
+            onClick={() => setMobileOpen(false)}
+            className={`font-editorial text-2xl tracking-tight transition-colors duration-300 ${
+              location.pathname === link.to ? 'text-primary' : 'text-foreground hover:text-primary'
+            }`}
+          >
+            {link.label}
+          </Link>
+        ))}
 
-          <div className="flex items-center gap-2 mt-6">
-            {langs.map((l) => (
-              <button
-                key={l}
-                onClick={() => {
-                  setLang(l);
-                  setMobileOpen(false);
-                }}
-                className={`small-caps text-sm px-2 py-1 ${
-                  lang === l ? 'text-primary lang-active' : 'text-muted-foreground'
-                }`}
-                aria-label={`Switch to ${l.toUpperCase()}`}
-              >
-                {l.toUpperCase()}
-              </button>
-            ))}
-          </div>
+        {/* Divider */}
+        <div className="w-12 h-px bg-primary/40 my-2" />
+
+        {/* Language switcher */}
+        <div className="flex items-center gap-3">
+          {langs.map((l) => (
+            <button
+              key={l}
+              onClick={() => {
+                setLang(l);
+                setMobileOpen(false);
+              }}
+              className={`small-caps text-sm px-3 py-1.5 border transition-colors duration-300 ${
+                lang === l
+                  ? 'text-primary border-primary/50'
+                  : 'text-muted-foreground border-transparent hover:text-foreground'
+              }`}
+              aria-label={`Switch to ${l.toUpperCase()}`}
+            >
+              {l.toUpperCase()}
+            </button>
+          ))}
         </div>
-      )}
+      </div>
     </nav>
   );
 };
