@@ -8,6 +8,7 @@ const Navbar = () => {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
+
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -18,6 +19,13 @@ const Navbar = () => {
   useEffect(() => {
     setMobileOpen(false);
   }, [location.pathname]);
+
+  useEffect(() => {
+    document.body.style.overflow = mobileOpen ? 'hidden' : '';
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [mobileOpen]);
 
   const langs: Lang[] = ['fr', 'nl', 'en'];
 
@@ -31,7 +39,9 @@ const Navbar = () => {
   return (
     <nav
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        scrolled ? 'nav-scrolled bg-background/80' : 'bg-transparent'
+        scrolled || mobileOpen
+          ? 'nav-scrolled bg-background/95'
+          : 'bg-background/95 md:bg-transparent'
       }`}
       style={{ backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)' }}
       role="navigation"
@@ -93,6 +103,7 @@ const Navbar = () => {
           onClick={() => setMobileOpen(!mobileOpen)}
           aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
           aria-expanded={mobileOpen}
+          aria-controls="mobile-main-menu"
         >
           <span className={`block w-5 h-px bg-foreground transition-all duration-300 ${mobileOpen ? 'rotate-45 translate-y-[3.5px]' : ''}`} />
           <span className={`block w-5 h-px bg-foreground transition-all duration-300 ${mobileOpen ? '-rotate-45 -translate-y-[3.5px]' : ''}`} />
@@ -101,19 +112,21 @@ const Navbar = () => {
 
       {/* Mobile drawer */}
       <div
-        className={`md:hidden fixed inset-0 bg-background z-40 transition-opacity duration-300 ${
-          mobileOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+        id="mobile-main-menu"
+        className={`md:hidden fixed inset-0 z-40 bg-background transition-all duration-300 ${
+          mobileOpen ? 'opacity-100 visible pointer-events-auto' : 'opacity-0 invisible pointer-events-none'
         }`}
+        aria-hidden={!mobileOpen}
       >
-        <div className="h-full w-full flex items-center">
-          <div className="max-w-[1400px] mx-auto w-full px-6 md:px-12">
-            <div className="flex flex-col items-start gap-6">
+        <div className="h-full w-full pt-24 pb-10 px-6">
+          <div className="max-w-[1400px] mx-auto w-full h-full flex flex-col">
+            <div className="flex flex-col items-start gap-5">
               {pageLinks.map((link) => (
                 <Link
                   key={link.to}
                   to={link.to}
                   onClick={() => setMobileOpen(false)}
-                  className={`font-editorial text-3xl tracking-tight transition-colors duration-300 ${
+                  className={`font-editorial text-4xl leading-none tracking-tight transition-colors duration-300 ${
                     location.pathname === link.to ? 'text-primary' : 'text-foreground hover:text-primary'
                   }`}
                 >
@@ -122,9 +135,9 @@ const Navbar = () => {
               ))}
             </div>
 
-            <div className="w-20 h-px bg-border my-8" />
+            <div className="w-24 h-px bg-border my-8" />
 
-            <div className="flex items-center gap-3">
+            <div className="mt-auto flex items-center gap-3">
               {langs.map((l) => (
                 <button
                   key={l}
