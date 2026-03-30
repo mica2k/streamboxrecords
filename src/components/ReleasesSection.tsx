@@ -3,10 +3,9 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import anwarCover from '@/assets/anwar-lights-cover.jpg';
 
 const fanTransforms = [
-  { rotate: -6, x: -180 },
-  { rotate: -2, x: -60 },
-  { rotate: 3, x: 60 },
-  { rotate: 7, x: 180 },
+  { rotate: -4, x: -140 },
+  { rotate: 0, x: 0 },
+  { rotate: 4, x: 140 },
 ];
 
 const ReleasesSection = () => {
@@ -39,15 +38,7 @@ const ReleasesSection = () => {
       gradient: 'linear-gradient(135deg, #1a1209 0%, #2a1f0a 60%, #3a2f1a 100%)',
     },
     {
-      artist: 'Anwar',
-      title: 'Lights',
-      year: '2025',
-      status: t.releases.outNow,
-      live: true,
-      gradient: 'linear-gradient(135deg, #1a1209 0%, #2a1f0a 60%, #3a2f1a 100%)',
-    },
-    {
-      artist: '???',
+      artist: 'To be announced',
       title: t.releases.tba,
       year: '2025',
       status: t.releases.comingSoon,
@@ -55,7 +46,7 @@ const ReleasesSection = () => {
       gradient: 'linear-gradient(135deg, #080808 0%, #111 100%)',
     },
     {
-      artist: '???',
+      artist: 'To be announced',
       title: t.releases.tba,
       year: '2026',
       status: t.releases.comingSoon,
@@ -104,10 +95,12 @@ const ReleasesSection = () => {
                     className="border border-primary/30 bg-surface transition-all duration-700 ease-out group-hover:-translate-y-4 group-hover:rotate-0 group-hover:shadow-[0_20px_60px_rgba(201,168,76,0.2)] group-hover:border-primary/60"
                     style={{ width: 220, height: 220 }}
                   >
-                    <div className="w-full h-[140px] overflow-hidden" style={{ background: release.gradient }}>
+                    <div className="w-full h-[140px] overflow-hidden flex items-center justify-center" style={{ background: release.gradient }}>
                       {release.live ? (
                         <img src={anwarCover} alt="Anwar – Lights cover" className="w-full h-full object-cover" loading="lazy" />
-                      ) : null}
+                      ) : (
+                        <span className="text-muted-foreground/30 text-3xl font-editorial">?</span>
+                      )}
                     </div>
                     <div className="p-4">
                       <p className="font-editorial text-foreground text-sm">{release.artist}</p>
@@ -130,10 +123,12 @@ const ReleasesSection = () => {
           <div className="grid grid-cols-2 gap-4 md:hidden">
             {releases.map((release, i) => (
               <article key={i} data-reveal>
-                <div className="aspect-square mb-3 overflow-hidden" style={{ background: release.gradient }}>
+                <div className="aspect-square mb-3 overflow-hidden flex items-center justify-center" style={{ background: release.gradient }}>
                   {release.live ? (
                     <img src={anwarCover} alt="Anwar – Lights cover" className="w-full h-full object-cover" loading="lazy" />
-                  ) : null}
+                  ) : (
+                    <span className="text-muted-foreground/30 text-3xl font-editorial">?</span>
+                  )}
                 </div>
                 <p className="font-editorial text-foreground text-sm">{release.artist}</p>
                 <p className="font-ui text-primary italic text-xs mt-1">{release.title}</p>
