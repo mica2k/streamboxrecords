@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useLanguage, Lang } from '@/contexts/LanguageContext';
 import { Link, useLocation } from 'react-router-dom';
+import sbrLogo from '@/assets/sbr-logo.png';
 
 const Navbar = () => {
   const { lang, setLang, t } = useLanguage();
@@ -40,11 +41,15 @@ const Navbar = () => {
         {/* Logo */}
         <Link
           to="/"
-          className="font-ui font-bold text-foreground tracking-[0.15em] text-sm relative"
+          className="inline-flex items-center"
           aria-label="Streambox Records home"
         >
-          SBR
-          <span className="absolute bottom-0 left-0 w-full h-px bg-primary" />
+          <img
+            src={sbrLogo}
+            alt="Streambox Records"
+            className="h-9 md:h-10 w-auto"
+            loading="eager"
+          />
         </Link>
 
         {/* Desktop nav */}
@@ -96,46 +101,49 @@ const Navbar = () => {
 
       {/* Mobile drawer */}
       <div
-        className={`md:hidden fixed inset-0 bg-background z-40 flex flex-col items-center justify-center gap-8 transition-all duration-500 ${
+        className={`md:hidden fixed inset-0 bg-background z-40 transition-opacity duration-300 ${
           mobileOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
         }`}
       >
-        {/* Page links */}
-        {pageLinks.map((link) => (
-          <Link
-            key={link.to}
-            to={link.to}
-            onClick={() => setMobileOpen(false)}
-            className={`font-editorial text-2xl tracking-tight transition-colors duration-300 ${
-              location.pathname === link.to ? 'text-primary' : 'text-foreground hover:text-primary'
-            }`}
-          >
-            {link.label}
-          </Link>
-        ))}
+        <div className="h-full w-full flex items-center">
+          <div className="max-w-[1400px] mx-auto w-full px-6 md:px-12">
+            <div className="flex flex-col items-start gap-6">
+              {pageLinks.map((link) => (
+                <Link
+                  key={link.to}
+                  to={link.to}
+                  onClick={() => setMobileOpen(false)}
+                  className={`font-editorial text-3xl tracking-tight transition-colors duration-300 ${
+                    location.pathname === link.to ? 'text-primary' : 'text-foreground hover:text-primary'
+                  }`}
+                >
+                  {link.label}
+                </Link>
+              ))}
+            </div>
 
-        {/* Divider */}
-        <div className="w-12 h-px bg-primary/40 my-2" />
+            <div className="w-20 h-px bg-border my-8" />
 
-        {/* Language switcher */}
-        <div className="flex items-center gap-3">
-          {langs.map((l) => (
-            <button
-              key={l}
-              onClick={() => {
-                setLang(l);
-                setMobileOpen(false);
-              }}
-              className={`small-caps text-sm px-3 py-1.5 border transition-colors duration-300 ${
-                lang === l
-                  ? 'text-primary border-primary/50'
-                  : 'text-muted-foreground border-transparent hover:text-foreground'
-              }`}
-              aria-label={`Switch to ${l.toUpperCase()}`}
-            >
-              {l.toUpperCase()}
-            </button>
-          ))}
+            <div className="flex items-center gap-3">
+              {langs.map((l) => (
+                <button
+                  key={l}
+                  onClick={() => {
+                    setLang(l);
+                    setMobileOpen(false);
+                  }}
+                  className={`small-caps text-sm px-3 py-1.5 border transition-colors duration-300 ${
+                    lang === l
+                      ? 'text-primary border-primary/50'
+                      : 'text-muted-foreground border-transparent hover:text-foreground'
+                  }`}
+                  aria-label={`Switch to ${l.toUpperCase()}`}
+                >
+                  {l.toUpperCase()}
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
     </nav>

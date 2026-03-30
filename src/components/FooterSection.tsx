@@ -1,5 +1,6 @@
 import { useLanguage } from '@/contexts/LanguageContext';
 import { Link } from 'react-router-dom';
+import sbrLogo from '@/assets/sbr-logo.png';
 
 const FooterSection = () => {
   const { t } = useLanguage();
@@ -21,10 +22,12 @@ const FooterSection = () => {
           {/* Center: logo + tagline */}
           <div className="flex flex-col items-center text-center">
             <div className="w-12 h-px bg-primary mb-6" />
-            <span className="font-ui font-bold text-foreground tracking-[0.15em] text-sm mb-2 relative inline-block">
-              SBR
-              <span className="absolute bottom-0 left-0 w-full h-px bg-primary" />
-            </span>
+            <img
+              src={sbrLogo}
+              alt="Logo Streambox Records"
+              className="h-14 w-auto mb-2"
+              loading="lazy"
+            />
             <p className="small-caps text-muted-foreground text-[0.6rem] tracking-[0.2em] mt-3">
               {t.footer.tagline}
             </p>
