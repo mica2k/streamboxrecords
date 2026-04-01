@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { useLanguage, Lang } from '@/contexts/LanguageContext';
 import { Link, useLocation } from 'react-router-dom';
 import sbrLogo from '@/assets/sbr-logo.png';
@@ -7,6 +7,9 @@ const Navbar = () => {
   const { lang, setLang, t } = useLanguage();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  // Track whether content should animate (delayed on open, instant on close)
+  const [showContent, setShowContent] = useState(false);
+  const closeTimer = useRef<ReturnType<typeof setTimeout>>();
   const location = useLocation();
 
   useEffect(() => {
@@ -21,10 +24,21 @@ const Navbar = () => {
 
   useEffect(() => {
     document.body.style.overflow = mobileOpen ? 'hidden' : '';
-    return () => {
-      document.body.style.overflow = '';
-    };
+    return () => { document.body.style.overflow = ''; };
   }, [mobileOpen]);
+
+  // Stagger content in after overlay fades in, reverse on close
+  useEffect(() => {
+    if (mobileOpen) {
+      closeTimer.current = setTimeout(() => setShowContent(true), 80);
+    } else {
+      setShowContent(false);
+      if (closeTimer.current) clearTimeout(closeTimer.current);
+    }
+    return () => { if (closeTimer.current) clearTimeout(closeTimer.current); };
+  }, [mobileOpen]);
+
+  const closeMobile = useCallback(() => setMobileOpen(false), []);
 
   const langs: Lang[] = ['fr', 'nl', 'en'];
 
@@ -107,33 +121,54 @@ const Navbar = () => {
           aria-expanded={mobileOpen}
           aria-controls="mobile-main-menu"
         >
-          <span className={`block w-5 h-px bg-foreground transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${mobileOpen ? 'rotate-45 translate-y-[3.5px]' : ''}`} />
-          <span className={`block w-5 h-px bg-foreground transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${mobileOpen ? '-rotate-45 -translate-y-[3.5px]' : ''}`} />
+          <span
+            className="block w-5 h-px bg-foreground origin-center"
+            style={{
+              transition: 'transform 600ms cubic-bezier(0.16, 1, 0.3, 1)',
+              transform: mobileOpen ? 'rotate(45deg) translateY(3.5px)' : 'none',
+            }}
+          />
+          <span
+            className="block w-5 h-px bg-foreground origin-center"
+            style={{
+              transition: 'transform 600ms cubic-bezier(0.16, 1, 0.3, 1)',
+              transform: mobileOpen ? 'rotate(-45deg) translateY(-3.5px)' : 'none',
+            }}
+          />
         </button>
       </div>
 
       {/* Mobile fullscreen menu */}
       <div
         id="mobile-main-menu"
-        className={`md:hidden fixed inset-0 z-40 bg-background transition-opacity duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-          mobileOpen ? 'opacity-100 visible pointer-events-auto' : 'opacity-0 invisible pointer-events-none'
-        }`}
+        className="md:hidden fixed inset-0 z-40"
+        style={{
+          backgroundColor: 'hsl(var(--background))',
+          opacity: mobileOpen ? 1 : 0,
+          visibility: mobileOpen ? 'visible' : 'hidden',
+          transition: mobileOpen
+            ? 'opacity 450ms cubic-bezier(0.16, 1, 0.3, 1), visibility 0ms'
+            : 'opacity 350ms cubic-bezier(0.4, 0, 1, 1) 50ms, visibility 0ms 400ms',
+          pointerEvents: mobileOpen ? 'auto' : 'none',
+        }}
         aria-hidden={!mobileOpen}
       >
         <div className="h-full w-full flex flex-col justify-between px-8 pt-24 pb-12">
           {/* Language selector — top */}
-          <div className={`flex items-center gap-4 mb-12 transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-            mobileOpen ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-4'
-          }`}
-            style={{ transitionDelay: mobileOpen ? '100ms' : '0ms' }}
+          <div
+            className="flex items-center gap-4 mb-12"
+            style={{
+              opacity: showContent ? 1 : 0,
+              transform: showContent ? 'translateY(0)' : 'translateY(-12px)',
+              transition: showContent
+                ? 'opacity 500ms cubic-bezier(0.16, 1, 0.3, 1) 120ms, transform 500ms cubic-bezier(0.16, 1, 0.3, 1) 120ms'
+                : 'opacity 200ms ease 0ms, transform 200ms ease 0ms',
+            }}
           >
             {langs.map((l) => (
               <button
                 key={l}
-                onClick={() => {
-                  setLang(l);
-                  setMobileOpen(false);
-                }}
+                onClick={() => { setLang(l); closeMobile(); }}
                 className={`small-caps text-xs tracking-[0.25em] px-3 py-1.5 rounded-full border transition-all duration-300 ${
                   lang === l
                     ? 'text-primary-foreground bg-primary border-primary'
@@ -152,11 +187,17 @@ const Navbar = () => {
               <Link
                 key={link.to}
                 to={link.to}
-                onClick={() => setMobileOpen(false)}
-                className={`group font-editorial text-5xl leading-[1.1] tracking-tight transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                onClick={closeMobile}
+                className={`group font-editorial text-5xl leading-[1.1] tracking-tight ${
                   location.pathname === link.to ? 'text-primary' : 'text-foreground'
-                } ${mobileOpen ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-8'}`}
-                style={{ transitionDelay: mobileOpen ? `${200 + i * 80}ms` : '0ms' }}
+                }`}
+                style={{
+                  opacity: showContent ? 1 : 0,
+                  transform: showContent ? 'translateX(0)' : 'translateX(-24px)',
+                  transition: showContent
+                    ? `opacity 600ms cubic-bezier(0.16, 1, 0.3, 1) ${200 + i * 70}ms, transform 600ms cubic-bezier(0.16, 1, 0.3, 1) ${200 + i * 70}ms`
+                    : `opacity 180ms ease ${(pageLinks.length - 1 - i) * 30}ms, transform 180ms ease ${(pageLinks.length - 1 - i) * 30}ms`,
+                }}
               >
                 <span className="inline-block group-hover:translate-x-3 group-hover:text-primary transition-all duration-300">
                   {link.label}
@@ -166,10 +207,15 @@ const Navbar = () => {
           </div>
 
           {/* Bottom — subtle branding */}
-          <div className={`text-muted-foreground/40 text-xs font-ui tracking-widest small-caps transition-all duration-700 ${
-            mobileOpen ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
-          }`}
-            style={{ transitionDelay: mobileOpen ? '600ms' : '0ms' }}
+          <div
+            className="text-muted-foreground/40 text-xs font-ui tracking-widest small-caps"
+            style={{
+              opacity: showContent ? 1 : 0,
+              transform: showContent ? 'translateY(0)' : 'translateY(8px)',
+              transition: showContent
+                ? 'opacity 500ms cubic-bezier(0.16, 1, 0.3, 1) 500ms, transform 500ms cubic-bezier(0.16, 1, 0.3, 1) 500ms'
+                : 'opacity 150ms ease 0ms, transform 150ms ease 0ms',
+            }}
           >
             Streambox Records
           </div>
