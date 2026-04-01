@@ -122,7 +122,7 @@ const Navbar = () => {
         aria-hidden={!mobileOpen}
       >
         <div className="h-full w-full pt-24 pb-10 px-6">
-          <div className="max-w-[1400px] mx-auto w-full h-full flex flex-col">
+          <div className="max-w-[1400px] mx-auto w-full h-full flex flex-col font-sans">
             <div className="flex flex-col items-start gap-5">
               {pageLinks.map((link) => (
                 <Link
