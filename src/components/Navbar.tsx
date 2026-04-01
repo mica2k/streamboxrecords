@@ -60,7 +60,7 @@ const Navbar = () => {
           <img
             src={sbrLogo}
             alt="Streambox Records"
-            className="h-9 md:h-10 w-auto"
+            className="h-9 md:h-10 w-9 md:w-10 rounded-full object-cover"
             loading="eager"
           />
         </Link>
