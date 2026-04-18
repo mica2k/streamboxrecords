@@ -3,6 +3,7 @@ import { useScrollReveal } from '@/hooks/useScrollReveal';
 import CustomCursor from '@/components/CustomCursor';
 import Navbar from '@/components/Navbar';
 import FooterSection from '@/components/FooterSection';
+import SEO from '@/components/SEO';
 import anwarCover from '@/assets/anwar-lights-cover.jpg';
 
 const artists = [
@@ -35,6 +36,12 @@ const ArtistsPage = () => {
 
   return (
     <>
+      <SEO
+        path="/artists"
+        title={`${t.artistsPage.title} — Streambox Records`}
+        description={t.artistsPage.subtitle}
+        schemaType="CollectionPage"
+      />
       <CustomCursor />
       <Navbar />
       <main className="min-h-screen pt-32 md:pt-40 pb-24 px-6 md:px-12">

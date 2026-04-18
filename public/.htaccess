@@ -1,5 +1,4 @@
 # Streambox Records — Apache .htaccess
-# Enable rewrite engine for SPA routing
 RewriteEngine On
 RewriteBase /
 
@@ -7,9 +6,13 @@ RewriteBase /
 RewriteCond %{HTTPS} off
 RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
-# WWW to non-WWW redirect
-RewriteCond %{HTTP_HOST} ^www\.streambox-records\.be [NC]
-RewriteRule ^(.*)$ https://streambox-records.be/$1 [L,R=301]
+# WWW to non-WWW redirect (.com)
+RewriteCond %{HTTP_HOST} ^www\.streambox-records\.com [NC]
+RewriteRule ^(.*)$ https://streambox-records.com/$1 [L,R=301]
+
+# Legacy .be domain to .com (preserves path)
+RewriteCond %{HTTP_HOST} streambox-records\.be$ [NC]
+RewriteRule ^(.*)$ https://streambox-records.com/$1 [L,R=301]
 
 # Security headers
 <IfModule mod_headers.c>
@@ -39,7 +42,7 @@ RewriteRule ^(.*)$ https://streambox-records.be/$1 [L,R=301]
   AddOutputFilterByType DEFLATE text/html text/plain text/css application/javascript application/json image/svg+xml
 </IfModule>
 
-# SPA fallback — serve index.html for all routes
+# SPA fallback
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^ index.html [L]

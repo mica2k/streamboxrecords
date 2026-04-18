@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import CustomCursor from '@/components/CustomCursor';
 import Navbar from '@/components/Navbar';
+import SEO from '@/components/SEO';
 
 const InvestorLoginPage = () => {
   const { t } = useLanguage();
@@ -15,6 +16,12 @@ const InvestorLoginPage = () => {
 
   return (
     <>
+      <SEO
+        path="/investors"
+        title={`${t.investorLogin.title} — Streambox Records`}
+        description={t.investorLogin.subtitle}
+        noIndex
+      />
       <CustomCursor />
       <Navbar />
       <main className="min-h-screen flex items-center justify-center px-6">

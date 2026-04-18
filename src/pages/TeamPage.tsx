@@ -3,6 +3,7 @@ import { useScrollReveal } from '@/hooks/useScrollReveal';
 import CustomCursor from '@/components/CustomCursor';
 import Navbar from '@/components/Navbar';
 import FooterSection from '@/components/FooterSection';
+import SEO from '@/components/SEO';
 
 const TeamPage = () => {
   const { t } = useLanguage();
@@ -28,6 +29,12 @@ const TeamPage = () => {
 
   return (
     <>
+      <SEO
+        path="/team"
+        title={`${t.teamPage.title} — Streambox Records`}
+        description={t.teamPage.subtitle}
+        schemaType="AboutPage"
+      />
       <CustomCursor />
       <Navbar />
       <main className="min-h-screen pt-32 md:pt-40 pb-24 px-6 md:px-12">
