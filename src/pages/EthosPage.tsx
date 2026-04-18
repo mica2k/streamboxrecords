@@ -4,6 +4,7 @@ import CustomCursor from '@/components/CustomCursor';
 import Navbar from '@/components/Navbar';
 import FooterSection from '@/components/FooterSection';
 import PencilCircle from '@/components/PencilCircle';
+import SEO from '@/components/SEO';
 
 const EthosPage = () => {
   const { t } = useLanguage();
@@ -37,6 +38,12 @@ const EthosPage = () => {
 
   return (
     <>
+      <SEO
+        path="/vision"
+        title={`${t.ethos.title} — Streambox Records`}
+        description={t.ethos.p1}
+        schemaType="AboutPage"
+      />
       <CustomCursor />
       <Navbar />
       <main className="min-h-screen pt-32 md:pt-40 pb-24 px-6">

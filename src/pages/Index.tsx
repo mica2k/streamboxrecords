@@ -8,12 +8,14 @@ import ArtistsSection from '@/components/ArtistsSection';
 import ReleasesSection from '@/components/ReleasesSection';
 import JoinSection from '@/components/JoinSection';
 import FooterSection from '@/components/FooterSection';
+import SEO from '@/components/SEO';
 
 const Index = () => {
   useScrollReveal();
 
   return (
     <>
+      <SEO path="/" />
       <CustomCursor />
       <Navbar />
       <main>
