@@ -1,0 +1,102 @@
+import { Helmet } from 'react-helmet-async';
+import { useLanguage } from '@/contexts/LanguageContext';
+
+const SITE_URL = 'https://streambox-records.com';
+const DEFAULT_OG = `${SITE_URL}/og-image.jpg`;
+const DEFAULT_LANG = 'en';
+
+interface SEOProps {
+  /** Page title (without brand suffix). Falls back to translated meta.title */
+  title?: string;
+  /** Meta description. Falls back to translated meta.description */
+  description?: string;
+  /** Path of the current page, e.g. "/", "/artists" */
+  path: string;
+  /** Optional OG image URL */
+  image?: string;
+  /** Schema.org type for JSON-LD (default WebPage) */
+  schemaType?: 'WebPage' | 'AboutPage' | 'CollectionPage' | 'ContactPage';
+  /** If true, prevent indexing (e.g. /investors) */
+  noIndex?: boolean;
+}
+
+const SEO = ({
+  title,
+  description,
+  path,
+  image = DEFAULT_OG,
+  schemaType = 'WebPage',
+  noIndex = false,
+}: SEOProps) => {
+  const { lang, t } = useLanguage();
+
+  const finalTitle = title ?? t.meta.title;
+  const fullTitle =
+    finalTitle.includes('Streambox') ? finalTitle : `${finalTitle} | Streambox Records`;
+  const finalDescription = description ?? t.meta.description;
+  const canonical = `${SITE_URL}${path === '/' ? '/' : path}`;
+
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': schemaType,
+    name: fullTitle,
+    description: finalDescription,
+    url: canonical,
+    inLanguage: lang,
+    isPartOf: {
+      '@type': 'WebSite',
+      name: 'Streambox Records',
+      url: SITE_URL,
+    },
+    publisher: {
+      '@type': 'Organization',
+      name: 'Streambox Records',
+      url: SITE_URL,
+      logo: `${SITE_URL}/favicon.png`,
+    },
+  };
+
+  return (
+    <Helmet>
+      <html lang={lang} />
+      <title>{fullTitle}</title>
+      <meta name="description" content={finalDescription} />
+      {noIndex ? (
+        <meta name="robots" content="noindex, nofollow" />
+      ) : (
+        <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+      )}
+
+      {/* Canonical + hreflang */}
+      <link rel="canonical" href={canonical} />
+      <link rel="alternate" hrefLang="en" href={canonical} />
+      <link rel="alternate" hrefLang="fr" href={canonical} />
+      <link rel="alternate" hrefLang="nl" href={canonical} />
+      <link rel="alternate" hrefLang="x-default" href={`${SITE_URL}${path === '/' ? '/' : path}`} />
+
+      {/* Open Graph */}
+      <meta property="og:type" content="website" />
+      <meta property="og:site_name" content="Streambox Records" />
+      <meta property="og:locale" content={lang === 'fr' ? 'fr_BE' : lang === 'nl' ? 'nl_BE' : 'en_US'} />
+      <meta property="og:url" content={canonical} />
+      <meta property="og:title" content={fullTitle} />
+      <meta property="og:description" content={finalDescription} />
+      <meta property="og:image" content={image} />
+      <meta property="og:image:width" content="1200" />
+      <meta property="og:image:height" content="630" />
+      <meta property="og:image:alt" content="Streambox Records" />
+
+      {/* Twitter */}
+      <meta name="twitter:card" content="summary_large_image" />
+      <meta name="twitter:title" content={fullTitle} />
+      <meta name="twitter:description" content={finalDescription} />
+      <meta name="twitter:image" content={image} />
+
+      {/* Structured data per page */}
+      <script type="application/ld+json">{JSON.stringify(jsonLd)}</script>
+    </Helmet>
+  );
+};
+
+export { SITE_URL, DEFAULT_LANG };
+export default SEO;

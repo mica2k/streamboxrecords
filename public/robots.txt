@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /investors
 
-Sitemap: https://streambox-records.be/sitemap.xml
+Sitemap: https://streambox-records.com/sitemap.xml
