@@ -71,6 +71,17 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
+  /* Global 10px rounding on borders, buttons, inputs and media */
+  button,
+  input,
+  select,
+  textarea,
+  img,
+  video,
+  [class*="border"] {
+    border-radius: 10px;
+  }
+
   /* Custom cursor (fine pointer only) */
   @media (pointer: fine) {
     * {
