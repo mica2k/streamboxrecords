@@ -294,8 +294,8 @@ const DemosPage = () => {
               genre: values.genre,
               releaseStatus: values.release_status,
               releaseDate: values.release_date,
-              musicLink: values.music_link,
-              extraLink: values.extra_link,
+              musicLink: normalizeUrl(values.music_link),
+              extraLink: normalizeUrl(values.extra_link),
               instagram: values.instagram,
               tiktok: values.tiktok,
               audience: values.audience,
@@ -345,7 +345,14 @@ const DemosPage = () => {
           className={inputClass}
         />
       )}
-      {errors[key] && <p className="mt-2 text-xs font-ui text-destructive">{errors[key]}</p>}
+      {errors[key] && (
+        <div className="mt-2 rounded-[10px] border border-destructive/30 bg-destructive/5 px-3 py-2">
+          <p className="text-xs font-ui text-destructive">{errors[key]}</p>
+          {errors[`${key}Tip`] && (
+            <p className="mt-1 text-xs font-ui text-muted-foreground">{errors[`${key}Tip`]}</p>
+          )}
+        </div>
+      )}
     </div>
   );
 
