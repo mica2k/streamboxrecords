@@ -10,6 +10,10 @@ interface SEOProps {
   title?: string;
   /** Meta description. Falls back to translated meta.description */
   description?: string;
+  /** Open Graph / Twitter title. Falls back to the page title */
+  ogTitle?: string;
+  /** Open Graph / Twitter description. Falls back to the meta description */
+  ogDescription?: string;
   /** Path of the current page, e.g. "/", "/artists" */
   path: string;
   /** Optional OG image URL */
@@ -27,6 +31,8 @@ interface SEOProps {
 const SEO = ({
   title,
   description,
+  ogTitle,
+  ogDescription,
   path,
   image = DEFAULT_OG,
   schemaType = 'WebPage',
@@ -40,6 +46,12 @@ const SEO = ({
   const fullTitle =
     finalTitle.includes('Streambox') ? finalTitle : `${finalTitle} | Streambox Records`;
   const finalDescription = description ?? t.meta.description;
+  const socialTitle = ogTitle
+    ? ogTitle.includes('Streambox')
+      ? ogTitle
+      : `${ogTitle} | Streambox Records`
+    : fullTitle;
+  const socialDescription = ogDescription ?? finalDescription;
   const canonical = `${SITE_URL}${path === '/' ? '/' : path}`;
 
   const webPage: Record<string, unknown> = {
@@ -111,8 +123,8 @@ const SEO = ({
       <meta property="og:site_name" content="Streambox Records" />
       <meta property="og:locale" content={lang === 'fr' ? 'fr_BE' : lang === 'nl' ? 'nl_BE' : 'en_US'} />
       <meta property="og:url" content={canonical} />
-      <meta property="og:title" content={fullTitle} />
-      <meta property="og:description" content={finalDescription} />
+      <meta property="og:title" content={socialTitle} />
+      <meta property="og:description" content={socialDescription} />
       <meta property="og:image" content={image} />
       <meta property="og:image:width" content="1200" />
       <meta property="og:image:height" content="630" />
@@ -121,8 +133,8 @@ const SEO = ({
 
       {/* Twitter */}
       <meta name="twitter:card" content="summary_large_image" />
-      <meta name="twitter:title" content={fullTitle} />
-      <meta name="twitter:description" content={finalDescription} />
+      <meta name="twitter:title" content={socialTitle} />
+      <meta name="twitter:description" content={socialDescription} />
       <meta name="twitter:image" content={image} />
       <meta name="twitter:image:alt" content="Streambox Records logo — independent music label, Belgium" />
 
