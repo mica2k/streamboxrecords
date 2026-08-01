@@ -129,6 +129,16 @@
     "submit": "Send my submission",
     "sending": "Sending…",
     "successTitle": "Submission received.",
+    "successIntro": "Your demo has been safely stored. A real human at Streambox Records will listen to it.",
+    "statusLabel": "Received · Under review",
+    "summaryLabel": "What we received",
+    "nextStepsTitle": "What happens next",
+    "nextSteps": [
+      "We listen to every submission within 10–14 days.",
+      "If your project fits our direction, we shortlist it and discuss it as a team.",
+      "When there is a match, we contact you directly at the email address provided.",
+      "We do not send automatic rejection emails — silence means we are not the right partner for this project right now."
+    ],
     "successBody": "Thank you. We listen to everything. If your music resonates with us, we'll get back to you at the address you provided.",
     "again": "Send another submission",
     "errorTitle": "Something went wrong",

@@ -129,6 +129,16 @@
     "submit": "Envoyer ma candidature",
     "sending": "Envoi…",
     "successTitle": "Candidature bien reçue.",
+    "successIntro": "Ta démo est enregistrée en toute sécurité. Un humain chez Streambox Records va l'écouter.",
+    "statusLabel": "Reçu · En cours d'étude",
+    "summaryLabel": "Récapitulatif de l'envoi",
+    "nextStepsTitle": "Les prochaines étapes",
+    "nextSteps": [
+      "On écoute chaque envoi sous 10 à 14 jours.",
+      "Si ton projet correspond à notre direction, on le présélectionne et on en discute en interne.",
+      "En cas de correspondance, on te contacte directement à l'adresse e-mail indiquée.",
+      "On n'envoie pas de refus automatiques — le silence signifie que nous ne sommes pas le bon partenaire pour ce projet pour l'instant."
+    ],
     "successBody": "Merci. On écoute tout. Si ta musique nous parle, on te répond à l'adresse indiquée.",
     "again": "Envoyer une autre candidature",
     "errorTitle": "Une erreur est survenue",
