@@ -473,8 +473,16 @@ const DemosPage = () => {
 
                 {step === 2 && (
                   <>
-                    {field('music_link', d.musicLink, { placeholder: 'https://' })}
-                    {field('extra_link', d.extraLink, { placeholder: 'https://' })}
+                    {field('music_link', d.musicLink, {
+                      placeholder: 'https://open.spotify.com/track/…',
+                      optional: true,
+                      hint: d.musicLinkHint,
+                    })}
+                    {field('extra_link', d.extraLink, {
+                      placeholder: 'https://…',
+                      optional: true,
+                      hint: d.extraLinkHint,
+                    })}
                     <div>
                       <label htmlFor="audio" className="block font-ui text-xs tracking-widest small-caps text-muted-foreground mb-2">
                         {d.audioFile}
