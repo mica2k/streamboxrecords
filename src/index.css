@@ -295,8 +295,14 @@ main:focus-visible {
   .animate-marquee,
   .ticker-left,
   .ticker-right,
-  .animate-scroll-pulse {
+  .animate-scroll-pulse,
+  .animate-wave-bar {
     animation: none !important;
+  }
+
+  .animate-wave-bar {
+    transform: scaleY(0.45);
+    opacity: 0.5;
   }
 
   .brush-path {
