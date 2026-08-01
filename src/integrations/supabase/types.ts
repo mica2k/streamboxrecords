@@ -14,7 +14,72 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      demo_submissions: {
+        Row: {
+          artist_name: string
+          audience: string | null
+          audio_path: string | null
+          city: string | null
+          country: string | null
+          created_at: string
+          email: string
+          extra_link: string | null
+          genre: string | null
+          id: string
+          instagram: string | null
+          message: string | null
+          music_link: string
+          phone: string | null
+          project_title: string
+          real_name: string | null
+          release_date: string | null
+          release_status: string | null
+          tiktok: string | null
+        }
+        Insert: {
+          artist_name: string
+          audience?: string | null
+          audio_path?: string | null
+          city?: string | null
+          country?: string | null
+          created_at?: string
+          email: string
+          extra_link?: string | null
+          genre?: string | null
+          id?: string
+          instagram?: string | null
+          message?: string | null
+          music_link: string
+          phone?: string | null
+          project_title: string
+          real_name?: string | null
+          release_date?: string | null
+          release_status?: string | null
+          tiktok?: string | null
+        }
+        Update: {
+          artist_name?: string
+          audience?: string | null
+          audio_path?: string | null
+          city?: string | null
+          country?: string | null
+          created_at?: string
+          email?: string
+          extra_link?: string | null
+          genre?: string | null
+          id?: string
+          instagram?: string | null
+          message?: string | null
+          music_link?: string
+          phone?: string | null
+          project_title?: string
+          real_name?: string | null
+          release_date?: string | null
+          release_status?: string | null
+          tiktok?: string | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
