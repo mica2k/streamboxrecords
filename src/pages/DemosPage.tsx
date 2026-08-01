@@ -33,6 +33,37 @@ const EMPTY: Values = {
 };
 
 const MAX_FILE = 50 * 1024 * 1024;
+const MIN_DURATION = 30;
+const MAX_DURATION = 12 * 60;
+const ALLOWED_EXT = ['mp3', 'wav', 'aif', 'aiff', 'm4a', 'flac'];
+
+const formatBytes = (bytes: number) =>
+  bytes >= 1024 * 1024 ? `${(bytes / (1024 * 1024)).toFixed(1)} MB` : `${Math.round(bytes / 1024)} KB`;
+
+const formatDuration = (seconds: number) => {
+  const m = Math.floor(seconds / 60);
+  const s = Math.floor(seconds % 60);
+  return `${m}:${String(s).padStart(2, '0')}`;
+};
+
+const readDuration = (file: File) =>
+  new Promise<number | null>((resolve) => {
+    const url = URL.createObjectURL(file);
+    const audio = new Audio();
+    const cleanup = () => URL.revokeObjectURL(url);
+    audio.preload = 'metadata';
+    audio.onloadedmetadata = () => {
+      const dur = audio.duration;
+      cleanup();
+      resolve(Number.isFinite(dur) && dur > 0 ? dur : null);
+    };
+    audio.onerror = () => {
+      cleanup();
+      resolve(null);
+    };
+    audio.src = url;
+  });
+
 const isEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim());
 const isUrl = (v: string) => /^https?:\/\/\S+\.\S+/.test(v.trim());
 
@@ -46,6 +77,9 @@ const DemosPage = () => {
   const [step, setStep] = useState(0);
   const [values, setValues] = useState<Values>(EMPTY);
   const [file, setFile] = useState<File | null>(null);
+  const [fileUrl, setFileUrl] = useState<string | null>(null);
+  const [fileDuration, setFileDuration] = useState<number | null>(null);
+  const [checking, setChecking] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [sending, setSending] = useState(false);
   const [done, setDone] = useState(false);
@@ -72,6 +106,45 @@ const DemosPage = () => {
     }
     setErrors(e);
     return Object.keys(e).length === 0;
+  };
+
+  const clearFile = () => {
+    setFileUrl((prev) => {
+      if (prev) URL.revokeObjectURL(prev);
+      return null;
+    });
+    setFile(null);
+    setFileDuration(null);
+  };
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const picked = e.target.files?.[0] ?? null;
+    clearFile();
+    setErrors((prev) => ({ ...prev, file: '' }));
+    if (!picked) return;
+
+    const fail = (msg: string) => {
+      setErrors((prev) => ({ ...prev, file: msg }));
+      e.target.value = '';
+    };
+
+    const ext = picked.name.split('.').pop()?.toLowerCase() ?? '';
+    if (!ALLOWED_EXT.includes(ext) || (picked.type && !picked.type.startsWith('audio/'))) {
+      return fail(d.fileInvalidFormat);
+    }
+    if (picked.size > MAX_FILE) return fail(d.fileTooLarge);
+
+    setChecking(true);
+    const duration = await readDuration(picked);
+    setChecking(false);
+
+    if (duration === null) return fail(d.fileUnreadable);
+    if (duration < MIN_DURATION) return fail(d.fileTooShort);
+    if (duration > MAX_DURATION) return fail(d.fileTooLong);
+
+    setFile(picked);
+    setFileDuration(duration);
+    setFileUrl(URL.createObjectURL(picked));
   };
 
   const goNext = () => {
@@ -293,14 +366,40 @@ const DemosPage = () => {
                       <input
                         id="audio"
                         type="file"
-                        accept="audio/*"
-                        onChange={(e) => {
-                          setFile(e.target.files?.[0] ?? null);
-                          setErrors((prev) => ({ ...prev, file: '' }));
-                        }}
+                        accept=".mp3,.wav,.aif,.aiff,.m4a,.flac,audio/*"
+                        onChange={handleFileChange}
                         className="w-full bg-surface border border-border px-4 py-3 text-sm font-ui text-muted-foreground file:mr-4 file:border file:border-border file:bg-transparent file:px-3 file:py-1 file:text-xs file:text-foreground"
                       />
+                      <p className="mt-2 text-xs font-ui text-muted-foreground/70">{d.fileHint}</p>
+                      {checking && <p className="mt-2 text-xs font-ui text-muted-foreground">{d.fileChecking}</p>}
                       {errors.file && <p className="mt-2 text-xs font-ui text-destructive">{errors.file}</p>}
+
+                      {file && fileUrl && (
+                        <div className="mt-4 border border-border bg-surface p-4">
+                          <div className="flex items-start justify-between gap-4">
+                            <div className="min-w-0">
+                              <p className="font-ui text-sm text-foreground truncate">{file.name}</p>
+                              <p className="mt-1 font-ui text-xs text-muted-foreground">
+                                {d.fileDuration}: {fileDuration !== null ? formatDuration(fileDuration) : '—'} · {d.fileSize}: {formatBytes(file.size)}
+                              </p>
+                              <p className="mt-1 font-ui text-xs text-primary">{d.fileValid}</p>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                clearFile();
+                                const input = document.getElementById('audio') as HTMLInputElement | null;
+                                if (input) input.value = '';
+                              }}
+                              className="shrink-0 border border-border px-3 py-1 font-ui text-xs text-muted-foreground transition-colors hover:text-foreground"
+                            >
+                              {d.fileRemove}
+                            </button>
+                          </div>
+                          <p className="mt-3 font-ui text-xs tracking-widest small-caps text-muted-foreground">{d.filePreview}</p>
+                          <audio controls src={fileUrl} className="mt-2 w-full" />
+                        </div>
+                      )}
                     </div>
                   </>
                 )}

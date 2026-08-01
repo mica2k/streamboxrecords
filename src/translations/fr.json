@@ -147,6 +147,18 @@
     "invalidUrl": "Merci d'indiquer un lien valide (commençant par http).",
     "required": "Ce champ est obligatoire.",
     "fileTooLarge": "Ce fichier est trop lourd (max 50 Mo).",
-    "backHome": "Retour à l'accueil"
+    "backHome": "Retour à l'accueil",
+    "fileHint": "MP3, WAV, AIFF, M4A ou FLAC · 30 s à 12 min · 50 Mo max",
+    "fileInvalidFormat": "Format non supporté. Utilise MP3, WAV, AIFF, M4A ou FLAC.",
+    "fileTooShort": "Ce fichier est trop court (30 secondes minimum).",
+    "fileTooLong": "Ce fichier est trop long (12 minutes maximum).",
+    "fileUnreadable": "Ce fichier audio est illisible ou corrompu.",
+    "fileChecking": "Vérification du fichier…",
+    "filePreview": "Prévisualisation",
+    "fileRemove": "Retirer",
+    "fileDuration": "Durée",
+    "fileSize": "Taille",
+    "fileValid": "Fichier validé",
+    "fileChoose": "Choisir un fichier audio"
   }
 }
