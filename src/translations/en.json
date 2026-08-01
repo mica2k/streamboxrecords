@@ -103,7 +103,7 @@
     "subtitle": "Four short steps. A real human listens to every submission.",
     "trust1": "Human listening guaranteed",
     "trust2": "Reply within 10–14 days",
-    "trust3": "No hidden royalty clauses",
+    "trust3": "No rights transferred on submission",
     "stepLabel": "Step",
     "of": "of",
     "steps": [
@@ -124,7 +124,7 @@
     "statusUnreleased": "Unreleased",
     "statusReleased": "Already out",
     "releaseDate": "Planned release date",
-    "musicLink": "Listening link (Spotify, SoundCloud, YouTube, WeTransfer, Drive…)",
+    "musicLink": "Listening link (optional — Spotify, SoundCloud, YouTube, WeTransfer, Drive…)",
     "extraLink": "Additional link (optional)",
     "audioFile": "Or upload an audio file (optional, max 50 MB)",
     "instagram": "Instagram",
@@ -152,7 +152,7 @@
     "errorTitle": "Something went wrong",
     "errorBody": "Your submission could not be sent. Please try again.",
     "invalidEmail": "Please enter a valid email address.",
-    "invalidUrl": "Please enter a valid link (starting with http).",
+    "invalidUrl": "This link doesn't look valid.",
     "required": "This field is required.",
     "fileTooLarge": "This file is too large (max 50 MB).",
     "backHome": "Back to home",
@@ -179,9 +179,7 @@
     "fileInvalidFormatDetail": "The “.{{ext}}” format isn't accepted.",
     "fileInvalidFormatTip": "Tip: re-export as MP3, WAV, AIFF, M4A or FLAC. Video files, .zip archives and project files (.logicx, .flp) can't be played.",
     "fileUnreadableTip": "Tip: open the file in your player to check it plays, then re-export it as an MP3 from your DAW.",
-    "trust1": "Human listening guaranteed",
-    "trust2": "Reply within 10–14 days",
-    "trust3": "No rights transferred on submission"
+    "invalidUrlTip": "Paste the full address from your browser, e.g. https://open.spotify.com/track/… or https://soundcloud.com/… This field stays optional: you can leave it empty."
   },
   "chat": {
     "button": "Any question?",

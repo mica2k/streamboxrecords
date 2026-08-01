@@ -103,7 +103,7 @@
     "subtitle": "Quatre étapes courtes. Un humain écoute chaque envoi.",
     "trust1": "Écoute humaine garantie",
     "trust2": "Réponse sous 10–14 jours",
-    "trust3": "Aucune redevance cachée",
+    "trust3": "Aucun droit cédé à la soumission",
     "stepLabel": "Étape",
     "of": "sur",
     "steps": [
@@ -124,7 +124,7 @@
     "statusUnreleased": "Inédit",
     "statusReleased": "Déjà sorti",
     "releaseDate": "Date de sortie prévue",
-    "musicLink": "Lien d'écoute (Spotify, SoundCloud, YouTube, WeTransfer, Drive…)",
+    "musicLink": "Lien d'écoute (optionnel — Spotify, SoundCloud, YouTube, WeTransfer, Drive…)",
     "extraLink": "Lien supplémentaire (optionnel)",
     "audioFile": "Ou envoyez un fichier audio (optionnel, max 50 Mo)",
     "instagram": "Instagram",
@@ -152,7 +152,7 @@
     "errorTitle": "Une erreur est survenue",
     "errorBody": "Ta candidature n'a pas pu être envoyée. Réessaie.",
     "invalidEmail": "Merci d'indiquer une adresse e-mail valide.",
-    "invalidUrl": "Merci d'indiquer un lien valide (commençant par http).",
+    "invalidUrl": "Ce lien ne semble pas valide.",
     "required": "Ce champ est obligatoire.",
     "fileTooLarge": "Ce fichier est trop lourd (max 50 Mo).",
     "backHome": "Retour à l'accueil",
@@ -179,9 +179,7 @@
     "fileInvalidFormatDetail": "Le format « .{{ext}} » n'est pas accepté.",
     "fileInvalidFormatTip": "Conseil : réexporte en MP3, WAV, AIFF, M4A ou FLAC. Les fichiers vidéo, .zip ou de projet (.logicx, .flp) ne sont pas lus.",
     "fileUnreadableTip": "Conseil : rouvre le fichier dans ton lecteur pour vérifier qu'il se lit, puis réexporte-le en MP3 depuis ta DAW.",
-    "trust1": "Écoute humaine garantie",
-    "trust2": "Réponse sous 10–14 jours",
-    "trust3": "Aucun droit cédé à la soumission"
+    "invalidUrlTip": "Colle l'adresse complète depuis ton navigateur, par ex. https://open.spotify.com/track/… ou https://soundcloud.com/… Ce champ reste facultatif : tu peux le laisser vide."
   },
   "chat": {
     "button": "Une question ?",

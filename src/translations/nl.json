@@ -101,9 +101,9 @@
   "demos": {
     "title": "Dien je muziek in",
     "subtitle": "Vier korte stappen. Een echt mens luistert naar elke inzending.",
-    "trust1": "Gegarandeerd menselijke luisterbeurt",
+    "trust1": "Gegarandeerde menselijke luisterbeurt",
     "trust2": "Antwoord binnen 10–14 dagen",
-    "trust3": "Geen verborgen royaltybepalingen",
+    "trust3": "Geen rechten overgedragen bij indiening",
     "stepLabel": "Stap",
     "of": "van",
     "steps": [
@@ -124,7 +124,7 @@
     "statusUnreleased": "Nog niet uitgebracht",
     "statusReleased": "Al uitgebracht",
     "releaseDate": "Geplande releasedatum",
-    "musicLink": "Luisterlink (Spotify, SoundCloud, YouTube, WeTransfer, Drive…)",
+    "musicLink": "Luisterlink (optioneel — Spotify, SoundCloud, YouTube, WeTransfer, Drive…)",
     "extraLink": "Extra link (optioneel)",
     "audioFile": "Of upload een audiobestand (optioneel, max 50 MB)",
     "instagram": "Instagram",
@@ -152,7 +152,7 @@
     "errorTitle": "Er ging iets mis",
     "errorBody": "Je inzending kon niet worden verstuurd. Probeer opnieuw.",
     "invalidEmail": "Geef een geldig e-mailadres op.",
-    "invalidUrl": "Geef een geldige link op (beginnend met http).",
+    "invalidUrl": "Deze link lijkt niet geldig.",
     "required": "Dit veld is verplicht.",
     "fileTooLarge": "Dit bestand is te groot (max 50 MB).",
     "backHome": "Terug naar home",
@@ -179,9 +179,7 @@
     "fileInvalidFormatDetail": "Het formaat “.{{ext}}” wordt niet ondersteund.",
     "fileInvalidFormatTip": "Tip: exporteer opnieuw als MP3, WAV, AIFF, M4A of FLAC. Video's, .zip-archieven en projectbestanden (.logicx, .flp) kunnen niet worden afgespeeld.",
     "fileUnreadableTip": "Tip: open het bestand in je speler om te checken of het afspeelt, en exporteer het daarna opnieuw als MP3 vanuit je DAW.",
-    "trust1": "Gegarandeerde menselijke luisterbeurt",
-    "trust2": "Antwoord binnen 10–14 dagen",
-    "trust3": "Geen rechten overgedragen bij indiening"
+    "invalidUrlTip": "Plak het volledige adres uit je browser, bv. https://open.spotify.com/track/… of https://soundcloud.com/… Dit veld blijft optioneel: je mag het leeg laten."
   },
   "chat": {
     "button": "Een vraag?",

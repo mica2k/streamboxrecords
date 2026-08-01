@@ -69,7 +69,24 @@ const readDuration = (file: File) =>
   });
 
 const isEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim());
-const isUrl = (v: string) => /^https?:\/\/\S+\.\S+/.test(v.trim());
+// Accepts links pasted without a scheme (open.spotify.com/..., www.…) by normalizing them.
+const normalizeUrl = (v: string) => {
+  const raw = v.trim();
+  if (!raw) return '';
+  return /^https?:\/\//i.test(raw) ? raw : `https://${raw.replace(/^\/+/, '')}`;
+};
+
+const isUrl = (v: string) => {
+  const raw = v.trim();
+  if (!raw) return true; // empty is always valid — the field is optional
+  if (/\s/.test(raw)) return false;
+  try {
+    const url = new URL(normalizeUrl(raw));
+    return (url.protocol === 'http:' || url.protocol === 'https:') && /\.[a-z]{2,}$/i.test(url.hostname);
+  } catch {
+    return false;
+  }
+};
 
 const uploadWithProgress = (path: string, file: File, onProgress: (percent: number) => void) =>
   new Promise<void>((resolve, reject) => {
@@ -132,8 +149,14 @@ const DemosPage = () => {
       if (!values.project_title.trim()) e.project_title = d.required;
     }
     if (index === 2) {
-      if (values.music_link.trim() && !isUrl(values.music_link)) e.music_link = d.invalidUrl;
-      if (values.extra_link.trim() && !isUrl(values.extra_link)) e.extra_link = d.invalidUrl;
+      if (!isUrl(values.music_link)) {
+        e.music_link = d.invalidUrl;
+        e.music_linkTip = d.invalidUrlTip;
+      }
+      if (!isUrl(values.extra_link)) {
+        e.extra_link = d.invalidUrl;
+        e.extra_linkTip = d.invalidUrlTip;
+      }
       if (file && file.size > MAX_FILE) {
         e.file = `${d.fileTooLarge} ${d.fileTooLargeDetail.replace('{{size}}', formatBytes(file.size))}`;
         e.fileTip = d.fileTooLargeTip;
@@ -227,7 +250,12 @@ const DemosPage = () => {
       }
       const { data: inserted, error } = await supabase
         .from('demo_submissions')
-        .insert({ ...values, audio_path })
+        .insert({
+          ...values,
+          music_link: normalizeUrl(values.music_link),
+          extra_link: normalizeUrl(values.extra_link),
+          audio_path,
+        })
         .select('id')
         .single();
       if (error) throw error;
@@ -271,8 +299,8 @@ const DemosPage = () => {
               genre: values.genre,
               releaseStatus: values.release_status,
               releaseDate: values.release_date,
-              musicLink: values.music_link,
-              extraLink: values.extra_link,
+              musicLink: normalizeUrl(values.music_link),
+              extraLink: normalizeUrl(values.extra_link),
               instagram: values.instagram,
               tiktok: values.tiktok,
               audience: values.audience,
@@ -322,7 +350,14 @@ const DemosPage = () => {
           className={inputClass}
         />
       )}
-      {errors[key] && <p className="mt-2 text-xs font-ui text-destructive">{errors[key]}</p>}
+      {errors[key] && (
+        <div className="mt-2 rounded-[10px] border border-destructive/30 bg-destructive/5 px-3 py-2">
+          <p className="text-xs font-ui text-destructive">{errors[key]}</p>
+          {errors[`${key}Tip`] && (
+            <p className="mt-1 text-xs font-ui text-muted-foreground">{errors[`${key}Tip`]}</p>
+          )}
+        </div>
+      )}
     </div>
   );
 
