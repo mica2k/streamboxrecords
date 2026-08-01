@@ -67,6 +67,33 @@ const readDuration = (file: File) =>
 const isEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim());
 const isUrl = (v: string) => /^https?:\/\/\S+\.\S+/.test(v.trim());
 
+const uploadWithProgress = (path: string, file: File, onProgress: (percent: number) => void) =>
+  new Promise<void>((resolve, reject) => {
+    const url = `${import.meta.env.VITE_SUPABASE_URL}/storage/v1/object/demos/${path}`;
+    const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+    const xhr = new XMLHttpRequest();
+
+    xhr.upload.addEventListener('progress', (event) => {
+      if (event.lengthComputable) {
+        onProgress(Math.round((event.loaded / event.total) * 100));
+      }
+    });
+
+    xhr.addEventListener('load', () => {
+      if (xhr.status >= 200 && xhr.status < 300) resolve();
+      else reject(new Error(`Upload failed: ${xhr.status} ${xhr.statusText}`));
+    });
+    xhr.addEventListener('error', () => reject(new Error('Upload failed')));
+    xhr.addEventListener('abort', () => reject(new Error('Upload aborted')));
+
+    xhr.open('POST', url);
+    xhr.setRequestHeader('apikey', key);
+    if (!key?.startsWith('sb_publishable_') && !key?.startsWith('sb_secret_')) {
+      xhr.setRequestHeader('Authorization', `Bearer ${key}`);
+    }
+    xhr.send(file);
+  });
+
 const inputClass =
   'w-full bg-surface border border-border px-4 py-3 text-sm font-ui text-foreground placeholder:text-muted-foreground/60 focus:border-primary focus:outline-none transition-colors';
 
