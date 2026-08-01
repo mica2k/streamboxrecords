@@ -7,11 +7,13 @@ import { HelmetProvider } from "react-helmet-async";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import { useScrollToHash } from "@/hooks/useScrollToHash";
 import ChatWidget from "@/components/ChatWidget";
+import PageTransition from "@/components/PageTransition";
 import Index from "./pages/Index";
 import EthosPage from "./pages/EthosPage";
 import InvestorLoginPage from "./pages/InvestorLoginPage";
 import DemosPage from "./pages/DemosPage";
 import UnsubscribePage from "./pages/UnsubscribePage";
+import ContactPage from "./pages/ContactPage";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -30,14 +32,17 @@ const App = () => (
         <Sonner />
         <BrowserRouter>
           <ScrollToHash />
-          <Routes>
-            <Route path="/" element={<Index />} />
-            <Route path="/vision" element={<EthosPage />} />
-            <Route path="/demos" element={<DemosPage />} />
-            <Route path="/investors" element={<InvestorLoginPage />} />
-            <Route path="/unsubscribe" element={<UnsubscribePage />} />
-            <Route path="*" element={<NotFound />} />
-          </Routes>
+          <PageTransition>
+            <Routes>
+              <Route path="/" element={<Index />} />
+              <Route path="/vision" element={<EthosPage />} />
+              <Route path="/demos" element={<DemosPage />} />
+              <Route path="/contact" element={<ContactPage />} />
+              <Route path="/investors" element={<InvestorLoginPage />} />
+              <Route path="/unsubscribe" element={<UnsubscribePage />} />
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </PageTransition>
           <ChatWidget />
         </BrowserRouter>
         </LanguageProvider>
