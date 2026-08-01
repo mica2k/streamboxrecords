@@ -662,7 +662,7 @@ const DemosPage = () => {
           </div>
 
           {/* Studio session imagery */}
-          <aside className="hidden lg:block lg:col-span-3 lg:sticky lg:top-32">
+          <aside aria-hidden="true" className="hidden lg:block lg:col-span-3 lg:sticky lg:top-32">
             <div className="grid grid-cols-2 gap-4">
               <div className="col-span-2 overflow-hidden border border-border">
                 <img
