@@ -147,6 +147,18 @@
     "invalidUrl": "Geef een geldige link op (beginnend met http).",
     "required": "Dit veld is verplicht.",
     "fileTooLarge": "Dit bestand is te groot (max 50 MB).",
-    "backHome": "Terug naar home"
+    "backHome": "Terug naar home",
+    "fileHint": "MP3, WAV, AIFF, M4A of FLAC · 30 s tot 12 min · max 50 MB",
+    "fileInvalidFormat": "Niet-ondersteund formaat. Gebruik MP3, WAV, AIFF, M4A of FLAC.",
+    "fileTooShort": "Dit bestand is te kort (minimaal 30 seconden).",
+    "fileTooLong": "Dit bestand is te lang (maximaal 12 minuten).",
+    "fileUnreadable": "Dit audiobestand is onleesbaar of beschadigd.",
+    "fileChecking": "Bestand controleren…",
+    "filePreview": "Voorbeeld",
+    "fileRemove": "Verwijderen",
+    "fileDuration": "Duur",
+    "fileSize": "Grootte",
+    "fileValid": "Bestand gevalideerd",
+    "fileChoose": "Kies een audiobestand"
   }
 }
