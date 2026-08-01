@@ -1,0 +1,216 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useChat } from '@ai-sdk/react';
+import { DefaultChatTransport, type UIMessage } from 'ai';
+import { MessageCircle, X, RotateCcw } from 'lucide-react';
+import {
+  Conversation,
+  ConversationContent,
+  ConversationScrollButton,
+} from '@/components/ai-elements/conversation';
+import { Message, MessageContent, MessageResponse } from '@/components/ai-elements/message';
+import {
+  PromptInput,
+  PromptInputTextarea,
+  PromptInputFooter,
+  PromptInputSubmit,
+} from '@/components/ai-elements/prompt-input';
+import { Shimmer } from '@/components/ai-elements/shimmer';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { cn } from '@/lib/utils';
+import logo from '@/assets/sbr-logo.png';
+
+const STORAGE_KEY = 'sbr-chat-conversation';
+
+const loadMessages = (): UIMessage[] => {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : null;
+    return Array.isArray(parsed) ? (parsed as UIMessage[]) : [];
+  } catch {
+    return [];
+  }
+};
+
+const transport = new DefaultChatTransport({
+  api: `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/chat`,
+  headers: {
+    Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+    apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string,
+  },
+});
+
+const ChatWidget = () => {
+  const { t } = useLanguage();
+  const c = t.chat;
+  const [open, setOpen] = useState(false);
+  const [input, setInput] = useState('');
+  const [initialMessages] = useState<UIMessage[]>(loadMessages);
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+
+  const { messages, sendMessage, status, error, setMessages } = useChat({
+    id: 'sbr-chat',
+    messages: initialMessages,
+    transport,
+  });
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(messages));
+    } catch {
+      /* quota or private mode — ignore */
+    }
+  }, [messages]);
+
+  const focusInput = useCallback(() => {
+    window.requestAnimationFrame(() => textareaRef.current?.focus());
+  }, []);
+
+  useEffect(() => {
+    if (open) focusInput();
+  }, [open, focusInput]);
+
+  useEffect(() => {
+    if (status === 'ready') focusInput();
+  }, [status, focusInput]);
+
+  const busy = status === 'submitted' || status === 'streaming';
+
+  const send = (text: string) => {
+    const value = text.trim();
+    if (!value || busy) return;
+    setInput('');
+    void sendMessage({ text: value });
+    focusInput();
+  };
+
+  const clear = () => {
+    setMessages([]);
+    try {
+      window.localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      /* ignore */
+    }
+    focusInput();
+  };
+
+  const textOf = (message: UIMessage) =>
+    message.parts
+      .map((part) => (part.type === 'text' ? part.text : ''))
+      .join('')
+      .trim();
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-label={open ? c.close : c.open}
+        aria-expanded={open}
+        className={cn(
+          'fixed bottom-5 right-5 z-[60] flex items-center gap-2 rounded-[10px] border border-primary/40 bg-background px-4 py-3',
+          'font-ui text-xs uppercase tracking-widest text-foreground shadow-lg transition-all duration-300',
+          'hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60',
+        )}
+      >
+        {open ? <X className="h-4 w-4" /> : <MessageCircle className="h-4 w-4 text-primary" />}
+        <span className="hidden sm:inline">{open ? c.close : c.button}</span>
+      </button>
+
+      {open && (
+        <section
+          role="dialog"
+          aria-label={c.title}
+          className={cn(
+            'fixed bottom-[5.5rem] right-3 left-3 z-[60] flex max-h-[70vh] flex-col overflow-hidden rounded-[10px]',
+            'border border-border bg-background shadow-2xl sm:left-auto sm:w-[24rem]',
+          )}
+        >
+          <header className="flex items-start gap-3 border-b border-border px-4 py-3">
+            <img src={logo} alt="" aria-hidden className="mt-0.5 h-8 w-8 rounded-[10px] object-contain" />
+            <div className="min-w-0 flex-1">
+              <p className="font-display text-base leading-tight text-foreground">{c.title}</p>
+              <p className="font-ui text-[11px] leading-tight text-muted-foreground">{c.subtitle}</p>
+            </div>
+            <button
+              type="button"
+              onClick={clear}
+              aria-label={c.clear}
+              title={c.clear}
+              className="rounded-[10px] p-1.5 text-muted-foreground transition-colors hover:text-primary"
+            >
+              <RotateCcw className="h-4 w-4" />
+            </button>
+          </header>
+
+          <Conversation className="flex-1">
+            <ConversationContent className="gap-3 p-4">
+              {messages.length === 0 && (
+                <div className="space-y-4">
+                  <p className="font-ui text-sm leading-relaxed text-foreground">{c.greeting}</p>
+                  <div className="flex flex-col items-start gap-2">
+                    {[c.s1, c.s2, c.s3].map((suggestion) => (
+                      <button
+                        key={suggestion}
+                        type="button"
+                        onClick={() => send(suggestion)}
+                        className="rounded-[10px] border border-border px-3 py-1.5 text-left font-ui text-xs text-muted-foreground transition-colors hover:border-primary hover:text-primary"
+                      >
+                        {suggestion}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {messages.map((message) => {
+                const text = textOf(message);
+                if (!text) return null;
+                return (
+                  <Message from={message.role} key={message.id}>
+                    <MessageContent
+                      className={cn(
+                        'font-ui text-sm',
+                        message.role === 'assistant' && 'bg-transparent p-0 text-foreground',
+                        message.role === 'user' && 'bg-primary text-primary-foreground',
+                      )}
+                    >
+                      <MessageResponse>{text}</MessageResponse>
+                    </MessageContent>
+                  </Message>
+                );
+              })}
+
+              {status === 'submitted' && <Shimmer className="font-ui text-sm">{c.thinking}</Shimmer>}
+              {error && <p className="font-ui text-xs text-destructive">{c.error}</p>}
+            </ConversationContent>
+            <ConversationScrollButton />
+          </Conversation>
+
+          <div className="border-t border-border p-3">
+            <PromptInput
+              onSubmit={(_, event) => {
+                event.preventDefault();
+                send(input);
+              }}
+            >
+              <PromptInputTextarea
+                ref={textareaRef}
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                placeholder={c.placeholder}
+                className="font-ui text-sm"
+              />
+              <PromptInputFooter className="justify-end">
+                <PromptInputSubmit status={status} disabled={!input.trim() && !busy} />
+              </PromptInputFooter>
+            </PromptInput>
+            <p className="mt-2 font-ui text-[10px] leading-tight text-muted-foreground">{c.disclaimer}</p>
+          </div>
+        </section>
+      )}
+    </>
+  );
+};
+
+export default ChatWidget;
