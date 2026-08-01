@@ -118,6 +118,38 @@ const uploadWithProgress = (path: string, file: File, onProgress: (percent: numb
 const inputClass =
   'w-full bg-surface border border-border px-4 py-3 text-sm font-ui text-foreground placeholder:text-muted-foreground/60 focus:border-primary focus:outline-none transition-colors';
 
+// FAQ structured data (rich results) for the demo submission page.
+const FAQ_CONTENT: Record<string, { q: string; a: string }[]> = {
+  fr: [
+    { q: 'Comment envoyer ma démo à Streambox Records ?', a: 'Remplissez le formulaire en 4 étapes sur la page « Déposer sa musique » : identité, projet, fichier audio ou lien d’écoute, puis réseaux et message. Vous recevez un e-mail de confirmation immédiat.' },
+    { q: 'Quels formats audio sont acceptés ?', a: 'MP3, WAV, AIFF, M4A et FLAC, jusqu’à 50 Mo, pour une durée comprise entre 30 secondes et 12 minutes. Un lien Spotify, SoundCloud ou YouTube est également possible.' },
+    { q: 'Combien de temps avant une réponse ?', a: 'Chaque démo est écoutée par un humain. Le délai d’étude est de 10 à 14 jours ; seuls les projets retenus reçoivent une réponse directe.' },
+    { q: 'La soumission est-elle gratuite ?', a: 'Oui, envoyer sa musique à Streambox Records est entièrement gratuit et sans clause cachée.' },
+  ],
+  en: [
+    { q: 'How do I send my demo to Streambox Records?', a: 'Fill in the 4-step form on the “Submit music” page: identity, project, audio file or listening link, then socials and message. You get an instant confirmation email.' },
+    { q: 'Which audio formats are accepted?', a: 'MP3, WAV, AIFF, M4A and FLAC, up to 50 MB, between 30 seconds and 12 minutes long. A Spotify, SoundCloud or YouTube link also works.' },
+    { q: 'How long does a reply take?', a: 'Every demo is listened to by a human. Review takes 10 to 14 days; only selected projects receive a direct answer.' },
+    { q: 'Is submitting free?', a: 'Yes, sending your music to Streambox Records is completely free with no hidden clauses.' },
+  ],
+  nl: [
+    { q: 'Hoe stuur ik mijn demo naar Streambox Records?', a: 'Vul het formulier in 4 stappen in op de pagina “Muziek insturen”: identiteit, project, audiobestand of luisterlink, daarna socials en bericht. Je krijgt meteen een bevestigingsmail.' },
+    { q: 'Welke audioformaten worden aanvaard?', a: 'MP3, WAV, AIFF, M4A en FLAC, tot 50 MB, met een duur tussen 30 seconden en 12 minuten. Een link naar Spotify, SoundCloud of YouTube kan ook.' },
+    { q: 'Hoelang duurt een antwoord?', a: 'Elke demo wordt door een mens beluisterd. De beoordeling duurt 10 tot 14 dagen; enkel geselecteerde projecten krijgen een rechtstreeks antwoord.' },
+    { q: 'Is insturen gratis?', a: 'Ja, je muziek naar Streambox Records sturen is volledig gratis en zonder verborgen clausules.' },
+  ],
+};
+
+const demoFaqSchema = (lang: string) => ({
+  '@type': 'FAQPage',
+  '@id': 'https://streambox-records.com/demos#faq',
+  mainEntity: (FAQ_CONTENT[lang] ?? FAQ_CONTENT.en).map((item) => ({
+    '@type': 'Question',
+    name: item.q,
+    acceptedAnswer: { '@type': 'Answer', text: item.a },
+  })),
+});
+
 const DemosPage = () => {
   const { t, lang } = useLanguage();
   const d = t.demos;
@@ -404,6 +436,8 @@ const DemosPage = () => {
         title={`${d.title} — Streambox Records`}
         description={d.subtitle}
         schemaType="ContactPage"
+        breadcrumbs={[{ name: d.title, path: '/demos' }]}
+        structuredData={demoFaqSchema(lang)}
       />
       <CustomCursor />
       <Navbar />

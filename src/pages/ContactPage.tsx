@@ -16,7 +16,25 @@ const ContactPage = () => {
 
   return (
     <>
-      <SEO path="/contact" schemaType="ContactPage" />
+      <SEO
+        path="/contact"
+        schemaType="ContactPage"
+        breadcrumbs={[{ name: t.nav?.contact ?? 'Contact', path: '/contact' }]}
+        structuredData={{
+          '@type': 'Organization',
+          '@id': 'https://streambox-records.com/#organization',
+          name: 'Streambox Records',
+          url: 'https://streambox-records.com',
+          email: 'contact@streambox-records.com',
+          address: {
+            '@type': 'PostalAddress',
+            streetAddress: 'Rue de la Station 141',
+            addressLocality: 'Rhode-Saint-Genèse',
+            postalCode: '1640',
+            addressCountry: 'BE',
+          },
+        }}
+      />
       <Navbar />
       <main className="min-h-screen pt-24 md:pt-32 pb-16 px-6 md:px-12 bg-background">
         <div className="max-w-[1100px] mx-auto">

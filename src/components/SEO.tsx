@@ -18,6 +18,10 @@ interface SEOProps {
   schemaType?: 'WebPage' | 'AboutPage' | 'CollectionPage' | 'ContactPage';
   /** If true, prevent indexing (e.g. /investors) */
   noIndex?: boolean;
+  /** Breadcrumb trail (excluding Home, which is prepended automatically) */
+  breadcrumbs?: { name: string; path: string }[];
+  /** Extra schema.org nodes merged into the page @graph (FAQPage, Event, …) */
+  structuredData?: Record<string, unknown> | Record<string, unknown>[];
 }
 
 const SEO = ({
@@ -27,6 +31,8 @@ const SEO = ({
   image = DEFAULT_OG,
   schemaType = 'WebPage',
   noIndex = false,
+  breadcrumbs,
+  structuredData,
 }: SEOProps) => {
   const { lang, t } = useLanguage();
 
@@ -36,24 +42,50 @@ const SEO = ({
   const finalDescription = description ?? t.meta.description;
   const canonical = `${SITE_URL}${path === '/' ? '/' : path}`;
 
-  const jsonLd = {
-    '@context': 'https://schema.org',
+  const webPage: Record<string, unknown> = {
     '@type': schemaType,
+    '@id': `${canonical}#webpage`,
     name: fullTitle,
     description: finalDescription,
     url: canonical,
     inLanguage: lang,
     isPartOf: {
-      '@type': 'WebSite',
-      name: 'Streambox Records',
-      url: SITE_URL,
+      '@id': `${SITE_URL}/#website`,
     },
+    primaryImageOfPage: { '@type': 'ImageObject', url: image },
     publisher: {
-      '@type': 'Organization',
-      name: 'Streambox Records',
-      url: SITE_URL,
-      logo: `${SITE_URL}/favicon.png`,
+      '@id': `${SITE_URL}/#organization`,
     },
+  };
+
+  const breadcrumbNode = breadcrumbs?.length
+    ? {
+        '@type': 'BreadcrumbList',
+        '@id': `${canonical}#breadcrumb`,
+        itemListElement: [{ name: 'Streambox Records', path: '/' }, ...breadcrumbs].map(
+          (item, index) => ({
+            '@type': 'ListItem',
+            position: index + 1,
+            name: item.name,
+            item: `${SITE_URL}${item.path === '/' ? '/' : item.path}`,
+          }),
+        ),
+      }
+    : null;
+
+  if (breadcrumbNode) {
+    webPage.breadcrumb = { '@id': `${canonical}#breadcrumb` };
+  }
+
+  const extraNodes = structuredData
+    ? Array.isArray(structuredData)
+      ? structuredData
+      : [structuredData]
+    : [];
+
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [webPage, ...(breadcrumbNode ? [breadcrumbNode] : []), ...extraNodes],
   };
 
   return (

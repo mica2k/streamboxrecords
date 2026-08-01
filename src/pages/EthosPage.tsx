@@ -43,6 +43,7 @@ const EthosPage = () => {
         title={`${t.ethos.title} — Streambox Records`}
         description={t.ethos.p1}
         schemaType="AboutPage"
+        breadcrumbs={[{ name: t.ethos.title, path: '/vision' }]}
       />
       <CustomCursor />
       <Navbar />
