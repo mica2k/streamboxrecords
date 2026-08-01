@@ -250,7 +250,12 @@ const DemosPage = () => {
       }
       const { data: inserted, error } = await supabase
         .from('demo_submissions')
-        .insert({ ...values, audio_path })
+        .insert({
+          ...values,
+          music_link: normalizeUrl(values.music_link),
+          extra_link: normalizeUrl(values.extra_link),
+          audio_path,
+        })
         .select('id')
         .single();
       if (error) throw error;
