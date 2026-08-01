@@ -19,7 +19,7 @@ const NewsletterSection = () => {
     }
     setLoading(true);
     try {
-      const { error } = await supabase.from('newsletter_subscribers').insert({ email: value });
+      const { error } = await supabase.from('newsletter_subscribers' as any).insert({ email: value });
       if (error) throw error;
       setSuccess(true);
       setEmail('');
@@ -34,7 +34,7 @@ const NewsletterSection = () => {
       });
     } catch (err) {
       console.error('newsletter error', err);
-      toast({ title: n.error || 'Error', variant: 'destructive' });
+      toast({ title: (n as any).error || 'Error', variant: 'destructive' });
     } finally {
       setLoading(false);
     }
