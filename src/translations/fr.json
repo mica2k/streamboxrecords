@@ -187,5 +187,10 @@
     "s1": "Comment envoyer ma démo ?",
     "s2": "Qui est Streambox Records ?",
     "s3": "Combien de temps pour une réponse ?"
+  },
+  "notFound": {
+    "title": "Page introuvable",
+    "body": "La page que vous cherchez n'existe pas ou a été déplacée.",
+    "cta": "Retour à l'accueil"
   }
 }

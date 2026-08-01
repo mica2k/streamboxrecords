@@ -187,5 +187,10 @@
     "s1": "Hoe stuur ik mijn demo in?",
     "s2": "Wie is Streambox Records?",
     "s3": "Hoe lang duurt een antwoord?"
+  },
+  "notFound": {
+    "title": "Pagina niet gevonden",
+    "body": "De pagina die je zoekt bestaat niet of is verplaatst.",
+    "cta": "Terug naar home"
   }
 }

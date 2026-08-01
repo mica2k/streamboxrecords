@@ -187,5 +187,10 @@
     "s1": "How do I submit my demo?",
     "s2": "Who is Streambox Records?",
     "s3": "How long until I get a reply?"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "The page you're looking for doesn't exist or has been moved.",
+    "cta": "Return to Home"
   }
 }
