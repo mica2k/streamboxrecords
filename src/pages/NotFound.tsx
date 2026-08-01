@@ -41,16 +41,16 @@ const NotFound = () => {
         </div>
 
         <h1 className="font-editorial text-foreground text-3xl md:text-5xl tracking-tight mb-4 text-center">
-          {t.notFound?.title || 'Page not found'}
+          {(t as any).notFound?.title || 'Page not found'}
         </h1>
         <p className="font-ui text-muted-foreground text-base md:text-lg max-w-md text-center mb-10 leading-relaxed">
-          {t.notFound?.body || "The page you're looking for doesn't exist or has been moved."}
+          {(t as any).notFound?.body || "The page you're looking for doesn't exist or has been moved."}
         </p>
         <Link
           to="/"
           className="inline-block rounded-[10px] bg-primary text-primary-foreground px-8 py-4 text-sm font-ui font-medium tracking-wide transition-all duration-300 hover:shadow-[0_0_30px_rgba(201,168,76,0.3)]"
         >
-          {t.notFound?.cta || 'Return to Home'}
+          {(t as any).notFound?.cta || 'Return to Home'}
         </Link>
       </div>
     </>

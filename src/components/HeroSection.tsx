@@ -117,7 +117,7 @@ const HeroSection = () => {
             transition: 'opacity 0.6s ease 0.5s',
           }}
         >
-          <span className="font-ui text-[0.6rem] tracking-[0.2em] uppercase">{t.hero.scroll || 'Scroll'}</span>
+          <span className="font-ui text-[0.6rem] tracking-[0.2em] uppercase">{(t.hero as any).scroll || 'Scroll'}</span>
           <span className="w-px h-8 bg-current animate-scroll-pulse" />
         </a>
       </div>
