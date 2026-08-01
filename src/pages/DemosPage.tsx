@@ -575,6 +575,17 @@ const DemosPage = () => {
           </aside>
         </div>
       </main>
+
+      {/* Mobile sticky submit CTA */}
+      <div className="fixed bottom-0 left-0 right-0 z-40 p-4 bg-background/95 backdrop-blur-md border-t border-border md:hidden">
+        <a
+          href="#submission-form"
+          className="block w-full rounded-[10px] bg-primary text-primary-foreground px-6 py-3.5 text-center text-sm font-ui font-medium tracking-wide transition-all duration-300 hover:shadow-[0_0_30px_rgba(201,168,76,0.3)]"
+        >
+          {d.submit}
+        </a>
+      </div>
+
       <FooterSection />
     </>
   );
