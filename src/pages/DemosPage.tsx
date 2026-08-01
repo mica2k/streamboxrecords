@@ -499,6 +499,7 @@ const DemosPage = () => {
                       placeholder: 'https://open.spotify.com/track/…',
                       optional: true,
                       hint: d.musicLinkHint,
+                      examples: d.musicLinkExamples,
                     })}
                     {field('extra_link', d.extraLink, {
                       placeholder: 'https://…',
