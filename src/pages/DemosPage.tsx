@@ -286,7 +286,7 @@ const DemosPage = () => {
       let audio_path: string | null = null;
       if (file) {
         const safe = file.name.replace(/[^a-zA-Z0-9._-]/g, '_').slice(-80);
-        const path = `${crypto.randomUUID()}-${safe}`;
+        const path = `submissions/${crypto.randomUUID()}-${safe}`;
         await uploadWithProgress(path, file, (percent) => setUploadProgress(percent));
         audio_path = path;
       }
