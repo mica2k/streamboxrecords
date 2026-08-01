@@ -232,6 +232,24 @@
       "whatWeDo": "We discover, produce and support artists with singular projects. Between pop, urban and electronic music, we build records that stand the test of time.",
       "why": "Because a well-produced song never ages. We believe in sonic craftsmanship, creative patience, and a trusting relationship with the people who make music.",
       "closing": "Have a project? Write to us or stop by."
-    }
+    },
+    "photos": [
+      {
+        "alt": "Microphone in a professional recording studio",
+        "caption": "Where voice becomes memory.",
+        "credit": "SBR Studio"
+      },
+      {
+        "alt": "Vinyl record player in black and white",
+        "caption": "The physical matter of sound.",
+        "credit": "SBR Archive"
+      },
+      {
+        "alt": "Music producer working in a studio",
+        "caption": "The craft behind the mix.",
+        "credit": "Streambox Records"
+      }
+    ]
+
   }
 }

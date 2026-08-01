@@ -232,6 +232,24 @@
       "whatWeDo": "Nous repérons, produisons et accompagnons des artistes aux projets singuliers. Entre pop, urban et électronique, nous construisons des disques qui traversent le temps.",
       "why": "Parce qu'un morceau bien produit ne vieillit jamais. Nous croyons en l'artisanat sonore, en la patience créative et en une relation de confiance avec ceux qui font la musique.",
       "closing": "Vous avez un projet ? Écrivez-nous ou passez nous voir."
-    }
+    },
+    "photos": [
+      {
+        "alt": "Microphone dans un studio d'enregistrement professionnel",
+        "caption": "L'endroit où la voix devient mémoire.",
+        "credit": "Studio SBR"
+      },
+      {
+        "alt": "Tourne-disque vinyle en noir et blanc",
+        "caption": "La matière physique du son.",
+        "credit": "SBR Archive"
+      },
+      {
+        "alt": "Producteur musical au travail dans un studio",
+        "caption": "L'artisan derrière le mix.",
+        "credit": "Streambox Records"
+      }
+    ]
+
   }
 }
