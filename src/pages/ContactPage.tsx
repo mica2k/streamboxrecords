@@ -102,37 +102,36 @@ const ContactPage = () => {
 
               {/* Image grid */}
               <div className="grid grid-cols-2 gap-4">
-                <div className="col-span-2 overflow-hidden rounded-[10px] border border-border">
-                  <img
-                    src="/contact-studio-1.jpg"
-                    alt="Microphone dans un studio d'enregistrement professionnel"
-                    className="w-full h-56 md:h-72 object-cover grayscale hover:scale-105 transition-transform duration-700"
-                    loading="lazy"
-                    width={1024}
-                    height={768}
-                  />
-                </div>
-                <div className="overflow-hidden rounded-[10px] border border-border">
-                  <img
-                    src="/contact-studio-2.jpg"
-                    alt="Tourne-disque vinyle en noir et blanc"
-                    className="w-full h-48 md:h-64 object-cover grayscale hover:scale-105 transition-transform duration-700"
-                    loading="lazy"
-                    width={1024}
-                    height={768}
-                  />
-                </div>
-                <div className="overflow-hidden rounded-[10px] border border-border">
-                  <img
-                    src="/contact-studio-3.jpg"
-                    alt="Producteur musical au travail dans un studio"
-                    className="w-full h-48 md:h-64 object-cover grayscale hover:scale-105 transition-transform duration-700"
-                    loading="lazy"
-                    width={1024}
-                    height={768}
-                  />
-                </div>
+                {c.photos.map((photo, index) => {
+                  const isWide = index === 0;
+                  return (
+                    <figure
+                      key={index}
+                      className={`group overflow-hidden rounded-[10px] border border-border ${isWide ? 'col-span-2' : ''}`}
+                    >
+                      <div className="overflow-hidden">
+                        <img
+                          src={`/contact-studio-${index + 1}.jpg`}
+                          alt={photo.alt}
+                          className="w-full object-cover grayscale group-hover:scale-105 transition-transform duration-700 ${isWide ? 'h-56 md:h-72' : 'h-48 md:h-64'}"
+                          loading="lazy"
+                          width={1024}
+                          height={768}
+                        />
+                      </div>
+                      <figcaption className="px-4 py-3 bg-surface border-t border-border">
+                        <p className="font-editorial text-foreground text-sm md:text-base leading-snug">
+                          {photo.caption}
+                        </p>
+                        <p className="font-ui text-muted-foreground text-[0.65rem] tracking-widest uppercase mt-1">
+                          {photo.credit}
+                        </p>
+                      </figcaption>
+                    </figure>
+                  );
+                })}
               </div>
+
 
               <div className="space-y-6 font-ui text-muted-foreground text-base leading-relaxed">
                 <p>{m.whatWeDo}</p>
