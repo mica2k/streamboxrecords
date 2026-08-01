@@ -179,6 +179,16 @@
   }
 
   /* ===== SMALL CAPS UTILITY ===== */
+  /* ===== HERO WAVEFORM ===== */
+  @keyframes waveBar {
+    0%, 100% { transform: scaleY(0.18); opacity: 0.35; }
+    50% { transform: scaleY(1); opacity: 0.9; }
+  }
+  .animate-wave-bar {
+    animation: waveBar 2.4s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+    transform-origin: center;
+  }
+
   .small-caps {
     font-variant: small-caps;
     text-transform: lowercase;
