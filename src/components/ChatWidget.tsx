@@ -116,6 +116,12 @@ const ChatWidget = () => {
       >
         {open ? <X className="h-4 w-4" /> : <MessageCircle className="h-4 w-4 text-primary" />}
         <span className="hidden sm:inline">{open ? c.close : c.button}</span>
+        {!open && messages.length === 0 && (
+          <span className="absolute -top-1 -right-1 flex h-2.5 w-2.5">
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75" />
+            <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-primary" />
+          </span>
+        )}
       </button>
 
       {open && (
