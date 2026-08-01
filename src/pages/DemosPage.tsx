@@ -259,11 +259,21 @@ const DemosPage = () => {
     if (!validate(step)) return;
     setStep((s) => Math.min(s + 1, 3));
     window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.requestAnimationFrame(() => {
+      document
+        .querySelector<HTMLElement>('#submission-form input, #submission-form textarea, #submission-form select')
+        ?.focus();
+    });
   };
 
   const goBack = () => {
     setStep((s) => Math.max(s - 1, 0));
     window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.requestAnimationFrame(() => {
+      document
+        .querySelector<HTMLElement>('#submission-form input, #submission-form textarea, #submission-form select')
+        ?.focus();
+    });
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
