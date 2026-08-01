@@ -181,8 +181,10 @@
     "fileUnreadableTip": "Conseil : rouvre le fichier dans ton lecteur pour vérifier qu'il se lit, puis réexporte-le en MP3 depuis ta DAW.",
     "invalidUrlTip": "Colle l'adresse complète depuis ton navigateur, par ex. https://open.spotify.com/track/… ou https://soundcloud.com/… Ce champ reste facultatif : tu peux le laisser vide.",
     "optionalBadge": "Optionnel",
-    "musicLinkHint": "Spotify, SoundCloud, YouTube, WeTransfer, Drive… Colle l'adresse complète (ex. https://open.spotify.com/track/…). Tu peux laisser vide si tu envoies un fichier.",
-    "extraLinkHint": "Un second lien si utile : EPK, clip, playlist… Format attendu : https://…"
+    "musicLinkHint": "Spotify, SoundCloud, YouTube, WeTransfer, Drive… Colle l'adresse complète. Tu peux laisser vide si tu envoies un fichier.",
+    "extraLinkHint": "Un second lien si utile : EPK, clip, playlist… Format attendu : https://…",
+    "examplesLabel": "Exemples",
+    "musicLinkExamples": ["open.spotify.com/track/…", "soundcloud.com/artiste/titre", "youtube.com/watch?v=…"]
   },
   "chat": {
     "button": "Une question ?",
