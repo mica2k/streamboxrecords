@@ -324,7 +324,14 @@ const DemosPage = () => {
   const field = (
     key: keyof Values,
     label: string,
-    opts: { type?: string; textarea?: boolean; placeholder?: string; optional?: boolean; hint?: string } = {}
+    opts: {
+      type?: string;
+      textarea?: boolean;
+      placeholder?: string;
+      optional?: boolean;
+      hint?: string;
+      examples?: string[];
+    } = {}
   ) => (
     <div>
       <div className="flex flex-wrap items-center gap-2 mb-2">
@@ -363,6 +370,21 @@ const DemosPage = () => {
           aria-describedby={opts.hint ? `${key}-hint` : undefined}
           className={inputClass}
         />
+      )}
+      {opts.examples && opts.examples.length > 0 && (
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          <span className="font-ui text-[0.65rem] uppercase tracking-widest text-muted-foreground/70">
+            {d.examplesLabel}
+          </span>
+          {opts.examples.map((ex) => (
+            <span
+              key={ex}
+              className="inline-flex items-center rounded-[10px] border border-border/60 bg-muted/30 px-2 py-1 font-ui text-[0.65rem] tracking-wide text-muted-foreground"
+            >
+              {ex}
+            </span>
+          ))}
+        </div>
       )}
       {errors[key] && (
         <div className="mt-2 rounded-[10px] border border-destructive/30 bg-destructive/5 px-3 py-2">
