@@ -232,6 +232,24 @@
       "whatWeDo": "We ontdekken, produceren en begeleiden artiesten met unieke projecten. Tussen pop, urban en elektronica bouwen we platen die de tand des tijds doorstaan.",
       "why": "Omdat een goed geproduceerd nummer nooit oud wordt. We geloven in vakmanschap in geluid, creatief geduld en een vertrouwensrelatie met de mensen die muziek maken.",
       "closing": "Heb je een project? Schrijf ons of kom langs."
-    }
+    },
+    "photos": [
+      {
+        "alt": "Microfoon in een professionele opnamestudio",
+        "caption": "Waar stem herinnering wordt.",
+        "credit": "SBR Studio"
+      },
+      {
+        "alt": "Draaitafel met vinyl in zwart-wit",
+        "caption": "Het fysieke materiaal van geluid.",
+        "credit": "SBR Archive"
+      },
+      {
+        "alt": "Muziekproducent aan het werk in een studio",
+        "caption": "Het vak achter de mix.",
+        "credit": "Streambox Records"
+      }
+    ]
+
   }
 }
