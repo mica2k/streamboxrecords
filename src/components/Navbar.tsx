@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useLanguage, Lang } from '@/contexts/LanguageContext';
 import { Link, useLocation } from 'react-router-dom';
-import sbrLogo from '@/assets/sbr-logo.png';
+import sbrLogo from '@/assets/sbr-logo.webp';
 
 const Navbar = () => {
   const { lang, setLang, t } = useLanguage();

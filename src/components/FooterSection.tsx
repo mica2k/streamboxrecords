@@ -1,6 +1,6 @@
 import { useLanguage } from '@/contexts/LanguageContext';
 import { Link } from 'react-router-dom';
-import sbrLogo from '@/assets/sbr-logo.png';
+import sbrLogo from '@/assets/sbr-logo.webp';
 
 const FooterSection = () => {
   const { t } = useLanguage();
