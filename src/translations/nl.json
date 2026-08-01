@@ -129,6 +129,16 @@
     "submit": "Mijn inzending versturen",
     "sending": "Versturen…",
     "successTitle": "Inzending ontvangen.",
+    "successIntro": "Je demo is veilig opgeslagen. Een echt mens bij Streambox Records zal ernaar luisteren.",
+    "statusLabel": "Ontvangen · In behandeling",
+    "summaryLabel": "Wat we hebben ontvangen",
+    "nextStepsTitle": "Wat er nu gebeurt",
+    "nextSteps": [
+      "We luisteren binnen 10 tot 14 dagen naar elke inzending.",
+      "Als je project bij onze richting past, zetten we het op de shortlist en bespreken we het intern.",
+      "Bij een match nemen we rechtstreeks contact op via het opgegeven e-mailadres.",
+      "We sturen geen automatische afwijzingen — stilte betekent dat we op dit moment niet de juiste partner zijn voor dit project."
+    ],
     "successBody": "Bedankt. We luisteren naar alles. Als je muziek ons raakt, nemen we contact op via het opgegeven adres.",
     "again": "Nog een inzending versturen",
     "errorTitle": "Er ging iets mis",
