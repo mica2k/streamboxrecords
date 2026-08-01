@@ -226,11 +226,12 @@
     "phone": "Phone",
     "address": "Address",
     "socials": "Socials",
-    "form": {
-      "name": "Name",
-      "message": "Message",
-      "send": "Send",
-      "success": "Your message has been sent."
+    "manifesto": {
+      "label": "Our house",
+      "intro": "Streambox Records is an independent Belgian label where music becomes memory.",
+      "whatWeDo": "We discover, produce and support artists with singular projects. Between pop, urban and electronic music, we build records that stand the test of time.",
+      "why": "Because a well-produced song never ages. We believe in sonic craftsmanship, creative patience, and a trusting relationship with the people who make music.",
+      "closing": "Have a project? Write to us or stop by."
     }
   }
 }
