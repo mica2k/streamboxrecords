@@ -132,7 +132,7 @@ const DemosPage = () => {
       if (!values.project_title.trim()) e.project_title = d.required;
     }
     if (index === 2) {
-      if (!isUrl(values.music_link)) e.music_link = d.invalidUrl;
+      if (values.music_link.trim() && !isUrl(values.music_link)) e.music_link = d.invalidUrl;
       if (values.extra_link.trim() && !isUrl(values.extra_link)) e.extra_link = d.invalidUrl;
       if (file && file.size > MAX_FILE) {
         e.file = `${d.fileTooLarge} ${d.fileTooLargeDetail.replace('{{size}}', formatBytes(file.size))}`;
