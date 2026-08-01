@@ -184,7 +184,11 @@
     "musicLinkHint": "Spotify, SoundCloud, YouTube, WeTransfer, Drive… Plak het volledige adres. Laat leeg als je een bestand uploadt.",
     "extraLinkHint": "Een tweede link indien nuttig: EPK, clip, playlist… Verwacht formaat: https://…",
     "examplesLabel": "Voorbeelden",
-    "musicLinkExamples": ["open.spotify.com/track/…", "soundcloud.com/artiest/nummer", "youtube.com/watch?v=…"]
+    "musicLinkExamples": [
+      "open.spotify.com/track/…",
+      "soundcloud.com/artiest/nummer",
+      "youtube.com/watch?v=…"
+    ]
   },
   "chat": {
     "button": "Een vraag?",
@@ -249,7 +253,12 @@
         "caption": "Het vak achter de mix.",
         "credit": "Streambox Records"
       }
-    ]
-
+    ],
+    "meta": {
+      "title": "Contact — Streambox Records | Onafhankelijk label in België",
+      "description": "Neem contact op met Streambox Records: pascal@streambox.be, +32 475 20 22 05, Sint-Genesius-Rode. Lees ons manifest en onze visie op geluid.",
+      "ogTitle": "Contact — Streambox Records",
+      "ogDescription": "Laten we over muziek praten: e-mail, telefoon en adres van Streambox Records, onafhankelijk label in België."
+    }
   }
 }

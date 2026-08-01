@@ -12,6 +12,10 @@ const ContactPage = () => {
     <>
       <SEO
         path="/contact"
+        title={c.meta?.title}
+        description={c.meta?.description}
+        ogTitle={c.meta?.ogTitle}
+        ogDescription={c.meta?.ogDescription}
         schemaType="ContactPage"
         breadcrumbs={[{ name: t.nav?.contact ?? 'Contact', path: '/contact' }]}
         structuredData={{
