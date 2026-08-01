@@ -165,27 +165,12 @@ const DemosPage = () => {
           </header>
 
           {done ? (
-            <div className="border border-border bg-surface p-8 md:p-12 text-center">
-              <h2 className="font-editorial text-primary text-2xl md:text-3xl mb-4">{d.successTitle}</h2>
-              <p className="font-ui text-muted-foreground text-sm md:text-base leading-[1.9] mb-8">
-                {d.successBody}
-              </p>
-              <div className="flex flex-col sm:flex-row gap-3 justify-center">
-                <button
-                  type="button"
-                  onClick={() => { setValues(EMPTY); setFile(null); setStep(0); setDone(false); }}
-                  className="border border-border px-6 py-3 text-sm font-ui text-foreground hover:border-primary hover:text-primary transition-colors"
-                >
-                  {d.again}
-                </button>
-                <Link
-                  to="/"
-                  className="bg-primary text-primary-foreground px-6 py-3 text-sm font-ui font-medium tracking-wide"
-                >
-                  {d.backHome}
-                </Link>
-              </div>
-            </div>
+            <SubmissionSuccess
+              artistName={values.artist_name}
+              projectTitle={values.project_title}
+              email={values.email}
+              onReset={() => { setValues(EMPTY); setFile(null); setStep(0); setDone(false); }}
+            />
           ) : (
             <form id="submission-form" onSubmit={handleSubmit} noValidate>
               {/* Progress */}
