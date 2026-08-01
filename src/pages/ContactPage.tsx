@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import Navbar from '@/components/Navbar';
 import SEO from '@/components/SEO';
@@ -7,12 +6,7 @@ import { Mail, MapPin, Phone } from 'lucide-react';
 const ContactPage = () => {
   const { t } = useLanguage();
   const c = t.contact;
-  const [sent, setSent] = useState(false);
-
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    setSent(true);
-  };
+  const m = c.manifesto;
 
   return (
     <>
@@ -26,6 +20,7 @@ const ContactPage = () => {
           name: 'Streambox Records',
           url: 'https://streambox-records.com',
           email: 'pascal@streambox.be',
+          telephone: '+32475202205',
           address: {
             '@type': 'PostalAddress',
             streetAddress: 'Rue de la Station 141',
@@ -37,121 +32,116 @@ const ContactPage = () => {
       />
       <Navbar />
       <main id="main-content" tabIndex={-1} className="min-h-screen pt-24 md:pt-32 pb-16 px-6 md:px-12 bg-background">
-        <div className="max-w-[1100px] mx-auto">
-          <div className="grid lg:grid-cols-2 gap-16">
-            {/* Left: info */}
-            <div>
-              <p className="small-caps text-primary text-xs tracking-[0.2em] mb-4" data-reveal>
-                {t.nav.contact}
-              </p>
-              <h1 className="font-editorial text-foreground text-[clamp(2.5rem,5vw,4rem)] leading-[1.1] mb-6" data-reveal>
-                {c.title}
-              </h1>
-              <p className="font-ui text-muted-foreground text-base md:text-lg leading-relaxed mb-12" data-reveal>
-                {c.subtitle}
-              </p>
+        <div className="max-w-[1200px] mx-auto">
+          {/* Header */}
+          <div className="mb-16 md:mb-24">
+            <p className="small-caps text-primary text-xs tracking-[0.2em] mb-4" data-reveal>
+              {t.nav.contact}
+            </p>
+            <h1 className="font-editorial text-foreground text-[clamp(2.5rem,6vw,5rem)] leading-[1.05] mb-6" data-reveal>
+              {c.title}
+            </h1>
+            <p className="font-ui text-muted-foreground text-base md:text-lg leading-relaxed max-w-xl" data-reveal>
+              {c.subtitle}
+            </p>
+          </div>
 
-              <div className="space-y-6" data-reveal>
-                <a
-                  href="mailto:pascal@streambox.be"
-                  className="flex items-start gap-4 group p-4 -mx-4 rounded-[10px] transition-colors hover:bg-surface"
-                >
-                  <span className="flex h-10 w-10 items-center justify-center rounded-[10px] border border-primary/30 text-primary">
-                    <Mail className="h-4 w-4" />
-                  </span>
-                  <div>
-                    <p className="font-ui text-xs text-muted-foreground tracking-widest uppercase mb-1">{c.email}</p>
-                    <p className="font-ui text-foreground group-hover:text-primary transition-colors">pascal@streambox.be</p>
-                  </div>
-                </a>
-
-                <div className="flex items-start gap-4 p-4 -mx-4 rounded-[10px]">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-[10px] border border-primary/30 text-primary">
-                    <MapPin className="h-4 w-4" />
-                  </span>
-                  <div>
-                    <p className="font-ui text-xs text-muted-foreground tracking-widest uppercase mb-1">{c.address}</p>
-                    <address className="font-ui text-foreground not-italic leading-relaxed">
-                      Streambox Records / Streambox SRL<br />
-                      Rue de la Station 141<br />
-                      Rhode-Saint-Genèse, Belgique
-                    </address>
-                  </div>
+          {/* Content grid */}
+          <div className="grid lg:grid-cols-2 gap-16 lg:gap-24">
+            {/* Left: contact info */}
+            <div className="lg:sticky lg:top-32 lg:self-start space-y-6" data-reveal>
+              <a
+                href="mailto:pascal@streambox.be"
+                className="flex items-start gap-4 group p-4 -mx-4 rounded-[10px] transition-colors hover:bg-surface"
+              >
+                <span className="flex h-10 w-10 items-center justify-center rounded-[10px] border border-primary/30 text-primary">
+                  <Mail className="h-4 w-4" />
+                </span>
+                <div>
+                  <p className="font-ui text-xs text-muted-foreground tracking-widest uppercase mb-1">{c.email}</p>
+                  <p className="font-ui text-foreground group-hover:text-primary transition-colors">pascal@streambox.be</p>
                 </div>
+              </a>
 
-                <a
-                  href="tel:+32475202205"
-                  className="flex items-start gap-4 group p-4 -mx-4 rounded-[10px] transition-colors hover:bg-surface"
-                >
-                  <span className="flex h-10 w-10 items-center justify-center rounded-[10px] border border-primary/30 text-primary">
-                    <Phone className="h-4 w-4" />
-                  </span>
-                  <div>
-                    <p className="font-ui text-xs text-muted-foreground tracking-widest uppercase mb-1">{c.phone}</p>
-                    <p className="font-ui text-foreground group-hover:text-primary transition-colors">+32 475 20 22 05</p>
-                  </div>
-                </a>
+              <div className="flex items-start gap-4 p-4 -mx-4 rounded-[10px]">
+                <span className="flex h-10 w-10 items-center justify-center rounded-[10px] border border-primary/30 text-primary">
+                  <MapPin className="h-4 w-4" />
+                </span>
+                <div>
+                  <p className="font-ui text-xs text-muted-foreground tracking-widest uppercase mb-1">{c.address}</p>
+                  <address className="font-ui text-foreground not-italic leading-relaxed">
+                    Streambox Records / Streambox SRL<br />
+                    Rue de la Station 141<br />
+                    Rhode-Saint-Genèse, Belgique
+                  </address>
+                </div>
               </div>
+
+              <a
+                href="tel:+32475202205"
+                className="flex items-start gap-4 group p-4 -mx-4 rounded-[10px] transition-colors hover:bg-surface"
+              >
+                <span className="flex h-10 w-10 items-center justify-center rounded-[10px] border border-primary/30 text-primary">
+                  <Phone className="h-4 w-4" />
+                </span>
+                <div>
+                  <p className="font-ui text-xs text-muted-foreground tracking-widest uppercase mb-1">{c.phone}</p>
+                  <p className="font-ui text-foreground group-hover:text-primary transition-colors">+32 475 20 22 05</p>
+                </div>
+              </a>
             </div>
 
-            {/* Right: form */}
-            <div className="border border-border bg-surface rounded-[10px] p-6 md:p-10" data-reveal>
-              {sent ? (
-                <div className="text-center py-12">
-                  <div className="inline-flex items-center justify-center w-16 h-16 rounded-full border border-primary/30 bg-primary/10 mb-4">
-                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="text-primary">
-                      <polyline points="20 6 9 17 4 12" />
-                    </svg>
-                  </div>
-                  <h2 className="font-editorial text-foreground text-2xl mb-2">{c.form.success}</h2>
-                  <p className="font-ui text-muted-foreground text-sm">{c.subtitle}</p>
+            {/* Right: artistic manifesto + images */}
+            <div className="space-y-12" data-reveal>
+              <div>
+                <p className="small-caps text-primary text-[0.65rem] tracking-[0.2em] mb-4">{m.label}</p>
+                <p className="font-editorial text-foreground text-2xl md:text-3xl leading-[1.25] mb-6">
+                  {m.intro}
+                </p>
+              </div>
+
+              {/* Image grid */}
+              <div className="grid grid-cols-2 gap-4">
+                <div className="col-span-2 overflow-hidden rounded-[10px] border border-border">
+                  <img
+                    src="/contact-studio-1.jpg"
+                    alt="Microphone dans un studio d'enregistrement professionnel"
+                    className="w-full h-56 md:h-72 object-cover grayscale hover:scale-105 transition-transform duration-700"
+                    loading="lazy"
+                    width={1024}
+                    height={768}
+                  />
                 </div>
-              ) : (
-                <form onSubmit={handleSubmit} className="space-y-5">
-                  <div>
-                    <label htmlFor="contact-name" className="block font-ui text-xs text-muted-foreground tracking-widest uppercase mb-2">
-                      {c.form.name}
-                    </label>
-                    <input
-                      id="contact-name"
-                      name="name"
-                      type="text"
-                      required
-                      className="w-full bg-background border border-border text-foreground px-4 py-3 font-ui text-sm focus:border-primary focus:outline-none transition-colors"
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="contact-email" className="block font-ui text-xs text-muted-foreground tracking-widest uppercase mb-2">
-                      {t.demos.email}
-                    </label>
-                    <input
-                      id="contact-email"
-                      name="email"
-                      type="email"
-                      required
-                      className="w-full bg-background border border-border text-foreground px-4 py-3 font-ui text-sm focus:border-primary focus:outline-none transition-colors"
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="contact-message" className="block font-ui text-xs text-muted-foreground tracking-widest uppercase mb-2">
-                      {c.form.message}
-                    </label>
-                    <textarea
-                      id="contact-message"
-                      name="message"
-                      rows={5}
-                      required
-                      className="w-full bg-background border border-border text-foreground px-4 py-3 font-ui text-sm focus:border-primary focus:outline-none transition-colors resize-none"
-                    />
-                  </div>
-                  <button
-                    type="submit"
-                    className="w-full rounded-[10px] bg-primary text-primary-foreground px-6 py-4 text-sm font-ui font-medium tracking-wide transition-all duration-300 hover:shadow-[0_0_30px_rgba(201,168,76,0.3)] hover:-translate-y-0.5"
-                  >
-                    {c.form.send}
-                  </button>
-                </form>
-              )}
+                <div className="overflow-hidden rounded-[10px] border border-border">
+                  <img
+                    src="/contact-studio-2.jpg"
+                    alt="Tourne-disque vinyle en noir et blanc"
+                    className="w-full h-48 md:h-64 object-cover grayscale hover:scale-105 transition-transform duration-700"
+                    loading="lazy"
+                    width={1024}
+                    height={768}
+                  />
+                </div>
+                <div className="overflow-hidden rounded-[10px] border border-border">
+                  <img
+                    src="/contact-studio-3.jpg"
+                    alt="Producteur musical au travail dans un studio"
+                    className="w-full h-48 md:h-64 object-cover grayscale hover:scale-105 transition-transform duration-700"
+                    loading="lazy"
+                    width={1024}
+                    height={768}
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-6 font-ui text-muted-foreground text-base leading-relaxed">
+                <p>{m.whatWeDo}</p>
+                <p>{m.why}</p>
+              </div>
+
+              <p className="font-editorial text-foreground text-xl md:text-2xl leading-[1.3] pt-6 border-t border-border">
+                {m.closing}
+              </p>
             </div>
           </div>
         </div>
