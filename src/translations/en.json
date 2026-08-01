@@ -124,8 +124,8 @@
     "statusUnreleased": "Unreleased",
     "statusReleased": "Already out",
     "releaseDate": "Planned release date",
-    "musicLink": "Listening link (optional — Spotify, SoundCloud, YouTube, WeTransfer, Drive…)",
-    "extraLink": "Additional link (optional)",
+    "musicLink": "Listening link",
+    "extraLink": "Additional link",
     "audioFile": "Or upload an audio file (optional, max 50 MB)",
     "instagram": "Instagram",
     "tiktok": "TikTok",
@@ -179,7 +179,10 @@
     "fileInvalidFormatDetail": "The “.{{ext}}” format isn't accepted.",
     "fileInvalidFormatTip": "Tip: re-export as MP3, WAV, AIFF, M4A or FLAC. Video files, .zip archives and project files (.logicx, .flp) can't be played.",
     "fileUnreadableTip": "Tip: open the file in your player to check it plays, then re-export it as an MP3 from your DAW.",
-    "invalidUrlTip": "Paste the full address from your browser, e.g. https://open.spotify.com/track/… or https://soundcloud.com/… This field stays optional: you can leave it empty."
+    "invalidUrlTip": "Paste the full address from your browser, e.g. https://open.spotify.com/track/… or https://soundcloud.com/… This field stays optional: you can leave it empty.",
+    "optionalBadge": "Optional",
+    "musicLinkHint": "Spotify, SoundCloud, YouTube, WeTransfer, Drive… Paste the full address (e.g. https://open.spotify.com/track/…). Leave empty if you upload a file.",
+    "extraLinkHint": "A second link if useful: EPK, video, playlist… Expected format: https://…"
   },
   "chat": {
     "button": "Any question?",
