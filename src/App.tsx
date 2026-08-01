@@ -10,6 +10,7 @@ import Index from "./pages/Index";
 import EthosPage from "./pages/EthosPage";
 import InvestorLoginPage from "./pages/InvestorLoginPage";
 import DemosPage from "./pages/DemosPage";
+import UnsubscribePage from "./pages/UnsubscribePage";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -33,6 +34,7 @@ const App = () => (
             <Route path="/vision" element={<EthosPage />} />
             <Route path="/demos" element={<DemosPage />} />
             <Route path="/investors" element={<InvestorLoginPage />} />
+            <Route path="/unsubscribe" element={<UnsubscribePage />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>

@@ -40,7 +40,7 @@ const inputClass =
   'w-full bg-surface border border-border px-4 py-3 text-sm font-ui text-foreground placeholder:text-muted-foreground/60 focus:border-primary focus:outline-none transition-colors';
 
 const DemosPage = () => {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const d = t.demos;
 
   const [step, setStep] = useState(0);
@@ -99,8 +99,28 @@ const DemosPage = () => {
         if (upErr) throw upErr;
         audio_path = path;
       }
-      const { error } = await supabase.from('demo_submissions').insert({ ...values, audio_path });
+      const { data: inserted, error } = await supabase
+        .from('demo_submissions')
+        .insert({ ...values, audio_path })
+        .select('id')
+        .single();
       if (error) throw error;
+      try {
+        await supabase.functions.invoke('send-transactional-email', {
+          body: {
+            templateName: 'demo-confirmation',
+            recipientEmail: values.email,
+            idempotencyKey: `demo-confirm-${inserted?.id}`,
+            templateData: {
+              artistName: values.artist_name,
+              projectTitle: values.project_title,
+              lang,
+            },
+          },
+        });
+      } catch (mailErr) {
+        console.error('Confirmation email failed', mailErr);
+      }
       setDone(true);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch {
