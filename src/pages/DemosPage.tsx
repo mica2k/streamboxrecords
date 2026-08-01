@@ -108,6 +108,45 @@ const DemosPage = () => {
     return Object.keys(e).length === 0;
   };
 
+  const clearFile = () => {
+    setFileUrl((prev) => {
+      if (prev) URL.revokeObjectURL(prev);
+      return null;
+    });
+    setFile(null);
+    setFileDuration(null);
+  };
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const picked = e.target.files?.[0] ?? null;
+    clearFile();
+    setErrors((prev) => ({ ...prev, file: '' }));
+    if (!picked) return;
+
+    const fail = (msg: string) => {
+      setErrors((prev) => ({ ...prev, file: msg }));
+      e.target.value = '';
+    };
+
+    const ext = picked.name.split('.').pop()?.toLowerCase() ?? '';
+    if (!ALLOWED_EXT.includes(ext) || (picked.type && !picked.type.startsWith('audio/'))) {
+      return fail(d.fileInvalidFormat);
+    }
+    if (picked.size > MAX_FILE) return fail(d.fileTooLarge);
+
+    setChecking(true);
+    const duration = await readDuration(picked);
+    setChecking(false);
+
+    if (duration === null) return fail(d.fileUnreadable);
+    if (duration < MIN_DURATION) return fail(d.fileTooShort);
+    if (duration > MAX_DURATION) return fail(d.fileTooLong);
+
+    setFile(picked);
+    setFileDuration(duration);
+    setFileUrl(URL.createObjectURL(picked));
+  };
+
   const goNext = () => {
     if (!validate(step)) return;
     setStep((s) => Math.min(s + 1, 3));
