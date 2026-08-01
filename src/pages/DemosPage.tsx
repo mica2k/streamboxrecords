@@ -164,12 +164,18 @@ const DemosPage = () => {
     if (!validate(0) || !validate(1) || !validate(2)) return;
     setSending(true);
     setFailed(false);
+    setUploadProgress(0);
     try {
       let audio_path: string | null = null;
       if (file) {
         const safe = file.name.replace(/[^a-zA-Z0-9._-]/g, '_').slice(-80);
         const path = `${crypto.randomUUID()}-${safe}`;
-        const { error: upErr } = await supabase.storage.from('demos').upload(path, file);
+        const { error: upErr } = await supabase.storage.from('demos').upload(path, file, {
+          onUploadProgress: (event) => {
+            const percent = event.total ? Math.round((event.loaded / event.total) * 100) : 0;
+            setUploadProgress(percent);
+          },
+        });
         if (upErr) throw upErr;
         audio_path = path;
       }
