@@ -64,7 +64,7 @@ const UnsubscribePage = () => {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <Navbar />
-      <main className="max-w-xl mx-auto px-6 pt-40 pb-32">
+      <main id="main-content" tabIndex={-1} className="max-w-xl mx-auto px-6 pt-40 pb-32">
         <h1 className="font-display text-4xl mb-6">Unsubscribe</h1>
         <p className="font-ui text-sm text-muted-foreground mb-8">{messages[state]}</p>
         {state === 'valid' && (

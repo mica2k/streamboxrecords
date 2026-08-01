@@ -47,7 +47,7 @@ const EthosPage = () => {
       />
       <CustomCursor />
       <Navbar />
-      <main className="min-h-screen pt-32 md:pt-40 pb-24 px-6">
+      <main id="main-content" tabIndex={-1} className="min-h-screen pt-32 md:pt-40 pb-24 px-6">
         <article className="max-w-[680px] mx-auto">
           <h1
             className="font-editorial text-foreground text-2xl md:text-3xl tracking-tight mb-16 md:mb-24"

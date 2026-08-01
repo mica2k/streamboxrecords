@@ -441,7 +441,7 @@ const DemosPage = () => {
       />
       <CustomCursor />
       <Navbar />
-      <main className="min-h-screen pt-32 md:pt-40 pb-24 md:pb-24 px-6 md:px-12">
+      <main id="main-content" tabIndex={-1} className="min-h-screen pt-32 md:pt-40 pb-24 md:pb-24 px-6 md:px-12">
         <div className="max-w-[1500px] mx-auto grid grid-cols-1 lg:grid-cols-5 gap-12 lg:gap-16 items-start">
           <div className="lg:col-span-2">
           <header className="mb-10 md:mb-16">
