@@ -6,6 +6,7 @@ import Navbar from '@/components/Navbar';
 import FooterSection from '@/components/FooterSection';
 import SEO from '@/components/SEO';
 import SubmissionSuccess from '@/components/SubmissionSuccess';
+import { Progress } from '@/components/ui/progress';
 
 type Values = {
   artist_name: string;
