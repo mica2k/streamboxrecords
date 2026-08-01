@@ -46,7 +46,8 @@ const ChatWidget = () => {
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState('');
   const [initialMessages] = useState<UIMessage[]>(loadMessages);
-  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const composerRef = useRef<HTMLDivElement | null>(null);
+  const focusTextarea = () => composerRef.current?.querySelector('textarea')?.focus();
 
   const { messages, sendMessage, status, error, setMessages } = useChat({
     id: 'sbr-chat',
@@ -63,7 +64,7 @@ const ChatWidget = () => {
   }, [messages]);
 
   const focusInput = useCallback(() => {
-    window.requestAnimationFrame(() => textareaRef.current?.focus());
+    window.requestAnimationFrame(() => focusTextarea());
   }, []);
 
   useEffect(() => {
@@ -187,7 +188,7 @@ const ChatWidget = () => {
             <ConversationScrollButton />
           </Conversation>
 
-          <div className="border-t border-border p-3">
+          <div className="border-t border-border p-3" ref={composerRef}>
             <PromptInput
               onSubmit={(_, event) => {
                 event.preventDefault();
@@ -195,7 +196,6 @@ const ChatWidget = () => {
               }}
             >
               <PromptInputTextarea
-                ref={textareaRef}
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 placeholder={c.placeholder}
