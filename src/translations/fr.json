@@ -197,7 +197,10 @@
     "disclaimer": "Réponses générées par IA — pour un contact direct : music@streambox-records.com",
     "s1": "Comment envoyer ma démo ?",
     "s2": "Qui est Streambox Records ?",
-    "s3": "Combien de temps pour une réponse ?"
+    "s3": "Combien de temps pour une réponse ?",
+    "s4": "Quels formats audio sont acceptés ?",
+    "s5": "Quelle est la vision du label ?",
+    "s6": "Comment vous contacter ?"
   },
   "notFound": {
     "title": "Page introuvable",
