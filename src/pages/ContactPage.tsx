@@ -113,12 +113,13 @@ const ContactPage = () => {
                         <img
                           src={`/contact-studio-${index + 1}.jpg`}
                           alt={photo.alt}
-                          className="w-full object-cover grayscale group-hover:scale-105 transition-transform duration-700 ${isWide ? 'h-56 md:h-72' : 'h-48 md:h-64'}"
+                          className={`w-full object-cover grayscale group-hover:scale-105 transition-transform duration-700 ${isWide ? 'h-56 md:h-72' : 'h-48 md:h-64'}`}
                           loading="lazy"
                           width={1024}
                           height={768}
                         />
                       </div>
+
                       <figcaption className="px-4 py-3 bg-surface border-t border-border">
                         <p className="font-editorial text-foreground text-sm md:text-base leading-snug">
                           {photo.caption}
