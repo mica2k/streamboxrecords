@@ -101,6 +101,9 @@
   "demos": {
     "title": "Submit your music",
     "subtitle": "Four short steps. A real human listens to every submission.",
+    "trust1": "Human listening guaranteed",
+    "trust2": "Reply within 10–14 days",
+    "trust3": "No hidden royalty clauses",
     "stepLabel": "Step",
     "of": "of",
     "steps": [
