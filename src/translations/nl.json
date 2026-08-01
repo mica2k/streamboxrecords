@@ -161,6 +161,15 @@
     "fileValid": "Bestand gevalideerd",
     "fileChoose": "Kies een audiobestand",
     "uploading": "Audio uploaden…",
-    "uploadProgress": "{{percent}}% geüpload"
+    "uploadProgress": "{{percent}}% geüpload",
+    "fileTooLargeDetail": "Je bestand is {{size}}; de limiet is 50 MB.",
+    "fileTooLargeTip": "Tip: exporteer een MP3 op 320 kbps (of 192 kbps) in plaats van een WAV — die kwaliteit volstaat ruimschoots voor een A&R-luisterbeurt.",
+    "fileTooShortDetail": "Gedetecteerde duur: {{duration}}. Minimaal 30 seconden nodig.",
+    "fileTooShortTip": "Tip: stuur de volledige track, of minstens een stuk met couplet en refrein. Geen teaser van 15 seconden.",
+    "fileTooLongDetail": "Gedetecteerde duur: {{duration}}. De limiet is 12 minuten.",
+    "fileTooLongTip": "Tip: stuur één track, geen mix of volledige EP. Deel de rest via een SoundCloud- of Drive-link in het veld hierboven.",
+    "fileInvalidFormatDetail": "Het formaat “.{{ext}}” wordt niet ondersteund.",
+    "fileInvalidFormatTip": "Tip: exporteer opnieuw als MP3, WAV, AIFF, M4A of FLAC. Video's, .zip-archieven en projectbestanden (.logicx, .flp) kunnen niet worden afgespeeld.",
+    "fileUnreadableTip": "Tip: open het bestand in je speler om te checken of het afspeelt, en exporteer het daarna opnieuw als MP3 vanuit je DAW."
   }
 }

@@ -161,6 +161,15 @@
     "fileValid": "File validated",
     "fileChoose": "Choose an audio file",
     "uploading": "Uploading audio…",
-    "uploadProgress": "{{percent}}% uploaded"
+    "uploadProgress": "{{percent}}% uploaded",
+    "fileTooLargeDetail": "Your file is {{size}}; the limit is 50 MB.",
+    "fileTooLargeTip": "Tip: export a 320 kbps (or 192 kbps) MP3 instead of a WAV — the quality is more than enough for an A&R listen.",
+    "fileTooShortDetail": "Detected length: {{duration}}. We need at least 30 seconds.",
+    "fileTooShortTip": "Tip: send the full track, or at least a section with a verse and a chorus. No 15-second teasers.",
+    "fileTooLongDetail": "Detected length: {{duration}}. The limit is 12 minutes.",
+    "fileTooLongTip": "Tip: send one single track, not a mix or a full EP. Share the rest as a SoundCloud or Drive link in the field above.",
+    "fileInvalidFormatDetail": "The “.{{ext}}” format isn't accepted.",
+    "fileInvalidFormatTip": "Tip: re-export as MP3, WAV, AIFF, M4A or FLAC. Video files, .zip archives and project files (.logicx, .flp) can't be played.",
+    "fileUnreadableTip": "Tip: open the file in your player to check it plays, then re-export it as an MP3 from your DAW."
   }
 }

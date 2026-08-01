@@ -131,7 +131,10 @@ const DemosPage = () => {
     if (index === 2) {
       if (!isUrl(values.music_link)) e.music_link = d.invalidUrl;
       if (values.extra_link.trim() && !isUrl(values.extra_link)) e.extra_link = d.invalidUrl;
-      if (file && file.size > MAX_FILE) e.file = d.fileTooLarge;
+      if (file && file.size > MAX_FILE) {
+        e.file = `${d.fileTooLarge} ${d.fileTooLargeDetail.replace('{{size}}', formatBytes(file.size))}`;
+        e.fileTip = d.fileTooLargeTip;
+      }
     }
     setErrors(e);
     return Object.keys(e).length === 0;
@@ -149,27 +152,45 @@ const DemosPage = () => {
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const picked = e.target.files?.[0] ?? null;
     clearFile();
-    setErrors((prev) => ({ ...prev, file: '' }));
+    setErrors((prev) => ({ ...prev, file: '', fileTip: '' }));
     if (!picked) return;
 
-    const fail = (msg: string) => {
-      setErrors((prev) => ({ ...prev, file: msg }));
+    const fail = (msg: string, tip = '') => {
+      setErrors((prev) => ({ ...prev, file: msg, fileTip: tip }));
       e.target.value = '';
     };
 
     const ext = picked.name.split('.').pop()?.toLowerCase() ?? '';
     if (!ALLOWED_EXT.includes(ext) || (picked.type && !picked.type.startsWith('audio/'))) {
-      return fail(d.fileInvalidFormat);
+      return fail(
+        `${d.fileInvalidFormat} ${d.fileInvalidFormatDetail.replace('{{ext}}', ext || '?')}`,
+        d.fileInvalidFormatTip,
+      );
     }
-    if (picked.size > MAX_FILE) return fail(d.fileTooLarge);
+    if (picked.size > MAX_FILE) {
+      return fail(
+        `${d.fileTooLarge} ${d.fileTooLargeDetail.replace('{{size}}', formatBytes(picked.size))}`,
+        d.fileTooLargeTip,
+      );
+    }
 
     setChecking(true);
     const duration = await readDuration(picked);
     setChecking(false);
 
-    if (duration === null) return fail(d.fileUnreadable);
-    if (duration < MIN_DURATION) return fail(d.fileTooShort);
-    if (duration > MAX_DURATION) return fail(d.fileTooLong);
+    if (duration === null) return fail(d.fileUnreadable, d.fileUnreadableTip);
+    if (duration < MIN_DURATION) {
+      return fail(
+        `${d.fileTooShort} ${d.fileTooShortDetail.replace('{{duration}}', formatDuration(duration))}`,
+        d.fileTooShortTip,
+      );
+    }
+    if (duration > MAX_DURATION) {
+      return fail(
+        `${d.fileTooLong} ${d.fileTooLongDetail.replace('{{duration}}', formatDuration(duration))}`,
+        d.fileTooLongTip,
+      );
+    }
 
     setFile(picked);
     setFileDuration(duration);
@@ -401,7 +422,14 @@ const DemosPage = () => {
                       />
                       <p className="mt-2 text-xs font-ui text-muted-foreground/70">{d.fileHint}</p>
                       {checking && <p className="mt-2 text-xs font-ui text-muted-foreground">{d.fileChecking}</p>}
-                      {errors.file && <p className="mt-2 text-xs font-ui text-destructive">{errors.file}</p>}
+                      {errors.file && (
+                        <div className="mt-2 border border-destructive/40 bg-destructive/5 px-3 py-2" role="alert">
+                          <p className="text-xs font-ui text-destructive">{errors.file}</p>
+                          {errors.fileTip && (
+                            <p className="mt-1 text-xs font-ui text-muted-foreground">{errors.fileTip}</p>
+                          )}
+                        </div>
+                      )}
 
                       {file && fileUrl && (
                         <div className="mt-4 border border-border bg-surface p-4">

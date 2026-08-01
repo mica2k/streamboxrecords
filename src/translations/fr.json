@@ -161,6 +161,15 @@
     "fileValid": "Fichier validé",
     "fileChoose": "Choisir un fichier audio",
     "uploading": "Téléchargement de l'audio…",
-    "uploadProgress": "{{percent}}% téléchargé"
+    "uploadProgress": "{{percent}}% téléchargé",
+    "fileTooLargeDetail": "Ton fichier pèse {{size}}, la limite est de 50 Mo.",
+    "fileTooLargeTip": "Conseil : exporte un MP3 en 320 kbps (ou 192 kbps) plutôt qu'un WAV — la qualité reste largement suffisante pour une écoute A&R.",
+    "fileTooShortDetail": "Durée détectée : {{duration}}. Il faut au moins 30 secondes.",
+    "fileTooShortTip": "Conseil : envoie le morceau complet, ou au minimum un extrait avec couplet + refrain. Pas de teaser de 15 s.",
+    "fileTooLongDetail": "Durée détectée : {{duration}}. La limite est de 12 minutes.",
+    "fileTooLongTip": "Conseil : envoie un seul titre, pas un mix ou un EP entier. Ajoute le reste via un lien SoundCloud ou Drive dans le champ ci-dessus.",
+    "fileInvalidFormatDetail": "Le format « .{{ext}} » n'est pas accepté.",
+    "fileInvalidFormatTip": "Conseil : réexporte en MP3, WAV, AIFF, M4A ou FLAC. Les fichiers vidéo, .zip ou de projet (.logicx, .flp) ne sont pas lus.",
+    "fileUnreadableTip": "Conseil : rouvre le fichier dans ton lecteur pour vérifier qu'il se lit, puis réexporte-le en MP3 depuis ta DAW."
   }
 }
