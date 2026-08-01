@@ -35,7 +35,7 @@ const FooterSection = () => {
             <img
               src={sbrLogo}
               alt="Logo Streambox Records"
-              className="h-14 w-auto mb-2 transition-transform duration-300 hover:scale-105"
+              className="h-12 w-12 md:h-14 md:w-14 mb-2 rounded-full object-contain transition-transform duration-300 hover:scale-105"
               loading="lazy"
               decoding="async"
               width={56}

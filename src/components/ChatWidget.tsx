@@ -204,7 +204,7 @@ const ChatWidget = () => {
           )}
         >
           <header className="flex items-start gap-3 border-b border-border px-4 py-3">
-            <img src={logo} alt="" aria-hidden className="mt-0.5 h-8 w-8 rounded-[10px] object-contain" />
+            <img src={logo} alt="" aria-hidden className="mt-0.5 h-8 w-8 shrink-0 rounded-full object-contain" />
             <div className="min-w-0 flex-1">
               <p className="font-display text-base leading-tight text-foreground">{c.title}</p>
               <p className="font-ui text-[11px] leading-tight text-muted-foreground">{c.subtitle}</p>
