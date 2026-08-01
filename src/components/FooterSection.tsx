@@ -37,6 +37,9 @@ const FooterSection = () => {
               alt="Logo Streambox Records"
               className="h-14 w-auto mb-2 transition-transform duration-300 hover:scale-105"
               loading="lazy"
+              decoding="async"
+              width={56}
+              height={56}
             />
             <p className="small-caps text-muted-foreground text-[0.6rem] tracking-[0.2em] mt-3">
               {t.footer.tagline}
