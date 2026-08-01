@@ -8,7 +8,8 @@
     "vision": "Our Vision",
     "artistsPage": "Our Artists",
     "team": "The Team",
-    "investors": "Investors"
+    "investors": "Investors",
+    "demos": "Submit music"
   },
   "hero": {
     "label": "STREAMBOX RECORDS — BELGIUM — 2025",
@@ -46,7 +47,8 @@
     "subheading": "We make it matter.",
     "body": "SBR is always listening. If you believe your voice deserves more than a streaming royalty — let's talk. You might become part of something bigger.",
     "placeholder": "your@email.com",
-    "submit": "Send"
+    "submit": "Send",
+    "cta": "Submit your music"
   },
   "footer": {
     "addressLabel": "Address",
@@ -90,5 +92,51 @@
     "login": "Sign in",
     "forgot": "Forgot password?",
     "noAccess": "To request access, contact us."
+  },
+  "demos": {
+    "title": "Submit your music",
+    "subtitle": "Four short steps. A real human listens to every submission.",
+    "stepLabel": "Step",
+    "of": "of",
+    "steps": [
+      "Identity",
+      "The project",
+      "Music links",
+      "Socials & story"
+    ],
+    "artistName": "Artist name",
+    "realName": "Real name",
+    "email": "Email address",
+    "phone": "Phone (optional)",
+    "city": "City",
+    "country": "Country",
+    "projectTitle": "Track or project title",
+    "genre": "Genre",
+    "releaseStatus": "Status",
+    "statusUnreleased": "Unreleased",
+    "statusReleased": "Already out",
+    "releaseDate": "Planned release date",
+    "musicLink": "Listening link (Spotify, SoundCloud, YouTube, WeTransfer, Drive…)",
+    "extraLink": "Additional link (optional)",
+    "audioFile": "Or upload an audio file (optional, max 50 MB)",
+    "instagram": "Instagram",
+    "tiktok": "TikTok",
+    "audience": "Total audience (followers, monthly listeners…)",
+    "message": "Why Streambox Records?",
+    "optional": "optional",
+    "back": "Back",
+    "next": "Next",
+    "submit": "Send my submission",
+    "sending": "Sending…",
+    "successTitle": "Submission received.",
+    "successBody": "Thank you. We listen to everything. If your music resonates with us, we'll get back to you at the address you provided.",
+    "again": "Send another submission",
+    "errorTitle": "Something went wrong",
+    "errorBody": "Your submission could not be sent. Please try again.",
+    "invalidEmail": "Please enter a valid email address.",
+    "invalidUrl": "Please enter a valid link (starting with http).",
+    "required": "This field is required.",
+    "fileTooLarge": "This file is too large (max 50 MB).",
+    "backHome": "Back to home"
   }
 }

@@ -8,7 +8,8 @@
     "vision": "Onze Visie",
     "artistsPage": "Onze Artiesten",
     "team": "Het Team",
-    "investors": "Investeerders"
+    "investors": "Investeerders",
+    "demos": "Muziek indienen"
   },
   "hero": {
     "label": "STREAMBOX RECORDS — BELGIË — 2025",
@@ -46,7 +47,8 @@
     "subheading": "Wij zorgen dat het telt.",
     "body": "SBR luistert altijd. Als jij gelooft dat je stem meer verdient dan een streamingvergoeding — laten we praten. Je wordt misschien deel van iets groters.",
     "placeholder": "jouw@email.com",
-    "submit": "Versturen"
+    "submit": "Versturen",
+    "cta": "Dien je muziek in"
   },
   "footer": {
     "addressLabel": "Adres",
@@ -90,5 +92,51 @@
     "login": "Inloggen",
     "forgot": "Wachtwoord vergeten?",
     "noAccess": "Om toegang aan te vragen, neem contact met ons op."
+  },
+  "demos": {
+    "title": "Dien je muziek in",
+    "subtitle": "Vier korte stappen. Een echt mens luistert naar elke inzending.",
+    "stepLabel": "Stap",
+    "of": "van",
+    "steps": [
+      "Identiteit",
+      "Het project",
+      "Muzieklinks",
+      "Socials & verhaal"
+    ],
+    "artistName": "Artiestennaam",
+    "realName": "Echte naam",
+    "email": "E-mailadres",
+    "phone": "Telefoon (optioneel)",
+    "city": "Stad",
+    "country": "Land",
+    "projectTitle": "Titel van het nummer of project",
+    "genre": "Genre",
+    "releaseStatus": "Status",
+    "statusUnreleased": "Nog niet uitgebracht",
+    "statusReleased": "Al uitgebracht",
+    "releaseDate": "Geplande releasedatum",
+    "musicLink": "Luisterlink (Spotify, SoundCloud, YouTube, WeTransfer, Drive…)",
+    "extraLink": "Extra link (optioneel)",
+    "audioFile": "Of upload een audiobestand (optioneel, max 50 MB)",
+    "instagram": "Instagram",
+    "tiktok": "TikTok",
+    "audience": "Totaal publiek (volgers, maandelijkse luisteraars…)",
+    "message": "Waarom Streambox Records?",
+    "optional": "optioneel",
+    "back": "Terug",
+    "next": "Volgende",
+    "submit": "Mijn inzending versturen",
+    "sending": "Versturen…",
+    "successTitle": "Inzending ontvangen.",
+    "successBody": "Bedankt. We luisteren naar alles. Als je muziek ons raakt, nemen we contact op via het opgegeven adres.",
+    "again": "Nog een inzending versturen",
+    "errorTitle": "Er ging iets mis",
+    "errorBody": "Je inzending kon niet worden verstuurd. Probeer opnieuw.",
+    "invalidEmail": "Geef een geldig e-mailadres op.",
+    "invalidUrl": "Geef een geldige link op (beginnend met http).",
+    "required": "Dit veld is verplicht.",
+    "fileTooLarge": "Dit bestand is te groot (max 50 MB).",
+    "backHome": "Terug naar home"
   }
 }

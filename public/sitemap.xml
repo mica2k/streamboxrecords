@@ -41,4 +41,14 @@
     <xhtml:link rel="alternate" hreflang="nl" href="https://streambox-records.com/team" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://streambox-records.com/team" />
   </url>
+  <url>
+    <loc>https://streambox-records.com/demos</loc>
+    <lastmod>2025-01-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://streambox-records.com/demos" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://streambox-records.com/demos" />
+    <xhtml:link rel="alternate" hreflang="nl" href="https://streambox-records.com/demos" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://streambox-records.com/demos" />
+  </url>
 </urlset>
