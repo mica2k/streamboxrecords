@@ -184,7 +184,11 @@
     "musicLinkHint": "Spotify, SoundCloud, YouTube, WeTransfer, Drive… Paste the full address. Leave empty if you upload a file.",
     "extraLinkHint": "A second link if useful: EPK, video, playlist… Expected format: https://…",
     "examplesLabel": "Examples",
-    "musicLinkExamples": ["open.spotify.com/track/…", "soundcloud.com/artist/track", "youtube.com/watch?v=…"]
+    "musicLinkExamples": [
+      "open.spotify.com/track/…",
+      "soundcloud.com/artist/track",
+      "youtube.com/watch?v=…"
+    ]
   },
   "chat": {
     "button": "Any question?",
@@ -249,7 +253,12 @@
         "caption": "The craft behind the mix.",
         "credit": "Streambox Records"
       }
-    ]
-
+    ],
+    "meta": {
+      "title": "Contact — Streambox Records | Independent Label in Belgium",
+      "description": "Get in touch with Streambox Records: pascal@streambox.be, +32 475 20 22 05, Rhode-Saint-Genèse. Read our manifesto and our vision of sound.",
+      "ogTitle": "Contact — Streambox Records",
+      "ogDescription": "Let's talk music: email, phone and address of Streambox Records, an independent label in Belgium."
+    }
   }
 }
