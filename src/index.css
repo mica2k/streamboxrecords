@@ -184,11 +184,17 @@
     position: relative;
     width: 100%;
     max-width: 760px;
-    height: 120px;
+    height: 140px;
     margin: 3rem auto 0;
-    mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
-    -webkit-mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
-    transition: opacity 1.2s ease 0.6s;
+    mask-image: linear-gradient(to right, transparent, black 6%, black 94%, transparent);
+    -webkit-mask-image: linear-gradient(to right, transparent, black 6%, black 94%, transparent);
+    transition: opacity 1s ease 0.2s;
+  }
+
+  @media (min-width: 768px) {
+    .waveform-wrapper {
+      height: 170px;
+    }
   }
 
   .waveform-baseline {
@@ -199,8 +205,8 @@
     background: linear-gradient(
       to right,
       transparent,
-      hsl(var(--primary) / 0.45) 20%,
-      hsl(var(--primary) / 0.45) 80%,
+      hsl(var(--primary) / 0.55) 20%,
+      hsl(var(--primary) / 0.55) 80%,
       transparent
     );
     z-index: 1;
@@ -219,20 +225,21 @@
     flex: 1 1 auto;
     min-width: 2px;
     max-width: 10px;
-    height: calc(var(--height) * 92%);
+    height: calc(var(--height) * 96%);
     border-radius: 10px;
     background: linear-gradient(
       180deg,
       hsl(var(--primary)) 0%,
       hsl(var(--color-gold-light)) 45%,
-      hsl(var(--primary) / 0.35) 100%
+      hsl(var(--primary) / 0.45) 100%
     );
-    box-shadow: 0 0 10px hsl(var(--primary) / 0.25);
+    box-shadow: 0 0 14px hsl(var(--primary) / 0.35);
     transform-origin: center;
     animation: waveBar var(--duration, 1s) ease-in-out infinite alternate;
     animation-delay: var(--delay, 0s);
-    opacity: 0.9;
+    opacity: 1;
   }
+
 
   @keyframes waveBar {
     0% {
