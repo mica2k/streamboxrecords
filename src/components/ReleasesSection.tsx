@@ -1,9 +1,8 @@
 import { useRef, useState, useEffect } from 'react';
 import { useLanguage } from '@/contexts/LanguageContext';
 const fanTransforms = [
-  { rotate: -4, x: -140 },
-  { rotate: 0, x: 0 },
-  { rotate: 4, x: 140 },
+  { rotate: -4, x: -120 },
+  { rotate: 4, x: 120 },
 ];
 
 const ReleasesSection = () => {
@@ -86,11 +85,7 @@ const ReleasesSection = () => {
                     style={{ width: 220, height: 220 }}
                   >
                     <div className="w-full h-[140px] overflow-hidden flex items-center justify-center" style={{ background: release.gradient }}>
-                      {release.live ? (
-                        <img src={anwarCover} alt="Anwar – Lights cover" className="w-full h-full object-cover" loading="lazy" />
-                      ) : (
-                        <span className="text-muted-foreground/30 text-3xl font-editorial">?</span>
-                      )}
+                      <span className="text-muted-foreground/30 text-3xl font-editorial">?</span>
                     </div>
                     <div className="p-4">
                       <p className="font-editorial text-foreground text-sm">{release.artist}</p>
@@ -114,11 +109,7 @@ const ReleasesSection = () => {
             {releases.map((release, i) => (
               <article key={i} data-reveal>
                 <div className="aspect-square mb-3 overflow-hidden flex items-center justify-center" style={{ background: release.gradient }}>
-                  {release.live ? (
-                    <img src={anwarCover} alt="Anwar – Lights cover" className="w-full h-full object-cover" loading="lazy" />
-                  ) : (
-                    <span className="text-muted-foreground/30 text-3xl font-editorial">?</span>
-                  )}
+                  <span className="text-muted-foreground/30 text-3xl font-editorial">?</span>
                 </div>
                 <p className="font-editorial text-foreground text-sm">{release.artist}</p>
                 <p className="font-ui text-primary italic text-xs mt-1">{release.title}</p>
