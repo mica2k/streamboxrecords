@@ -84,6 +84,7 @@ const DemosPage = () => {
   const [sending, setSending] = useState(false);
   const [done, setDone] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
 
   const set = (key: keyof Values) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     setValues((v) => ({ ...v, [key]: e.target.value }));
