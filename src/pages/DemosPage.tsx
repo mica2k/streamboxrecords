@@ -348,7 +348,7 @@ const DemosPage = () => {
             </p>
 
             {/* Trust badges */}
-            <div className="flex flex-wrap gap-3" data-reveal>
+            <div className="flex flex-wrap gap-3 animate-fade-in">
               {[d.trust1, d.trust2, d.trust3].map((badge) => (
                 <span
                   key={badge}
