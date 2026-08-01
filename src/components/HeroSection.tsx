@@ -109,21 +109,21 @@ const HeroSection = () => {
         {/* Subtle audio waveform filling the freed space */}
         <HeroWaveform active={showManifesto} />
 
-        {/* Scroll indicator */}
-        <a
-          href="#about"
-          className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-muted-foreground/60 hover:text-primary transition-colors duration-300"
-          aria-label="Scroll to learn more"
-          style={{
-            opacity: showManifesto ? 1 : 0,
-            transition: 'opacity 0.6s ease 0.5s',
-          }}
-        >
-          <span className="font-ui text-[0.6rem] tracking-[0.2em] uppercase">{(t.hero as any).scroll || 'Scroll'}</span>
-          <span className="w-px h-8 bg-current animate-scroll-pulse" />
-        </a>
       </div>
 
+      {/* Scroll indicator */}
+      <a
+        href="#about"
+        className="absolute bottom-8 left-1/2 z-10 -translate-x-1/2 flex flex-col items-center gap-2 text-muted-foreground/60 hover:text-primary transition-colors duration-300"
+        aria-label="Scroll to learn more"
+        style={{
+          opacity: showManifesto ? 1 : 0,
+          transition: 'opacity 0.6s ease 0.5s',
+        }}
+      >
+        <span className="font-ui text-[0.6rem] tracking-[0.2em] uppercase">{(t.hero as any).scroll || 'Scroll'}</span>
+        <span className="w-px h-8 bg-current animate-scroll-pulse" />
+      </a>
     </section>
   );
 };
