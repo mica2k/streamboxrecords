@@ -16,17 +16,17 @@ const HeroWaveform = ({ active = true }: { active?: boolean }) => {
       }}
     >
       {/* Baseline horizon */}
-      <div className="absolute inset-x-0 top-1/2 z-10 h-px -translate-y-1/2 bg-gradient-to-r from-transparent via-primary/30 to-transparent" />
+      <div className="absolute inset-x-0 top-1/2 z-10 h-px -translate-y-1/2 bg-gradient-to-r from-transparent via-primary/40 to-transparent" />
 
       {/* Breathing elliptical rings */}
-      <div className="relative flex h-24 w-full items-center justify-center md:h-32">
+      <div className="relative flex h-28 w-full items-center justify-center md:h-36">
         {[0, 1, 2, 3].map((i) => (
           <div
             key={i}
-            className="sonic-ring absolute rounded-[50%] border border-primary/20"
+            className="sonic-ring absolute rounded-[50%] border border-primary/30"
             style={{
-              width: `${46 + i * 18}%`,
-              height: `${28 + i * 12}%`,
+              width: `${44 + i * 18}%`,
+              height: `${26 + i * 12}%`,
               animationDelay: `${i * 1.4}s`,
               animationDuration: `${7 + i * 1.5}s`,
             }}
@@ -35,8 +35,8 @@ const HeroWaveform = ({ active = true }: { active?: boolean }) => {
 
         {/* Central glow */}
         <div
-          className="absolute left-1/2 top-1/2 h-16 w-48 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/10 blur-2xl md:h-20 md:w-64"
-          style={{ filter: 'blur(32px)' }}
+          className="absolute left-1/2 top-1/2 h-20 w-56 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/15 blur-2xl md:h-24 md:w-72"
+          style={{ filter: 'blur(36px)' }}
         />
 
         {/* Drifting particles */}
@@ -44,9 +44,9 @@ const HeroWaveform = ({ active = true }: { active?: boolean }) => {
           {[0, 1, 2, 3, 4, 5].map((i) => (
             <span
               key={`p-${i}`}
-              className="sonic-particle absolute block h-[2px] w-[2px] rounded-full bg-primary/60"
+              className="sonic-particle absolute block h-[3px] w-[3px] rounded-full bg-primary/80 shadow-[0_0_6px_hsl(var(--primary)/0.6)]"
               style={{
-                top: `${35 + (i % 3) * 15}%`,
+                top: `${32 + (i % 3) * 16}%`,
                 left: `${10 + i * 14}%`,
                 animationDelay: `${i * 0.7}s`,
                 animationDuration: `${4 + (i % 4) * 1.5}s`,
