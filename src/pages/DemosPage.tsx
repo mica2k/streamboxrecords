@@ -464,7 +464,7 @@ const DemosPage = () => {
                 <button
                   type="button"
                   onClick={goBack}
-                  disabled={step === 0}
+                  disabled={step === 0 || sending}
                   className="border border-border px-6 py-3 text-sm font-ui text-foreground hover:border-primary hover:text-primary transition-colors disabled:opacity-30 disabled:pointer-events-none"
                 >
                   {d.back}
