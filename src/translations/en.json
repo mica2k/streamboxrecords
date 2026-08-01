@@ -197,7 +197,10 @@
     "disclaimer": "AI-generated answers — direct contact: music@streambox-records.com",
     "s1": "How do I submit my demo?",
     "s2": "Who is Streambox Records?",
-    "s3": "How long until I get a reply?"
+    "s3": "How long until I get a reply?",
+    "s4": "What audio formats are accepted?",
+    "s5": "What is the label's vision?",
+    "s6": "How can I contact you?"
   },
   "notFound": {
     "title": "Page not found",
