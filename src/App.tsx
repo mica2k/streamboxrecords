@@ -10,6 +10,7 @@ import EthosPage from "./pages/EthosPage";
 import ArtistsPage from "./pages/ArtistsPage";
 import TeamPage from "./pages/TeamPage";
 import InvestorLoginPage from "./pages/InvestorLoginPage";
+import DemosPage from "./pages/DemosPage";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -27,6 +28,7 @@ const App = () => (
             <Route path="/vision" element={<EthosPage />} />
             <Route path="/artists" element={<ArtistsPage />} />
             <Route path="/team" element={<TeamPage />} />
+            <Route path="/demos" element={<DemosPage />} />
             <Route path="/investors" element={<InvestorLoginPage />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
