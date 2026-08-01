@@ -44,10 +44,12 @@ const transport = new DefaultChatTransport({
 const ChatWidget = () => {
   const { t } = useLanguage();
   const c = t.chat;
+  const location = useLocation();
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState('');
   const [initialMessages] = useState<UIMessage[]>(loadMessages);
   const composerRef = useRef<HTMLDivElement | null>(null);
+  const panelRef = useRef<HTMLElement | null>(null);
   const focusTextarea = () => composerRef.current?.querySelector('textarea')?.focus();
 
   const { messages, sendMessage, status, error, setMessages } = useChat({
@@ -76,7 +78,35 @@ const ChatWidget = () => {
     if (status === 'ready') focusInput();
   }, [status, focusInput]);
 
+  // Close on Escape or click outside
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    const onClick = (e: MouseEvent) => {
+      const target = e.target as Node;
+      if (panelRef.current && !panelRef.current.contains(target)) {
+        setOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    window.addEventListener('mousedown', onClick);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('mousedown', onClick);
+    };
+  }, [open]);
+
   const busy = status === 'submitted' || status === 'streaming';
+
+  const contextualSuggestions = (() => {
+    const path = location.pathname;
+    if (path.startsWith('/demos')) return [c.s1, c.s2, c.s4];
+    if (path.startsWith('/vision')) return [c.s5, c.s2];
+    if (path.startsWith('/contact')) return [c.s6, c.s2];
+    return [c.s1, c.s2, c.s3];
+  })();
 
   const send = (text: string) => {
     const value = text.trim();
