@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { Link } from 'react-router-dom';
+import HeroWaveform from './HeroWaveform';
 
 const HeroSection = () => {
   const { t } = useLanguage();
@@ -104,6 +105,9 @@ const HeroSection = () => {
             {t.join.cta}
           </Link>
         </div>
+
+        {/* Subtle audio waveform filling the freed space */}
+        <HeroWaveform active={showManifesto} />
 
         {/* Scroll indicator */}
         <a
