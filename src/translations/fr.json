@@ -8,7 +8,8 @@
     "vision": "Notre Vision",
     "artistsPage": "Nos Artistes",
     "team": "L'Équipe",
-    "investors": "Investisseurs"
+    "investors": "Investisseurs",
+    "demos": "Déposer sa musique"
   },
   "hero": {
     "label": "STREAMBOX RECORDS — BELGIQUE — 2025",
@@ -46,7 +47,8 @@
     "subheading": "On la fait compter.",
     "body": "SBR est toujours à l'écoute. Si tu crois que ta voix mérite plus qu'une royauté Spotify — parlons-en. Tu vas peut-être faire partie de quelque chose de plus grand.",
     "placeholder": "votre@email.com",
-    "submit": "Envoyer"
+    "submit": "Envoyer",
+    "cta": "Déposer ma musique"
   },
   "footer": {
     "addressLabel": "Adresse",
@@ -90,5 +92,51 @@
     "login": "Se connecter",
     "forgot": "Mot de passe oublié ?",
     "noAccess": "Pour demander un accès, contactez-nous."
+  },
+  "demos": {
+    "title": "Déposez votre musique",
+    "subtitle": "Quatre étapes courtes. Un humain écoute chaque envoi.",
+    "stepLabel": "Étape",
+    "of": "sur",
+    "steps": [
+      "Identité",
+      "Le projet",
+      "Liens musique",
+      "Réseaux & histoire"
+    ],
+    "artistName": "Nom d'artiste",
+    "realName": "Nom réel",
+    "email": "Adresse e-mail",
+    "phone": "Téléphone (optionnel)",
+    "city": "Ville",
+    "country": "Pays",
+    "projectTitle": "Titre du morceau ou du projet",
+    "genre": "Genre",
+    "releaseStatus": "Statut",
+    "statusUnreleased": "Inédit",
+    "statusReleased": "Déjà sorti",
+    "releaseDate": "Date de sortie prévue",
+    "musicLink": "Lien d'écoute (Spotify, SoundCloud, YouTube, WeTransfer, Drive…)",
+    "extraLink": "Lien supplémentaire (optionnel)",
+    "audioFile": "Ou envoyez un fichier audio (optionnel, max 50 Mo)",
+    "instagram": "Instagram",
+    "tiktok": "TikTok",
+    "audience": "Audience totale (abonnés, auditeurs mensuels…)",
+    "message": "Pourquoi Streambox Records ?",
+    "optional": "optionnel",
+    "back": "Retour",
+    "next": "Suivant",
+    "submit": "Envoyer ma candidature",
+    "sending": "Envoi…",
+    "successTitle": "Candidature bien reçue.",
+    "successBody": "Merci. On écoute tout. Si ta musique nous parle, on te répond à l'adresse indiquée.",
+    "again": "Envoyer une autre candidature",
+    "errorTitle": "Une erreur est survenue",
+    "errorBody": "Ta candidature n'a pas pu être envoyée. Réessaie.",
+    "invalidEmail": "Merci d'indiquer une adresse e-mail valide.",
+    "invalidUrl": "Merci d'indiquer un lien valide (commençant par http).",
+    "required": "Ce champ est obligatoire.",
+    "fileTooLarge": "Ce fichier est trop lourd (max 50 Mo).",
+    "backHome": "Retour à l'accueil"
   }
 }
