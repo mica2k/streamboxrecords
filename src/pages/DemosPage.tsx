@@ -40,7 +40,7 @@ const inputClass =
   'w-full bg-surface border border-border px-4 py-3 text-sm font-ui text-foreground placeholder:text-muted-foreground/60 focus:border-primary focus:outline-none transition-colors';
 
 const DemosPage = () => {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const d = t.demos;
 
   const [step, setStep] = useState(0);
