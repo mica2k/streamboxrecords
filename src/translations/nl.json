@@ -124,8 +124,8 @@
     "statusUnreleased": "Nog niet uitgebracht",
     "statusReleased": "Al uitgebracht",
     "releaseDate": "Geplande releasedatum",
-    "musicLink": "Luisterlink (optioneel — Spotify, SoundCloud, YouTube, WeTransfer, Drive…)",
-    "extraLink": "Extra link (optioneel)",
+    "musicLink": "Luisterlink",
+    "extraLink": "Extra link",
     "audioFile": "Of upload een audiobestand (optioneel, max 50 MB)",
     "instagram": "Instagram",
     "tiktok": "TikTok",
@@ -179,7 +179,10 @@
     "fileInvalidFormatDetail": "Het formaat “.{{ext}}” wordt niet ondersteund.",
     "fileInvalidFormatTip": "Tip: exporteer opnieuw als MP3, WAV, AIFF, M4A of FLAC. Video's, .zip-archieven en projectbestanden (.logicx, .flp) kunnen niet worden afgespeeld.",
     "fileUnreadableTip": "Tip: open het bestand in je speler om te checken of het afspeelt, en exporteer het daarna opnieuw als MP3 vanuit je DAW.",
-    "invalidUrlTip": "Plak het volledige adres uit je browser, bv. https://open.spotify.com/track/… of https://soundcloud.com/… Dit veld blijft optioneel: je mag het leeg laten."
+    "invalidUrlTip": "Plak het volledige adres uit je browser, bv. https://open.spotify.com/track/… of https://soundcloud.com/… Dit veld blijft optioneel: je mag het leeg laten.",
+    "optionalBadge": "Optioneel",
+    "musicLinkHint": "Spotify, SoundCloud, YouTube, WeTransfer, Drive… Plak het volledige adres (bv. https://open.spotify.com/track/…). Laat leeg als je een bestand uploadt.",
+    "extraLinkHint": "Een tweede link indien nuttig: EPK, clip, playlist… Verwacht formaat: https://…"
   },
   "chat": {
     "button": "Een vraag?",
