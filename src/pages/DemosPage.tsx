@@ -404,6 +404,8 @@ const DemosPage = () => {
         title={`${d.title} — Streambox Records`}
         description={d.subtitle}
         schemaType="ContactPage"
+        breadcrumbs={[{ name: d.title, path: '/demos' }]}
+        structuredData={demoFaqSchema(lang)}
       />
       <CustomCursor />
       <Navbar />
