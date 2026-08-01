@@ -7,6 +7,8 @@ import { Suspense, lazy } from "react";
 import { HelmetProvider } from "react-helmet-async";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import { useScrollToHash } from "@/hooks/useScrollToHash";
+import { useScrollReveal } from "@/hooks/useScrollReveal";
+import CustomCursor from "@/components/CustomCursor";
 const ChatWidget = lazy(() => import("@/components/ChatWidget"));
 import PageTransition from "@/components/PageTransition";
 import Index from "./pages/Index";
@@ -21,6 +23,7 @@ const queryClient = new QueryClient();
 
 const ScrollToHash = () => {
   useScrollToHash();
+  useScrollReveal();
   return null;
 };
 
@@ -33,6 +36,7 @@ const App = () => (
         <Sonner />
         <BrowserRouter>
           <ScrollToHash />
+          <CustomCursor />
           <PageTransition>
             <Suspense fallback={<div className="min-h-screen bg-background" />}>
             <Routes>
