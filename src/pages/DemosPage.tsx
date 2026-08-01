@@ -446,8 +446,8 @@ const DemosPage = () => {
               {sending && (
                 <div className="mt-8 space-y-2">
                   <div className="flex items-center justify-between font-ui text-xs text-muted-foreground">
-                    <span>{d.uploading}</span>
-                    <span>{d.uploadProgress.replace('{{percent}}', String(uploadProgress))}</span>
+                    <span>{uploadProgress >= 100 ? d.sending : d.uploading}</span>
+                    <span>{uploadProgress >= 100 ? d.sending : d.uploadProgress.replace('{{percent}}', String(uploadProgress))}</span>
                   </div>
                   <Progress value={uploadProgress} className="h-2" />
                 </div>
