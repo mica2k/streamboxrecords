@@ -334,7 +334,8 @@ const DemosPage = () => {
       <CustomCursor />
       <Navbar />
       <main className="min-h-screen pt-32 md:pt-40 pb-24 px-6 md:px-12">
-        <div className="max-w-[720px] mx-auto">
+        <div className="max-w-[1500px] mx-auto grid grid-cols-1 lg:grid-cols-5 gap-12 lg:gap-16 items-start">
+          <div className="lg:col-span-2">
           <header className="mb-12 md:mb-16">
             <h1 className="font-editorial text-foreground text-3xl md:text-5xl tracking-tight mb-4">
               {d.title}
@@ -519,6 +520,43 @@ const DemosPage = () => {
               </div>
             </form>
           )}
+          </div>
+
+          {/* Studio session imagery */}
+          <aside className="hidden lg:block lg:col-span-3 lg:sticky lg:top-32">
+            <div className="grid grid-cols-2 gap-4">
+              <div className="col-span-2 overflow-hidden border border-border">
+                <img
+                  src={studio1}
+                  alt="Session d'enregistrement en studio — voix au micro"
+                  loading="lazy"
+                  width={1024}
+                  height={1408}
+                  className="w-full h-[520px] object-cover grayscale transition-transform duration-700 hover:scale-105"
+                />
+              </div>
+              <div className="overflow-hidden border border-border">
+                <img
+                  src={studio2}
+                  alt="Mains sur une console de mixage analogique"
+                  loading="lazy"
+                  width={1024}
+                  height={768}
+                  className="w-full h-[240px] object-cover grayscale transition-transform duration-700 hover:scale-105"
+                />
+              </div>
+              <div className="overflow-hidden border border-border">
+                <img
+                  src={studio3}
+                  alt="Musicien à la guitare dans une cabine d'enregistrement"
+                  loading="lazy"
+                  width={1024}
+                  height={768}
+                  className="w-full h-[240px] object-cover grayscale transition-transform duration-700 hover:scale-105"
+                />
+              </div>
+            </div>
+          </aside>
         </div>
       </main>
       <FooterSection />
