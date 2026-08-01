@@ -474,7 +474,8 @@ const DemosPage = () => {
                   <button
                     type="button"
                     onClick={goNext}
-                    className="bg-primary text-primary-foreground px-8 py-3 text-sm font-ui font-medium tracking-wide transition-all duration-300 hover:shadow-[0_0_30px_rgba(201,168,76,0.3)]"
+                    disabled={sending}
+                    className="bg-primary text-primary-foreground px-8 py-3 text-sm font-ui font-medium tracking-wide transition-all duration-300 hover:shadow-[0_0_30px_rgba(201,168,76,0.3)] disabled:opacity-50"
                   >
                     {d.next}
                   </button>
