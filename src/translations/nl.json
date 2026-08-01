@@ -171,5 +171,21 @@
     "fileInvalidFormatDetail": "Het formaat “.{{ext}}” wordt niet ondersteund.",
     "fileInvalidFormatTip": "Tip: exporteer opnieuw als MP3, WAV, AIFF, M4A of FLAC. Video's, .zip-archieven en projectbestanden (.logicx, .flp) kunnen niet worden afgespeeld.",
     "fileUnreadableTip": "Tip: open het bestand in je speler om te checken of het afspeelt, en exporteer het daarna opnieuw als MP3 vanuit je DAW."
+  },
+  "chat": {
+    "button": "Een vraag?",
+    "title": "SBR-assistent",
+    "subtitle": "Antwoorden over het label, demo's en releases",
+    "greeting": "Hallo 👋 Ik ben de assistent van Streambox Records. Een vraag over het label, een demo insturen of onze releases?",
+    "placeholder": "Stel je vraag…",
+    "thinking": "Even denken…",
+    "close": "Chat sluiten",
+    "open": "Chat openen",
+    "clear": "Gesprek wissen",
+    "error": "Er ging iets mis. Probeer het zo meteen opnieuw.",
+    "disclaimer": "AI-gegenereerde antwoorden — direct contact: music@streambox-records.com",
+    "s1": "Hoe stuur ik mijn demo in?",
+    "s2": "Wie is Streambox Records?",
+    "s3": "Hoe lang duurt een antwoord?"
   }
 }

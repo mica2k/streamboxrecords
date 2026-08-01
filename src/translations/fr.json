@@ -171,5 +171,21 @@
     "fileInvalidFormatDetail": "Le format « .{{ext}} » n'est pas accepté.",
     "fileInvalidFormatTip": "Conseil : réexporte en MP3, WAV, AIFF, M4A ou FLAC. Les fichiers vidéo, .zip ou de projet (.logicx, .flp) ne sont pas lus.",
     "fileUnreadableTip": "Conseil : rouvre le fichier dans ton lecteur pour vérifier qu'il se lit, puis réexporte-le en MP3 depuis ta DAW."
+  },
+  "chat": {
+    "button": "Une question ?",
+    "title": "Assistant SBR",
+    "subtitle": "Réponses sur le label, les démos et les sorties",
+    "greeting": "Bonjour 👋 Je suis l'assistant de Streambox Records. Une question sur le label, l'envoi d'une démo ou nos sorties ?",
+    "placeholder": "Pose ta question…",
+    "thinking": "Réflexion…",
+    "close": "Fermer le chat",
+    "open": "Ouvrir le chat",
+    "clear": "Effacer la conversation",
+    "error": "Une erreur est survenue. Réessaie dans un instant.",
+    "disclaimer": "Réponses générées par IA — pour un contact direct : music@streambox-records.com",
+    "s1": "Comment envoyer ma démo ?",
+    "s2": "Qui est Streambox Records ?",
+    "s3": "Combien de temps pour une réponse ?"
   }
 }
