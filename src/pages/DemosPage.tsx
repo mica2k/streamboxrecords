@@ -99,8 +99,28 @@ const DemosPage = () => {
         if (upErr) throw upErr;
         audio_path = path;
       }
-      const { error } = await supabase.from('demo_submissions').insert({ ...values, audio_path });
+      const { data: inserted, error } = await supabase
+        .from('demo_submissions')
+        .insert({ ...values, audio_path })
+        .select('id')
+        .single();
       if (error) throw error;
+      try {
+        await supabase.functions.invoke('send-transactional-email', {
+          body: {
+            templateName: 'demo-confirmation',
+            recipientEmail: values.email,
+            idempotencyKey: `demo-confirm-${inserted?.id}`,
+            templateData: {
+              artistName: values.artist_name,
+              projectTitle: values.project_title,
+              lang,
+            },
+          },
+        });
+      } catch (mailErr) {
+        console.error('Confirmation email failed', mailErr);
+      }
       setDone(true);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch {
