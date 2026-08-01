@@ -2,7 +2,7 @@ import { Helmet } from 'react-helmet-async';
 import { useLanguage } from '@/contexts/LanguageContext';
 
 const SITE_URL = 'https://streambox-records.com';
-const DEFAULT_OG = `${SITE_URL}/og-image.jpg`;
+const DEFAULT_OG = `${SITE_URL}/og-image.jpg?v=4`;
 const DEFAULT_LANG = 'en';
 
 interface SEOProps {
@@ -116,13 +116,15 @@ const SEO = ({
       <meta property="og:image" content={image} />
       <meta property="og:image:width" content="1200" />
       <meta property="og:image:height" content="630" />
-      <meta property="og:image:alt" content="Streambox Records" />
+      <meta property="og:image:type" content="image/jpeg" />
+      <meta property="og:image:alt" content="Streambox Records logo — independent music label, Belgium" />
 
       {/* Twitter */}
       <meta name="twitter:card" content="summary_large_image" />
       <meta name="twitter:title" content={fullTitle} />
       <meta name="twitter:description" content={finalDescription} />
       <meta name="twitter:image" content={image} />
+      <meta name="twitter:image:alt" content="Streambox Records logo — independent music label, Belgium" />
 
       {/* Structured data per page */}
       <script type="application/ld+json">{JSON.stringify(jsonLd)}</script>
