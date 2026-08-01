@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { supabase } from '@/integrations/supabase/client';
 import CustomCursor from '@/components/CustomCursor';
 import Navbar from '@/components/Navbar';
 import FooterSection from '@/components/FooterSection';
 import SEO from '@/components/SEO';
+import SubmissionSuccess from '@/components/SubmissionSuccess';
 
 type Values = {
   artist_name: string;
