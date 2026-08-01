@@ -248,23 +248,23 @@ const DemosPage = () => {
         await uploadWithProgress(path, file, (percent) => setUploadProgress(percent));
         audio_path = path;
       }
-      const { data: inserted, error } = await supabase
+      const submissionId = crypto.randomUUID();
+      const { error } = await supabase
         .from('demo_submissions')
         .insert({
+          id: submissionId,
           ...values,
           music_link: normalizeUrl(values.music_link),
           extra_link: normalizeUrl(values.extra_link),
           audio_path,
-        })
-        .select('id')
-        .single();
+        });
       if (error) throw error;
       try {
         await supabase.functions.invoke('send-transactional-email', {
           body: {
             templateName: 'demo-confirmation',
             recipientEmail: values.email,
-            idempotencyKey: `demo-confirm-${inserted?.id}`,
+            idempotencyKey: `demo-confirm-${submissionId}`,
             templateData: {
               artistName: values.artist_name,
               projectTitle: values.project_title,
@@ -287,7 +287,7 @@ const DemosPage = () => {
           body: {
             templateName: 'demo-notification',
             recipientEmail: 'pascal@streambox.be',
-            idempotencyKey: `demo-notify-${inserted?.id}`,
+            idempotencyKey: `demo-notify-${submissionId}`,
             templateData: {
               artistName: values.artist_name,
               realName: values.real_name,
