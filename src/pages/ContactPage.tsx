@@ -22,7 +22,14 @@ const ContactPage = () => {
           '@type': 'Organization',
           '@id': 'https://streambox-records.com/#organization',
           name: 'Streambox Records',
+          alternateName: 'SBR',
           url: 'https://streambox-records.com',
+          logo: {
+            '@type': 'ImageObject',
+            url: 'https://streambox-records.com/icon-512.png',
+            width: 512,
+            height: 512,
+          },
           email: 'pascal@streambox.be',
           telephone: '+32475202205',
           address: {
@@ -30,8 +37,31 @@ const ContactPage = () => {
             streetAddress: 'Rue de la Station 141',
             addressLocality: 'Rhode-Saint-Genèse',
             postalCode: '1640',
+            addressRegion: 'Vlaams-Brabant',
             addressCountry: 'BE',
           },
+          contactPoint: [
+            {
+              '@type': 'ContactPoint',
+              name: 'Streambox Records — General enquiries',
+              contactType: 'customer support',
+              email: 'pascal@streambox.be',
+              telephone: '+32475202205',
+              url: 'https://streambox-records.com/contact',
+              areaServed: ['BE', 'FR', 'NL', 'EU'],
+              availableLanguage: ['French', 'English', 'Dutch'],
+            },
+            {
+              '@type': 'ContactPoint',
+              name: 'Streambox Records — A&R / demo submissions',
+              contactType: 'A&R / demo submissions',
+              email: 'pascal@streambox.be',
+              telephone: '+32475202205',
+              url: 'https://streambox-records.com/demos',
+              areaServed: ['BE', 'FR', 'NL', 'EU'],
+              availableLanguage: ['French', 'English', 'Dutch'],
+            },
+          ],
         }}
       />
       <Navbar />
