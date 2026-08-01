@@ -197,13 +197,7 @@ const DemosPage = () => {
       if (file) {
         const safe = file.name.replace(/[^a-zA-Z0-9._-]/g, '_').slice(-80);
         const path = `${crypto.randomUUID()}-${safe}`;
-        const { error: upErr } = await supabase.storage.from('demos').upload(path, file, {
-          onUploadProgress: (event) => {
-            const percent = event.total ? Math.round((event.loaded / event.total) * 100) : 0;
-            setUploadProgress(percent);
-          },
-        });
-        if (upErr) throw upErr;
+        await uploadWithProgress(path, file, (percent) => setUploadProgress(percent));
         audio_path = path;
       }
       const { data: inserted, error } = await supabase
