@@ -366,14 +366,40 @@ const DemosPage = () => {
                       <input
                         id="audio"
                         type="file"
-                        accept="audio/*"
-                        onChange={(e) => {
-                          setFile(e.target.files?.[0] ?? null);
-                          setErrors((prev) => ({ ...prev, file: '' }));
-                        }}
+                        accept=".mp3,.wav,.aif,.aiff,.m4a,.flac,audio/*"
+                        onChange={handleFileChange}
                         className="w-full bg-surface border border-border px-4 py-3 text-sm font-ui text-muted-foreground file:mr-4 file:border file:border-border file:bg-transparent file:px-3 file:py-1 file:text-xs file:text-foreground"
                       />
+                      <p className="mt-2 text-xs font-ui text-muted-foreground/70">{d.fileHint}</p>
+                      {checking && <p className="mt-2 text-xs font-ui text-muted-foreground">{d.fileChecking}</p>}
                       {errors.file && <p className="mt-2 text-xs font-ui text-destructive">{errors.file}</p>}
+
+                      {file && fileUrl && (
+                        <div className="mt-4 border border-border bg-surface p-4">
+                          <div className="flex items-start justify-between gap-4">
+                            <div className="min-w-0">
+                              <p className="font-ui text-sm text-foreground truncate">{file.name}</p>
+                              <p className="mt-1 font-ui text-xs text-muted-foreground">
+                                {d.fileDuration}: {fileDuration !== null ? formatDuration(fileDuration) : '—'} · {d.fileSize}: {formatBytes(file.size)}
+                              </p>
+                              <p className="mt-1 font-ui text-xs text-primary">{d.fileValid}</p>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                clearFile();
+                                const input = document.getElementById('audio') as HTMLInputElement | null;
+                                if (input) input.value = '';
+                              }}
+                              className="shrink-0 border border-border px-3 py-1 font-ui text-xs text-muted-foreground transition-colors hover:text-foreground"
+                            >
+                              {d.fileRemove}
+                            </button>
+                          </div>
+                          <p className="mt-3 font-ui text-xs tracking-widest small-caps text-muted-foreground">{d.filePreview}</p>
+                          <audio controls src={fileUrl} className="mt-2 w-full" />
+                        </div>
+                      )}
                     </div>
                   </>
                 )}
