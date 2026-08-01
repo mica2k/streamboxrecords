@@ -3,18 +3,19 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { Suspense, lazy } from "react";
 import { HelmetProvider } from "react-helmet-async";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import { useScrollToHash } from "@/hooks/useScrollToHash";
-import ChatWidget from "@/components/ChatWidget";
+const ChatWidget = lazy(() => import("@/components/ChatWidget"));
 import PageTransition from "@/components/PageTransition";
 import Index from "./pages/Index";
-import EthosPage from "./pages/EthosPage";
-import InvestorLoginPage from "./pages/InvestorLoginPage";
-import DemosPage from "./pages/DemosPage";
-import UnsubscribePage from "./pages/UnsubscribePage";
-import ContactPage from "./pages/ContactPage";
-import NotFound from "./pages/NotFound";
+const EthosPage = lazy(() => import("./pages/EthosPage"));
+const InvestorLoginPage = lazy(() => import("./pages/InvestorLoginPage"));
+const DemosPage = lazy(() => import("./pages/DemosPage"));
+const UnsubscribePage = lazy(() => import("./pages/UnsubscribePage"));
+const ContactPage = lazy(() => import("./pages/ContactPage"));
+const NotFound = lazy(() => import("./pages/NotFound"));
 
 const queryClient = new QueryClient();
 
@@ -33,6 +34,7 @@ const App = () => (
         <BrowserRouter>
           <ScrollToHash />
           <PageTransition>
+            <Suspense fallback={<div className="min-h-screen bg-background" />}>
             <Routes>
               <Route path="/" element={<Index />} />
               <Route path="/vision" element={<EthosPage />} />
@@ -42,8 +44,11 @@ const App = () => (
               <Route path="/unsubscribe" element={<UnsubscribePage />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
+            </Suspense>
           </PageTransition>
-          <ChatWidget />
+          <Suspense fallback={null}>
+            <ChatWidget />
+          </Suspense>
         </BrowserRouter>
         </LanguageProvider>
       </TooltipProvider>
