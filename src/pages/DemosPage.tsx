@@ -399,7 +399,12 @@ const DemosPage = () => {
           value={values[key]}
           onChange={set(key)}
           placeholder={opts.placeholder}
-          aria-describedby={opts.hint ? `${key}-hint` : undefined}
+          aria-invalid={errors[key] ? true : undefined}
+          aria-describedby={
+            [opts.hint ? `${key}-hint` : null, errors[key] ? `${key}-error` : null]
+              .filter(Boolean)
+              .join(' ') || undefined
+          }
           className={inputClass}
         />
       ) : (
@@ -409,7 +414,12 @@ const DemosPage = () => {
           value={values[key]}
           onChange={set(key)}
           placeholder={opts.placeholder}
-          aria-describedby={opts.hint ? `${key}-hint` : undefined}
+          aria-invalid={errors[key] ? true : undefined}
+          aria-describedby={
+            [opts.hint ? `${key}-hint` : null, errors[key] ? `${key}-error` : null]
+              .filter(Boolean)
+              .join(' ') || undefined
+          }
           className={inputClass}
         />
       )}
@@ -429,7 +439,11 @@ const DemosPage = () => {
         </div>
       )}
       {errors[key] && (
-        <div className="mt-2 rounded-[10px] border border-destructive/30 bg-destructive/5 px-3 py-2">
+        <div
+          id={`${key}-error`}
+          role="alert"
+          className="mt-2 rounded-[10px] border border-destructive/30 bg-destructive/5 px-3 py-2"
+        >
           <p className="text-xs font-ui text-destructive">{errors[key]}</p>
           {errors[`${key}Tip`] && (
             <p className="mt-1 text-xs font-ui text-muted-foreground">{errors[`${key}Tip`]}</p>
