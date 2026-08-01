@@ -324,12 +324,24 @@ const DemosPage = () => {
   const field = (
     key: keyof Values,
     label: string,
-    opts: { type?: string; textarea?: boolean; placeholder?: string } = {}
+    opts: { type?: string; textarea?: boolean; placeholder?: string; optional?: boolean; hint?: string } = {}
   ) => (
     <div>
-      <label htmlFor={key} className="block font-ui text-xs tracking-widest small-caps text-muted-foreground mb-2">
-        {label}
-      </label>
+      <div className="flex flex-wrap items-center gap-2 mb-2">
+        <label htmlFor={key} className="font-ui text-xs tracking-widest small-caps text-muted-foreground">
+          {label}
+        </label>
+        {opts.optional && (
+          <span className="inline-flex items-center rounded-full border border-border bg-muted/40 px-2 py-0.5 font-ui text-[0.6rem] uppercase tracking-widest text-muted-foreground">
+            {d.optionalBadge}
+          </span>
+        )}
+      </div>
+      {opts.hint && (
+        <p id={`${key}-hint`} className="mb-2 font-ui text-xs leading-relaxed text-muted-foreground/80">
+          {opts.hint}
+        </p>
+      )}
       {opts.textarea ? (
         <textarea
           id={key}
@@ -338,6 +350,7 @@ const DemosPage = () => {
           value={values[key]}
           onChange={set(key)}
           placeholder={opts.placeholder}
+          aria-describedby={opts.hint ? `${key}-hint` : undefined}
           className={inputClass}
         />
       ) : (
@@ -347,6 +360,7 @@ const DemosPage = () => {
           value={values[key]}
           onChange={set(key)}
           placeholder={opts.placeholder}
+          aria-describedby={opts.hint ? `${key}-hint` : undefined}
           className={inputClass}
         />
       )}
