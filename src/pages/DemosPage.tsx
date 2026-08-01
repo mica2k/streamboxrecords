@@ -443,6 +443,16 @@ const DemosPage = () => {
                 )}
               </div>
 
+              {sending && (
+                <div className="mt-8 space-y-2">
+                  <div className="flex items-center justify-between font-ui text-xs text-muted-foreground">
+                    <span>{d.uploading}</span>
+                    <span>{d.uploadProgress.replace('{{percent}}', String(uploadProgress))}</span>
+                  </div>
+                  <Progress value={uploadProgress} className="h-2" />
+                </div>
+              )}
+
               {failed && (
                 <div className="mt-8 border border-destructive/40 p-4">
                   <p className="font-ui text-sm text-destructive">{d.errorTitle}</p>
