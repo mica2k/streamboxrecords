@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { Link } from 'react-router-dom';
 
 const HeroSection = () => {
   const { t } = useLanguage();
@@ -88,6 +89,23 @@ const HeroSection = () => {
         >
           {t.hero.manifesto}
         </p>
+
+        {/* CTA to demo submission form */}
+        <div
+          className="mt-10"
+          style={{
+            opacity: showManifesto ? 1 : 0,
+            transform: showManifesto ? 'translateY(0)' : 'translateY(8px)',
+            transition: 'opacity 0.6s ease 0.3s, transform 0.6s ease 0.3s',
+          }}
+        >
+          <Link
+            to="/demos"
+            className="inline-block bg-primary text-primary-foreground px-8 py-4 text-sm font-ui font-medium tracking-wide transition-all duration-300 hover:shadow-[0_0_30px_rgba(201,168,76,0.3)]"
+          >
+            {t.join.cta}
+          </Link>
+        </div>
 
         {/* Scroll indicator */}
       </div>
