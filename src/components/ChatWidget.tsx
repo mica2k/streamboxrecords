@@ -18,7 +18,7 @@ import {
 import { Shimmer } from '@/components/ai-elements/shimmer';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { cn } from '@/lib/utils';
-import logo from '@/assets/sbr-logo.png';
+import logo from '@/assets/sbr-logo.webp';
 
 const STORAGE_KEY = 'sbr-chat-conversation';
 

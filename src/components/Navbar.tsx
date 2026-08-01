@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useLanguage, Lang } from '@/contexts/LanguageContext';
 import { Link, useLocation } from 'react-router-dom';
-import sbrLogo from '@/assets/sbr-logo.png';
+import sbrLogo from '@/assets/sbr-logo.webp';
 
 const Navbar = () => {
   const { lang, setLang, t } = useLanguage();
@@ -75,6 +75,10 @@ const Navbar = () => {
             alt="Streambox Records"
             className="h-9 md:h-10 w-9 md:w-10 rounded-full object-cover"
             loading="eager"
+            decoding="async"
+            fetchPriority="high"
+            width={40}
+            height={40}
           />
         </Link>
 
