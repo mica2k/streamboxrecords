@@ -33,6 +33,37 @@ const EMPTY: Values = {
 };
 
 const MAX_FILE = 50 * 1024 * 1024;
+const MIN_DURATION = 30;
+const MAX_DURATION = 12 * 60;
+const ALLOWED_EXT = ['mp3', 'wav', 'aif', 'aiff', 'm4a', 'flac'];
+
+const formatBytes = (bytes: number) =>
+  bytes >= 1024 * 1024 ? `${(bytes / (1024 * 1024)).toFixed(1)} MB` : `${Math.round(bytes / 1024)} KB`;
+
+const formatDuration = (seconds: number) => {
+  const m = Math.floor(seconds / 60);
+  const s = Math.floor(seconds % 60);
+  return `${m}:${String(s).padStart(2, '0')}`;
+};
+
+const readDuration = (file: File) =>
+  new Promise<number | null>((resolve) => {
+    const url = URL.createObjectURL(file);
+    const audio = new Audio();
+    const cleanup = () => URL.revokeObjectURL(url);
+    audio.preload = 'metadata';
+    audio.onloadedmetadata = () => {
+      const dur = audio.duration;
+      cleanup();
+      resolve(Number.isFinite(dur) && dur > 0 ? dur : null);
+    };
+    audio.onerror = () => {
+      cleanup();
+      resolve(null);
+    };
+    audio.src = url;
+  });
+
 const isEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim());
 const isUrl = (v: string) => /^https?:\/\/\S+\.\S+/.test(v.trim());
 
@@ -46,6 +77,9 @@ const DemosPage = () => {
   const [step, setStep] = useState(0);
   const [values, setValues] = useState<Values>(EMPTY);
   const [file, setFile] = useState<File | null>(null);
+  const [fileUrl, setFileUrl] = useState<string | null>(null);
+  const [fileDuration, setFileDuration] = useState<number | null>(null);
+  const [checking, setChecking] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [sending, setSending] = useState(false);
   const [done, setDone] = useState(false);
