@@ -69,7 +69,26 @@ const readDuration = (file: File) =>
   });
 
 const isEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim());
-const isUrl = (v: string) => /^https?:\/\/\S+\.\S+/.test(v.trim());
+// Accepts links pasted without a scheme (open.spotify.com/..., www.…) by normalizing them.
+const normalizeUrl = (v: string) => {
+  const raw = v.trim();
+  if (!raw) return '';
+  return /^https?:\/\//i.test(raw) ? raw : `https://${raw.replace(/^\/+/, '')}`;
+};
+
+const isUrl = (v: string) => {
+  const raw = v.trim();
+  if (!raw) return true; // empty is always valid — the field is optional
+  if (/\s/.test(raw)) return false;
+  try {
+    const url = new URL(normalizeUrl(raw));
+    return (url.protocol === 'http:' || url.protocol === 'https:') && /^[^.]+\.[a-z]{2,}$/i.test(url.hostname) === false
+      ? /\.[a-z]{2,}$/i.test(url.hostname)
+      : /\.[a-z]{2,}$/i.test(url.hostname);
+  } catch {
+    return false;
+  }
+};
 
 const uploadWithProgress = (path: string, file: File, onProgress: (percent: number) => void) =>
   new Promise<void>((resolve, reject) => {
