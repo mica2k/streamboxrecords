@@ -21,7 +21,7 @@ const Index = () => {
       <main>
         <HeroSection />
         <SectionDivider direction="right" />
-        <AboutSection id="about" />
+        <AboutSection />
         <SectionDivider direction="left" />
         <ReleasesSection />
         <SectionDivider direction="left" />
