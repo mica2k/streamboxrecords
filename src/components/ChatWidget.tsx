@@ -187,7 +187,7 @@ const ChatWidget = () => {
                 <div className="space-y-4">
                   <p className="font-ui text-sm leading-relaxed text-foreground">{c.greeting}</p>
                   <div className="flex flex-col items-start gap-2">
-                    {[c.s1, c.s2, c.s3].map((suggestion) => (
+                    {contextualSuggestions.map((suggestion) => (
                       <button
                         key={suggestion}
                         type="button"
