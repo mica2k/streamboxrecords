@@ -55,11 +55,11 @@ const HeroWaveform = ({ active = true }: { active?: boolean }) => {
       {/* Travelling sheen */}
       <div className="absolute inset-0 overflow-hidden">
         <div
-          className="animate-wave-sheen h-full w-1/3"
+          className="animate-wave-sheen h-full w-[18%]"
           style={{
             background:
-              'linear-gradient(to right, transparent, hsl(var(--primary) / 0.16), transparent)',
-            filter: 'blur(6px)',
+              'linear-gradient(to right, transparent, hsl(var(--primary) / 0.07), transparent)',
+            filter: 'blur(10px)',
           }}
         />
       </div>
