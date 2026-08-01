@@ -82,9 +82,7 @@ const isUrl = (v: string) => {
   if (/\s/.test(raw)) return false;
   try {
     const url = new URL(normalizeUrl(raw));
-    return (url.protocol === 'http:' || url.protocol === 'https:') && /^[^.]+\.[a-z]{2,}$/i.test(url.hostname) === false
-      ? /\.[a-z]{2,}$/i.test(url.hostname)
-      : /\.[a-z]{2,}$/i.test(url.hostname);
+    return (url.protocol === 'http:' || url.protocol === 'https:') && /\.[a-z]{2,}$/i.test(url.hostname);
   } catch {
     return false;
   }
