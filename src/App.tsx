@@ -6,6 +6,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import { useScrollToHash } from "@/hooks/useScrollToHash";
+import ChatWidget from "@/components/ChatWidget";
 import Index from "./pages/Index";
 import EthosPage from "./pages/EthosPage";
 import InvestorLoginPage from "./pages/InvestorLoginPage";
@@ -37,6 +38,7 @@ const App = () => (
             <Route path="/unsubscribe" element={<UnsubscribePage />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
+          <ChatWidget />
         </BrowserRouter>
         </LanguageProvider>
       </TooltipProvider>

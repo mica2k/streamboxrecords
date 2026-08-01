@@ -171,5 +171,21 @@
     "fileInvalidFormatDetail": "The “.{{ext}}” format isn't accepted.",
     "fileInvalidFormatTip": "Tip: re-export as MP3, WAV, AIFF, M4A or FLAC. Video files, .zip archives and project files (.logicx, .flp) can't be played.",
     "fileUnreadableTip": "Tip: open the file in your player to check it plays, then re-export it as an MP3 from your DAW."
+  },
+  "chat": {
+    "button": "Any question?",
+    "title": "SBR Assistant",
+    "subtitle": "Answers about the label, demos and releases",
+    "greeting": "Hi 👋 I'm the Streambox Records assistant. Any question about the label, sending a demo or our releases?",
+    "placeholder": "Ask your question…",
+    "thinking": "Thinking…",
+    "close": "Close chat",
+    "open": "Open chat",
+    "clear": "Clear conversation",
+    "error": "Something went wrong. Please try again in a moment.",
+    "disclaimer": "AI-generated answers — direct contact: music@streambox-records.com",
+    "s1": "How do I submit my demo?",
+    "s2": "Who is Streambox Records?",
+    "s3": "How long until I get a reply?"
   }
 }
