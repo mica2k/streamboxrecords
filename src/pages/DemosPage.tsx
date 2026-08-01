@@ -1,4 +1,7 @@
 import { useState } from 'react';
+import studio1 from '@/assets/studio-1.jpg';
+import studio2 from '@/assets/studio-2.jpg';
+import studio3 from '@/assets/studio-3.jpg';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { supabase } from '@/integrations/supabase/client';
 import CustomCursor from '@/components/CustomCursor';
