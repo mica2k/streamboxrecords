@@ -7,8 +7,6 @@ import { HelmetProvider } from "react-helmet-async";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import Index from "./pages/Index";
 import EthosPage from "./pages/EthosPage";
-import ArtistsPage from "./pages/ArtistsPage";
-import TeamPage from "./pages/TeamPage";
 import InvestorLoginPage from "./pages/InvestorLoginPage";
 import DemosPage from "./pages/DemosPage";
 import NotFound from "./pages/NotFound";
@@ -26,8 +24,6 @@ const App = () => (
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/vision" element={<EthosPage />} />
-            <Route path="/artists" element={<ArtistsPage />} />
-            <Route path="/team" element={<TeamPage />} />
             <Route path="/demos" element={<DemosPage />} />
             <Route path="/investors" element={<InvestorLoginPage />} />
             <Route path="*" element={<NotFound />} />

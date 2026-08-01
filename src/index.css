@@ -33,7 +33,7 @@
     --input: 0 0% 14%;
     --ring: 38 65% 50%;
 
-    --radius: 0px;
+    --radius: 10px;
 
     /* SBR Custom tokens */
     --color-gold: 38 65% 50%;
@@ -69,6 +69,17 @@
     font-family: var(--font-ui);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Global 10px rounding on borders, buttons, inputs and media */
+  button,
+  input,
+  select,
+  textarea,
+  img,
+  video,
+  [class*="border"] {
+    border-radius: 10px;
   }
 
   /* Custom cursor (fine pointer only) */
