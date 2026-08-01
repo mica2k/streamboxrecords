@@ -179,22 +179,51 @@
   }
 
   /* ===== SMALL CAPS UTILITY ===== */
-  /* ===== HERO WAVEFORM ===== */
-  @keyframes waveBar {
-    0%, 100% { transform: scaleY(0.22); opacity: 0.3; }
-    50% { transform: scaleY(1); opacity: 1; }
+  /* ===== HERO SONIC AURA ===== */
+  @keyframes sonicRing {
+    0%, 100% {
+      transform: translate(-50%, -50%) scale(1) rotate(0deg);
+      opacity: 0.12;
+    }
+    50% {
+      transform: translate(-50%, -50%) scale(1.08) rotate(4deg);
+      opacity: 0.35;
+    }
   }
-  .animate-wave-bar {
-    animation: waveBar 2.4s cubic-bezier(0.37, 0, 0.63, 1) infinite;
-    transform-origin: center;
+  .sonic-ring {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    animation: sonicRing var(--duration, 7s) cubic-bezier(0.45, 0, 0.55, 1) infinite;
   }
 
-  @keyframes waveSheen {
-    0% { transform: translateX(-60%); }
-    100% { transform: translateX(160%); }
+  @keyframes sonicParticle {
+    0% {
+      transform: translateX(-20px);
+      opacity: 0;
+    }
+    20% {
+      opacity: 0.7;
+    }
+    80% {
+      opacity: 0.4;
+    }
+    100% {
+      transform: translateX(20px);
+      opacity: 0;
+    }
   }
-  .animate-wave-sheen {
-    animation: waveSheen 5.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  .sonic-particle {
+    animation: sonicParticle var(--duration, 5s) ease-in-out infinite alternate;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sonic-ring,
+    .sonic-particle {
+      animation: none !important;
+      opacity: 0.15;
+    }
   }
 
   .small-caps {
