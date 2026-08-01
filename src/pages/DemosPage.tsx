@@ -187,7 +187,7 @@ const DemosPage = () => {
               </div>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} noValidate>
+            <form id="submission-form" onSubmit={handleSubmit} noValidate>
               {/* Progress */}
               <div className="mb-10">
                 <div className="flex items-center justify-between font-ui text-xs tracking-widest small-caps text-muted-foreground mb-3">
