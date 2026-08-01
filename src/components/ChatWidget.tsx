@@ -157,11 +157,12 @@ const ChatWidget = () => {
 
       {open && (
         <section
+          ref={panelRef}
           role="dialog"
           aria-label={c.title}
           className={cn(
             'fixed bottom-[5.5rem] right-3 left-3 z-[60] flex max-h-[70vh] flex-col overflow-hidden rounded-[10px]',
-            'border border-border bg-background shadow-2xl sm:left-auto sm:w-[24rem]',
+            'border border-border bg-background shadow-2xl sm:left-auto sm:w-[24rem] animate-fade-in',
           )}
         >
           <header className="flex items-start gap-3 border-b border-border px-4 py-3">
