@@ -17,7 +17,8 @@
     "line2Start": "een ",
     "line2Highlight": "menselijk",
     "line2End": " verhaal.",
-    "manifesto": "Waar muziek gemaakt wordt om te blijven."
+    "manifesto": "Waar muziek gemaakt wordt om te blijven.",
+    "scroll": "Ontdek"
   },
   "about": {
     "sectionLabel": "HET LABEL",
@@ -40,7 +41,11 @@
     "sectionTitle": "VAN HET LABEL",
     "outNow": "BESCHIKBAAR",
     "comingSoon": "BINNENKORT",
-    "tba": "NOG AAN TE KONDIGEN"
+    "tba": "NOG AAN TE KONDIGEN",
+    "teaser2025": "Eerste release — 2025",
+    "teaser2026": "Volgend hoofdstuk — 2026",
+    "listen": "Luisteren",
+    "notify": "Op de hoogte blijven"
   },
   "join": {
     "heading": "Jij maakt muziek.",
@@ -96,6 +101,9 @@
   "demos": {
     "title": "Dien je muziek in",
     "subtitle": "Vier korte stappen. Een echt mens luistert naar elke inzending.",
+    "trust1": "Gegarandeerd menselijke luisterbeurt",
+    "trust2": "Antwoord binnen 10–14 dagen",
+    "trust3": "Geen verborgen royaltybepalingen",
     "stepLabel": "Stap",
     "of": "van",
     "steps": [
@@ -170,7 +178,10 @@
     "fileTooLongTip": "Tip: stuur één track, geen mix of volledige EP. Deel de rest via een SoundCloud- of Drive-link in het veld hierboven.",
     "fileInvalidFormatDetail": "Het formaat “.{{ext}}” wordt niet ondersteund.",
     "fileInvalidFormatTip": "Tip: exporteer opnieuw als MP3, WAV, AIFF, M4A of FLAC. Video's, .zip-archieven en projectbestanden (.logicx, .flp) kunnen niet worden afgespeeld.",
-    "fileUnreadableTip": "Tip: open het bestand in je speler om te checken of het afspeelt, en exporteer het daarna opnieuw als MP3 vanuit je DAW."
+    "fileUnreadableTip": "Tip: open het bestand in je speler om te checken of het afspeelt, en exporteer het daarna opnieuw als MP3 vanuit je DAW.",
+    "trust1": "Gegarandeerde menselijke luisterbeurt",
+    "trust2": "Antwoord binnen 10–14 dagen",
+    "trust3": "Geen rechten overgedragen bij indiening"
   },
   "chat": {
     "button": "Een vraag?",
@@ -186,6 +197,37 @@
     "disclaimer": "AI-gegenereerde antwoorden — direct contact: music@streambox-records.com",
     "s1": "Hoe stuur ik mijn demo in?",
     "s2": "Wie is Streambox Records?",
-    "s3": "Hoe lang duurt een antwoord?"
+    "s3": "Hoe lang duurt een antwoord?",
+    "s4": "Welke audioformaten worden geaccepteerd?",
+    "s5": "Wat is de visie van het label?",
+    "s6": "Hoe kan ik contact opnemen?"
+  },
+  "notFound": {
+    "title": "Pagina niet gevonden",
+    "body": "De pagina die je zoekt bestaat niet of is verplaatst.",
+    "cta": "Terug naar home"
+  },
+  "newsletter": {
+    "title": "Blijf op de hoogte",
+    "body": "Schrijf je in voor release-aankondigingen en open oproepen.",
+    "placeholder": "jouw@email.com",
+    "submit": "Inschrijven",
+    "success": "Bedankt — we houden je op de hoogte.",
+    "privacy": "Geen spam. Af en toe een update.",
+    "error": "Er ging iets mis. Probeer opnieuw."
+  },
+  "contact": {
+    "title": "Contact",
+    "subtitle": "Laten we over je project praten.",
+    "email": "E-mail",
+    "phone": "Telefoon",
+    "address": "Adres",
+    "socials": "Socials",
+    "form": {
+      "name": "Naam",
+      "message": "Bericht",
+      "send": "Versturen",
+      "success": "Je bericht is verstuurd."
+    }
   }
 }

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useChat } from '@ai-sdk/react';
 import { DefaultChatTransport, type UIMessage } from 'ai';
 import { MessageCircle, X, RotateCcw } from 'lucide-react';
+import { useLocation } from 'react-router-dom';
 import {
   Conversation,
   ConversationContent,
@@ -43,10 +44,12 @@ const transport = new DefaultChatTransport({
 const ChatWidget = () => {
   const { t } = useLanguage();
   const c = t.chat;
+  const location = useLocation();
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState('');
   const [initialMessages] = useState<UIMessage[]>(loadMessages);
   const composerRef = useRef<HTMLDivElement | null>(null);
+  const panelRef = useRef<HTMLElement | null>(null);
   const focusTextarea = () => composerRef.current?.querySelector('textarea')?.focus();
 
   const { messages, sendMessage, status, error, setMessages } = useChat({
@@ -75,7 +78,35 @@ const ChatWidget = () => {
     if (status === 'ready') focusInput();
   }, [status, focusInput]);
 
+  // Close on Escape or click outside
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    const onClick = (e: MouseEvent) => {
+      const target = e.target as Node;
+      if (panelRef.current && !panelRef.current.contains(target)) {
+        setOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    window.addEventListener('mousedown', onClick);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('mousedown', onClick);
+    };
+  }, [open]);
+
   const busy = status === 'submitted' || status === 'streaming';
+
+  const contextualSuggestions = (() => {
+    const path = location.pathname;
+    if (path.startsWith('/demos')) return [c.s1, c.s2, c.s4];
+    if (path.startsWith('/vision')) return [c.s5, c.s2];
+    if (path.startsWith('/contact')) return [c.s6, c.s2];
+    return [c.s1, c.s2, c.s3];
+  })();
 
   const send = (text: string) => {
     const value = text.trim();
@@ -116,15 +147,22 @@ const ChatWidget = () => {
       >
         {open ? <X className="h-4 w-4" /> : <MessageCircle className="h-4 w-4 text-primary" />}
         <span className="hidden sm:inline">{open ? c.close : c.button}</span>
+        {!open && messages.length === 0 && (
+          <span className="absolute -top-1 -right-1 flex h-2.5 w-2.5">
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75" />
+            <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-primary" />
+          </span>
+        )}
       </button>
 
       {open && (
         <section
+          ref={panelRef}
           role="dialog"
           aria-label={c.title}
           className={cn(
             'fixed bottom-[5.5rem] right-3 left-3 z-[60] flex max-h-[70vh] flex-col overflow-hidden rounded-[10px]',
-            'border border-border bg-background shadow-2xl sm:left-auto sm:w-[24rem]',
+            'border border-border bg-background shadow-2xl sm:left-auto sm:w-[24rem] animate-fade-in',
           )}
         >
           <header className="flex items-start gap-3 border-b border-border px-4 py-3">
@@ -150,7 +188,7 @@ const ChatWidget = () => {
                 <div className="space-y-4">
                   <p className="font-ui text-sm leading-relaxed text-foreground">{c.greeting}</p>
                   <div className="flex flex-col items-start gap-2">
-                    {[c.s1, c.s2, c.s3].map((suggestion) => (
+                    {contextualSuggestions.map((suggestion) => (
                       <button
                         key={suggestion}
                         type="button"

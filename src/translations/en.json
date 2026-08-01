@@ -17,7 +17,8 @@
     "line2Start": "a ",
     "line2Highlight": "human",
     "line2End": " story.",
-    "manifesto": "Where music is made to last."
+    "manifesto": "Where music is made to last.",
+    "scroll": "Discover"
   },
   "about": {
     "sectionLabel": "THE LABEL",
@@ -40,7 +41,11 @@
     "sectionTitle": "FROM THE LABEL",
     "outNow": "OUT NOW",
     "comingSoon": "COMING SOON",
-    "tba": "TO BE ANNOUNCED"
+    "tba": "TO BE ANNOUNCED",
+    "teaser2025": "First release — 2025",
+    "teaser2026": "Next chapter — 2026",
+    "listen": "Listen",
+    "notify": "Get notified"
   },
   "join": {
     "heading": "You make music.",
@@ -96,6 +101,9 @@
   "demos": {
     "title": "Submit your music",
     "subtitle": "Four short steps. A real human listens to every submission.",
+    "trust1": "Human listening guaranteed",
+    "trust2": "Reply within 10–14 days",
+    "trust3": "No hidden royalty clauses",
     "stepLabel": "Step",
     "of": "of",
     "steps": [
@@ -170,7 +178,10 @@
     "fileTooLongTip": "Tip: send one single track, not a mix or a full EP. Share the rest as a SoundCloud or Drive link in the field above.",
     "fileInvalidFormatDetail": "The “.{{ext}}” format isn't accepted.",
     "fileInvalidFormatTip": "Tip: re-export as MP3, WAV, AIFF, M4A or FLAC. Video files, .zip archives and project files (.logicx, .flp) can't be played.",
-    "fileUnreadableTip": "Tip: open the file in your player to check it plays, then re-export it as an MP3 from your DAW."
+    "fileUnreadableTip": "Tip: open the file in your player to check it plays, then re-export it as an MP3 from your DAW.",
+    "trust1": "Human listening guaranteed",
+    "trust2": "Reply within 10–14 days",
+    "trust3": "No rights transferred on submission"
   },
   "chat": {
     "button": "Any question?",
@@ -186,6 +197,37 @@
     "disclaimer": "AI-generated answers — direct contact: music@streambox-records.com",
     "s1": "How do I submit my demo?",
     "s2": "Who is Streambox Records?",
-    "s3": "How long until I get a reply?"
+    "s3": "How long until I get a reply?",
+    "s4": "What audio formats are accepted?",
+    "s5": "What is the label's vision?",
+    "s6": "How can I contact you?"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "The page you're looking for doesn't exist or has been moved.",
+    "cta": "Return to Home"
+  },
+  "newsletter": {
+    "title": "Stay in the loop",
+    "body": "Sign up for release announcements and open submission calls.",
+    "placeholder": "your@email.com",
+    "submit": "Subscribe",
+    "success": "Thanks — we'll keep you posted.",
+    "privacy": "No spam. Just the occasional update.",
+    "error": "Something went wrong. Please try again."
+  },
+  "contact": {
+    "title": "Contact",
+    "subtitle": "Let's talk about your project.",
+    "email": "Email",
+    "phone": "Phone",
+    "address": "Address",
+    "socials": "Socials",
+    "form": {
+      "name": "Name",
+      "message": "Message",
+      "send": "Send",
+      "success": "Your message has been sent."
+    }
   }
 }

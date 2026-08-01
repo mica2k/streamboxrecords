@@ -38,7 +38,7 @@ const HeroSection = () => {
       >
         {/* Main heading — Sequoia style: centered, one statement */}
         <h1
-          className="font-editorial text-foreground text-[2rem] md:text-[3.5rem] lg:text-[4.2rem] leading-[1.15] tracking-tight"
+          className="font-editorial text-foreground leading-[1.12] tracking-tight text-[clamp(2rem,6vw,4.2rem)]"
           style={{
             opacity: showLine2 ? 1 : 0,
             transform: showLine2 ? 'translateY(0)' : 'translateY(16px)',
@@ -101,13 +101,25 @@ const HeroSection = () => {
         >
           <Link
             to="/demos#submission-form"
-            className="inline-block rounded-[10px] bg-primary text-primary-foreground px-8 py-4 text-sm font-ui font-medium tracking-wide transition-all duration-300 hover:shadow-[0_0_30px_rgba(201,168,76,0.3)]"
+            className="inline-flex items-center gap-2 rounded-[10px] bg-primary text-primary-foreground px-8 py-4 text-sm font-ui font-medium tracking-wide transition-all duration-300 hover:shadow-[0_0_30px_rgba(201,168,76,0.3)] hover:-translate-y-0.5"
           >
             {t.join.cta}
           </Link>
         </div>
 
         {/* Scroll indicator */}
+        <a
+          href="#about"
+          className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-muted-foreground/60 hover:text-primary transition-colors duration-300"
+          aria-label="Scroll to learn more"
+          style={{
+            opacity: showManifesto ? 1 : 0,
+            transition: 'opacity 0.6s ease 0.5s',
+          }}
+        >
+          <span className="font-ui text-[0.6rem] tracking-[0.2em] uppercase">{(t.hero as any).scroll || 'Scroll'}</span>
+          <span className="w-px h-8 bg-current animate-scroll-pulse" />
+        </a>
       </div>
 
       {/* Rotating Hero Vinyl */}
