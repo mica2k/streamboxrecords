@@ -25,7 +25,7 @@ const ContactPage = () => {
           '@id': 'https://streambox-records.com/#organization',
           name: 'Streambox Records',
           url: 'https://streambox-records.com',
-          email: 'contact@streambox-records.com',
+          email: 'pascal@streambox.be',
           address: {
             '@type': 'PostalAddress',
             streetAddress: 'Rue de la Station 141',
@@ -53,7 +53,7 @@ const ContactPage = () => {
 
               <div className="space-y-6" data-reveal>
                 <a
-                  href="mailto:music@streambox-records.com"
+                  href="mailto:pascal@streambox.be"
                   className="flex items-start gap-4 group p-4 -mx-4 rounded-[10px] transition-colors hover:bg-surface"
                 >
                   <span className="flex h-10 w-10 items-center justify-center rounded-[10px] border border-primary/30 text-primary">
@@ -61,7 +61,7 @@ const ContactPage = () => {
                   </span>
                   <div>
                     <p className="font-ui text-xs text-muted-foreground tracking-widest uppercase mb-1">{c.email}</p>
-                    <p className="font-ui text-foreground group-hover:text-primary transition-colors">music@streambox-records.com</p>
+                    <p className="font-ui text-foreground group-hover:text-primary transition-colors">pascal@streambox.be</p>
                   </div>
                 </a>
 
@@ -80,7 +80,7 @@ const ContactPage = () => {
                 </div>
 
                 <a
-                  href="tel:+3220000000"
+                  href="tel:+32475202205"
                   className="flex items-start gap-4 group p-4 -mx-4 rounded-[10px] transition-colors hover:bg-surface"
                 >
                   <span className="flex h-10 w-10 items-center justify-center rounded-[10px] border border-primary/30 text-primary">
@@ -88,7 +88,7 @@ const ContactPage = () => {
                   </span>
                   <div>
                     <p className="font-ui text-xs text-muted-foreground tracking-widest uppercase mb-1">{c.phone}</p>
-                    <p className="font-ui text-foreground group-hover:text-primary transition-colors">+32 2 000 00 00</p>
+                    <p className="font-ui text-foreground group-hover:text-primary transition-colors">+32 475 20 22 05</p>
                   </div>
                 </a>
               </div>
