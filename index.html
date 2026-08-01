@@ -67,6 +67,23 @@
         "addressCountry": "BE"
       },
       "email": "contact@streambox-records.com",
+      "genre": ["Pop", "Urban", "Electronic"],
+      "contactPoint": [
+        {
+          "@type": "ContactPoint",
+          "contactType": "A&R / demo submissions",
+          "email": "music@streambox-records.com",
+          "url": "https://streambox-records.com/demos",
+          "availableLanguage": ["French", "English", "Dutch"]
+        },
+        {
+          "@type": "ContactPoint",
+          "contactType": "customer support",
+          "email": "contact@streambox-records.com",
+          "url": "https://streambox-records.com/contact",
+          "availableLanguage": ["French", "English", "Dutch"]
+        }
+      ],
       "sameAs": []
     }
     </script>
@@ -80,7 +97,12 @@
       "url": "https://streambox-records.com",
       "name": "Streambox Records",
       "inLanguage": ["en", "fr", "nl"],
-      "publisher": { "@id": "https://streambox-records.com/#organization" }
+      "publisher": { "@id": "https://streambox-records.com/#organization" },
+      "potentialAction": {
+        "@type": "Action",
+        "name": "Submit a demo",
+        "target": "https://streambox-records.com/demos"
+      }
     }
     </script>
   </head>
