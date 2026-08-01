@@ -120,59 +120,6 @@ const HeroSection = () => {
         </a>
       </div>
 
-      {/* Rotating Hero Vinyl */}
-      <div
-        className={`absolute hidden md:block ${vinylFalling ? 'vinyl-falling' : 'animate-vinyl-spin'}`}
-        style={{
-          right: '5%',
-          top: '50%',
-          transform: vinylFalling ? 'translateY(200px) rotate(720deg)' : 'translateY(-50%)',
-          opacity: vinylFalling ? 0 : 0.15,
-          transition: vinylFalling
-            ? 'transform 1.2s cubic-bezier(0.4, 0, 1, 1), opacity 0.8s ease'
-            : 'none',
-          willChange: 'transform, opacity',
-        }}
-      >
-        <svg width="240" height="240" viewBox="0 0 280 280" aria-hidden="true">
-          <defs>
-            <radialGradient id="vinylGrad" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor="hsl(0 0% 10%)" />
-              <stop offset="100%" stopColor="hsl(0 0% 6%)" />
-            </radialGradient>
-          </defs>
-          <circle cx="140" cy="140" r="138" fill="url(#vinylGrad)" stroke="hsl(0 0% 16%)" strokeWidth="0.5" />
-          {[40, 55, 70, 85, 100, 115].map((r) => (
-            <circle key={r} cx="140" cy="140" r={r} fill="none" stroke="hsl(0 0% 12%)" strokeWidth="0.3" />
-          ))}
-          <circle cx="140" cy="140" r="28" fill="hsl(38 65% 50%)" />
-          <text x="140" y="144" textAnchor="middle" fill="hsl(0 0% 2.5%)" fontSize="10" fontFamily="'DM Sans', sans-serif" fontWeight="700" letterSpacing="0.1em">
-            SBR
-          </text>
-        </svg>
-      </div>
-
-      {/* Mobile vinyl */}
-      <div
-        className={`absolute md:hidden ${vinylFalling ? 'vinyl-falling' : 'animate-vinyl-spin'}`}
-        style={{
-          right: '-20px',
-          top: '15%',
-          opacity: vinylFalling ? 0 : 0.15,
-          transition: vinylFalling
-            ? 'transform 1.2s cubic-bezier(0.4, 0, 1, 1), opacity 0.8s ease'
-            : 'none',
-        }}
-      >
-        <svg width="140" height="140" viewBox="0 0 280 280" aria-hidden="true">
-          <circle cx="140" cy="140" r="138" fill="hsl(0 0% 6%)" stroke="hsl(0 0% 16%)" strokeWidth="0.5" />
-          {[55, 80, 105].map((r) => (
-            <circle key={r} cx="140" cy="140" r={r} fill="none" stroke="hsl(0 0% 12%)" strokeWidth="0.3" />
-          ))}
-          <circle cx="140" cy="140" r="28" fill="hsl(38 65% 50%)" />
-          <text x="140" y="144" textAnchor="middle" fill="hsl(0 0% 2.5%)" fontSize="10" fontFamily="'DM Sans', sans-serif" fontWeight="700">SBR</text>
-        </svg>
-      </div>
     </section>
   );
 };
