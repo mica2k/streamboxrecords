@@ -336,16 +336,29 @@ const DemosPage = () => {
       />
       <CustomCursor />
       <Navbar />
-      <main className="min-h-screen pt-32 md:pt-40 pb-24 px-6 md:px-12">
+      <main className="min-h-screen pt-32 md:pt-40 pb-24 md:pb-24 px-6 md:px-12">
         <div className="max-w-[1500px] mx-auto grid grid-cols-1 lg:grid-cols-5 gap-12 lg:gap-16 items-start">
           <div className="lg:col-span-2">
-          <header className="mb-12 md:mb-16">
+          <header className="mb-10 md:mb-16">
             <h1 className="font-editorial text-foreground text-3xl md:text-5xl tracking-tight mb-4">
               {d.title}
             </h1>
-            <p className="font-ui text-muted-foreground text-base md:text-lg font-light">
+            <p className="font-ui text-muted-foreground text-base md:text-lg font-light mb-6">
               {d.subtitle}
             </p>
+
+            {/* Trust badges */}
+            <div className="flex flex-wrap gap-3" data-reveal>
+              {[d.trust1, d.trust2, d.trust3].map((badge) => (
+                <span
+                  key={badge}
+                  className="inline-flex items-center gap-2 border border-primary/30 bg-primary/5 px-3 py-1.5 rounded-full font-ui text-[0.65rem] tracking-widest uppercase text-primary"
+                >
+                  <span className="h-1.5 w-1.5 rounded-full bg-primary" />
+                  {badge}
+                </span>
+              ))}
+            </div>
           </header>
 
           {done ? (
