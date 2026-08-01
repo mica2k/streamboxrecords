@@ -46,6 +46,7 @@ const Navbar = () => {
     { to: '/', label: t.nav.home },
     { to: '/vision', label: t.nav.vision },
     { to: '/demos', label: t.nav.demos },
+    { to: '/contact', label: t.nav.contact },
   ];
 
   return (
