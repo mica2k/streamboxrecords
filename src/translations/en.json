@@ -207,7 +207,8 @@
     "placeholder": "your@email.com",
     "submit": "Subscribe",
     "success": "Thanks — we'll keep you posted.",
-    "privacy": "No spam. Just the occasional update."
+    "privacy": "No spam. Just the occasional update.",
+    "error": "Something went wrong. Please try again."
   },
   "contact": {
     "title": "Contact",

@@ -207,7 +207,8 @@
     "placeholder": "votre@email.com",
     "submit": "S'inscrire",
     "success": "Merci — on vous tient au courant.",
-    "privacy": "Pas de spam. Un e-mail de temps en temps."
+    "privacy": "Pas de spam. Un e-mail de temps en temps.",
+    "error": "Une erreur est survenue. Réessaie."
   },
   "contact": {
     "title": "Contact",

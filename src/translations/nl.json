@@ -207,7 +207,8 @@
     "placeholder": "jouw@email.com",
     "submit": "Inschrijven",
     "success": "Bedankt — we houden je op de hoogte.",
-    "privacy": "Geen spam. Af en toe een update."
+    "privacy": "Geen spam. Af en toe een update.",
+    "error": "Er ging iets mis. Probeer opnieuw."
   },
   "contact": {
     "title": "Contact",
