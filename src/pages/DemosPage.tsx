@@ -478,13 +478,21 @@ const DemosPage = () => {
               {/* Progress */}
               <div className="mb-10">
                 <div className="flex items-center justify-between font-ui text-xs tracking-widest small-caps text-muted-foreground mb-3">
-                  <span>{`${d.stepLabel} ${step + 1} ${d.of} 4`}</span>
+                  <span aria-live="polite">{`${d.stepLabel} ${step + 1} ${d.of} 4`}</span>
                   <span className="text-primary">{d.steps[step]}</span>
                 </div>
-                <div className="flex gap-1">
+                <div
+                  className="flex gap-1"
+                  role="progressbar"
+                  aria-valuemin={1}
+                  aria-valuemax={4}
+                  aria-valuenow={step + 1}
+                  aria-valuetext={`${d.stepLabel} ${step + 1} ${d.of} 4 — ${d.steps[step]}`}
+                >
                   {d.steps.map((_, i) => (
                     <span
                       key={i}
+                      aria-hidden="true"
                       className={`h-px flex-1 transition-colors duration-500 ${i <= step ? 'bg-primary' : 'bg-border'}`}
                     />
                   ))}
@@ -613,7 +621,7 @@ const DemosPage = () => {
               )}
 
               {failed && (
-                <div className="mt-8 border border-destructive/40 p-4">
+                <div role="alert" className="mt-8 border border-destructive/40 p-4">
                   <p className="font-ui text-sm text-destructive">{d.errorTitle}</p>
                   <p className="font-ui text-xs text-muted-foreground mt-1">{d.errorBody}</p>
                 </div>
@@ -624,7 +632,7 @@ const DemosPage = () => {
                   type="button"
                   onClick={goBack}
                   disabled={step === 0 || sending}
-                  className="border border-border px-6 py-3 text-sm font-ui text-foreground hover:border-primary hover:text-primary transition-colors disabled:opacity-30 disabled:pointer-events-none"
+                  className="min-h-11 border border-border px-6 py-3 text-sm font-ui text-foreground hover:border-primary hover:text-primary transition-colors disabled:opacity-30 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                 >
                   {d.back}
                 </button>
@@ -634,7 +642,7 @@ const DemosPage = () => {
                     type="button"
                     onClick={goNext}
                     disabled={sending}
-                    className="bg-primary text-primary-foreground px-8 py-3 text-sm font-ui font-medium tracking-wide transition-all duration-300 hover:shadow-[0_0_30px_rgba(201,168,76,0.3)] disabled:opacity-50"
+                    className="min-h-11 bg-primary text-primary-foreground px-8 py-3 text-sm font-ui font-medium tracking-wide transition-all duration-300 hover:shadow-[0_0_30px_rgba(201,168,76,0.3)] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                   >
                     {d.next}
                   </button>
@@ -642,7 +650,8 @@ const DemosPage = () => {
                   <button
                     type="submit"
                     disabled={sending}
-                    className="bg-primary text-primary-foreground px-8 py-3 text-sm font-ui font-medium tracking-wide transition-all duration-300 hover:shadow-[0_0_30px_rgba(201,168,76,0.3)] disabled:opacity-50"
+                    aria-busy={sending}
+                    className="min-h-11 bg-primary text-primary-foreground px-8 py-3 text-sm font-ui font-medium tracking-wide transition-all duration-300 hover:shadow-[0_0_30px_rgba(201,168,76,0.3)] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                   >
                     {sending ? d.sending : d.submit}
                   </button>
