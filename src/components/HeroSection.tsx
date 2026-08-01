@@ -100,7 +100,7 @@ const HeroSection = () => {
           }}
         >
           <Link
-            to="/demos"
+            to="/demos#submission-form"
             className="inline-block rounded-[10px] bg-primary text-primary-foreground px-8 py-4 text-sm font-ui font-medium tracking-wide transition-all duration-300 hover:shadow-[0_0_30px_rgba(201,168,76,0.3)]"
           >
             {t.join.cta}

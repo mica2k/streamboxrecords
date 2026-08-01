@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
 import { LanguageProvider } from "@/contexts/LanguageContext";
+import { useScrollToHash } from "@/hooks/useScrollToHash";
 import Index from "./pages/Index";
 import EthosPage from "./pages/EthosPage";
 import InvestorLoginPage from "./pages/InvestorLoginPage";
@@ -12,6 +13,11 @@ import DemosPage from "./pages/DemosPage";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
+
+const ScrollToHash = () => {
+  useScrollToHash();
+  return null;
+};
 
 const App = () => (
   <HelmetProvider>
@@ -21,6 +27,7 @@ const App = () => (
         <Toaster />
         <Sonner />
         <BrowserRouter>
+          <ScrollToHash />
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/vision" element={<EthosPage />} />
