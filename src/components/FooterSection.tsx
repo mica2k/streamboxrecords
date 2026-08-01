@@ -21,11 +21,18 @@ const FooterSection = () => {
               Rhode-Saint-Genèse, Belgique
             </address>
             <a
-              href="mailto:music@streambox-records.com"
+              href="mailto:pascal@streambox.be"
               className="inline-block mt-4 font-ui text-sm text-muted-foreground hover:text-primary transition-colors duration-300 story-link"
-              aria-label="Email music@streambox-records.com"
+              aria-label="Email pascal@streambox.be"
             >
-              music@streambox-records.com
+              pascal@streambox.be
+            </a>
+            <a
+              href="tel:+32475202205"
+              className="inline-block mt-2 font-ui text-sm text-muted-foreground hover:text-primary transition-colors duration-300 story-link"
+              aria-label="Téléphone +32 475 20 22 05"
+            >
+              +32 475 20 22 05
             </a>
           </div>
 
