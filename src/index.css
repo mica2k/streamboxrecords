@@ -228,6 +228,24 @@ html {
 :focus-visible {
   outline: 2px solid hsl(var(--primary));
   outline-offset: 2px;
+  border-radius: 10px;
+}
+
+/* Never remove focus rings for keyboard users */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid hsl(var(--primary));
+  outline-offset: 2px;
+}
+
+/* Programmatic focus on landmarks should not draw a ring */
+main:focus,
+main:focus-visible {
+  outline: none;
 }
 
 /* Selection */

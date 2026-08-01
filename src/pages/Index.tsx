@@ -18,7 +18,7 @@ const Index = () => {
       <SEO path="/" />
       <CustomCursor />
       <Navbar />
-      <main>
+      <main id="main-content" tabIndex={-1}>
         <HeroSection />
         <SectionDivider direction="right" />
         <AboutSection />

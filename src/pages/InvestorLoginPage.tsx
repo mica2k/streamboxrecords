@@ -24,7 +24,7 @@ const InvestorLoginPage = () => {
       />
       <CustomCursor />
       <Navbar />
-      <main className="min-h-screen flex items-center justify-center px-6">
+      <main id="main-content" tabIndex={-1} className="min-h-screen flex items-center justify-center px-6">
         <div className="w-full max-w-[420px]">
           {/* Header */}
           <div className="mb-12 text-center">

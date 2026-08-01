@@ -50,6 +50,7 @@ const ChatWidget = () => {
   const [initialMessages] = useState<UIMessage[]>(loadMessages);
   const composerRef = useRef<HTMLDivElement | null>(null);
   const panelRef = useRef<HTMLElement | null>(null);
+  const launcherRef = useRef<HTMLButtonElement | null>(null);
   const focusTextarea = () => composerRef.current?.querySelector('textarea')?.focus();
 
   const { messages, sendMessage, status, error, setMessages } = useChat({
@@ -78,15 +79,44 @@ const ChatWidget = () => {
     if (status === 'ready') focusInput();
   }, [status, focusInput]);
 
-  // Close on Escape or click outside
+  const closePanel = useCallback(() => {
+    setOpen(false);
+    launcherRef.current?.focus();
+  }, []);
+
+  // Close on Escape or click outside + keep focus inside the panel (Tab trap)
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false);
+      if (e.key === 'Escape') {
+        e.stopPropagation();
+        closePanel();
+        return;
+      }
+      if (e.key !== 'Tab' || !panelRef.current) return;
+      const focusables = Array.from(
+        panelRef.current.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])',
+        ),
+      ).filter((el) => el.offsetParent !== null || el === document.activeElement);
+      if (focusables.length === 0) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
     };
     const onClick = (e: MouseEvent) => {
       const target = e.target as Node;
-      if (panelRef.current && !panelRef.current.contains(target)) {
+      if (
+        panelRef.current &&
+        !panelRef.current.contains(target) &&
+        !launcherRef.current?.contains(target)
+      ) {
         setOpen(false);
       }
     };
@@ -96,7 +126,7 @@ const ChatWidget = () => {
       window.removeEventListener('keydown', onKey);
       window.removeEventListener('mousedown', onClick);
     };
-  }, [open]);
+  }, [open, closePanel]);
 
   const busy = status === 'submitted' || status === 'streaming';
 
@@ -136,19 +166,25 @@ const ChatWidget = () => {
     <>
       <button
         type="button"
+        ref={launcherRef}
         onClick={() => setOpen((v) => !v)}
         aria-label={open ? c.close : c.open}
         aria-expanded={open}
+        aria-controls="sbr-chat-panel"
         className={cn(
-          'fixed bottom-5 right-5 z-[60] flex items-center gap-2 rounded-[10px] border border-primary/40 bg-background px-4 py-3',
+          'fixed bottom-5 right-5 z-[60] flex min-h-11 items-center gap-2 rounded-[10px] border border-primary/40 bg-background px-4 py-3',
           'font-ui text-xs uppercase tracking-widest text-foreground shadow-lg transition-all duration-300',
-          'hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60',
+          'hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background',
         )}
       >
-        {open ? <X className="h-4 w-4" /> : <MessageCircle className="h-4 w-4 text-primary" />}
+        {open ? (
+          <X className="h-4 w-4" aria-hidden="true" />
+        ) : (
+          <MessageCircle className="h-4 w-4 text-primary" aria-hidden="true" />
+        )}
         <span className="hidden sm:inline">{open ? c.close : c.button}</span>
         {!open && messages.length === 0 && (
-          <span className="absolute -top-1 -right-1 flex h-2.5 w-2.5">
+          <span aria-hidden="true" className="absolute -top-1 -right-1 flex h-2.5 w-2.5">
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75" />
             <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-primary" />
           </span>
@@ -158,7 +194,9 @@ const ChatWidget = () => {
       {open && (
         <section
           ref={panelRef}
+          id="sbr-chat-panel"
           role="dialog"
+          aria-modal="false"
           aria-label={c.title}
           className={cn(
             'fixed bottom-[5.5rem] right-3 left-3 z-[60] flex max-h-[70vh] flex-col overflow-hidden rounded-[10px]',
@@ -176,24 +214,39 @@ const ChatWidget = () => {
               onClick={clear}
               aria-label={c.clear}
               title={c.clear}
-              className="rounded-[10px] p-1.5 text-muted-foreground transition-colors hover:text-primary"
+              className="flex min-h-11 min-w-11 items-center justify-center rounded-[10px] p-1.5 text-muted-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
-              <RotateCcw className="h-4 w-4" />
+              <RotateCcw className="h-4 w-4" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={closePanel}
+              aria-label={c.close}
+              title={c.close}
+              className="flex min-h-11 min-w-11 items-center justify-center rounded-[10px] p-1.5 text-muted-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
             </button>
           </header>
 
           <Conversation className="flex-1">
-            <ConversationContent className="gap-3 p-4">
+            <ConversationContent
+              className="gap-3 p-4"
+              role="log"
+              aria-live="polite"
+              aria-relevant="additions text"
+            >
               {messages.length === 0 && (
                 <div className="space-y-4">
                   <p className="font-ui text-sm leading-relaxed text-foreground">{c.greeting}</p>
-                  <div className="flex flex-col items-start gap-2">
+                  <div className="flex flex-col items-start gap-2" role="list">
                     {contextualSuggestions.map((suggestion) => (
                       <button
                         key={suggestion}
                         type="button"
+                        role="listitem"
                         onClick={() => send(suggestion)}
-                        className="rounded-[10px] border border-border px-3 py-1.5 text-left font-ui text-xs text-muted-foreground transition-colors hover:border-primary hover:text-primary"
+                        className="min-h-11 rounded-[10px] border border-border px-3 py-1.5 text-left font-ui text-xs text-muted-foreground transition-colors hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                       >
                         {suggestion}
                       </button>
@@ -220,8 +273,14 @@ const ChatWidget = () => {
                 );
               })}
 
-              {status === 'submitted' && <Shimmer className="font-ui text-sm">{c.thinking}</Shimmer>}
-              {error && <p className="font-ui text-xs text-destructive">{c.error}</p>}
+              {status === 'submitted' && (
+                <Shimmer className="font-ui text-sm">{c.thinking}</Shimmer>
+              )}
+              {error && (
+                <p role="alert" className="font-ui text-xs text-destructive">
+                  {c.error}
+                </p>
+              )}
             </ConversationContent>
             <ConversationScrollButton />
           </Conversation>

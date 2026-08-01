@@ -40,7 +40,25 @@ const Navbar = () => {
 
   const closeMobile = useCallback(() => setMobileOpen(false), []);
 
+  // Escape closes the mobile menu and returns focus to the toggle
+  const toggleRef = useRef<HTMLButtonElement | null>(null);
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setMobileOpen(false);
+        toggleRef.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [mobileOpen]);
+
   const langs: Lang[] = ['fr', 'nl', 'en'];
+
+  const skipLabel =
+    lang === 'fr' ? 'Aller au contenu principal' : lang === 'nl' ? 'Naar hoofdinhoud' : 'Skip to main content';
+  const menuLabel = lang === 'fr' ? 'Menu principal' : lang === 'nl' ? 'Hoofdmenu' : 'Main menu';
 
   const pageLinks = [
     { to: '/', label: t.nav.home },
@@ -50,6 +68,13 @@ const Navbar = () => {
   ];
 
   return (
+    <>
+    <a
+      href="#main-content"
+      className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-[10px] focus:border focus:border-primary focus:bg-background focus:px-4 focus:py-2 focus:font-ui focus:text-xs focus:uppercase focus:tracking-widest focus:text-foreground"
+    >
+      {skipLabel}
+    </a>
     <nav
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
         scrolled || mobileOpen
@@ -67,7 +92,7 @@ const Navbar = () => {
         {/* Logo */}
         <Link
           to="/"
-          className="inline-flex items-center z-50 relative"
+          className="inline-flex items-center z-50 relative rounded-[10px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           aria-label="Streambox Records home"
         >
           <img
@@ -88,7 +113,8 @@ const Navbar = () => {
             <Link
               key={link.to}
               to={link.to}
-              className={`nav-link-hover small-caps text-xs font-ui transition-colors ${
+              aria-current={location.pathname === link.to ? 'page' : undefined}
+              className={`nav-link-hover small-caps text-xs font-ui transition-colors rounded-[10px] px-1 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
                 location.pathname === link.to
                   ? 'text-primary'
                   : 'text-muted-foreground hover:text-primary'
@@ -100,26 +126,31 @@ const Navbar = () => {
         </div>
 
         {/* Desktop language switcher */}
-        <div className="hidden md:flex items-center gap-1 text-xs font-ui">
+        <div className="hidden md:flex items-center gap-1 text-xs font-ui" role="group" aria-label="Language">
           {langs.map((l, i) => (
             <span key={l} className="flex items-center">
               <button
                 onClick={() => setLang(l)}
-                className={`small-caps px-1 py-1 transition-colors ${
+                aria-pressed={lang === l}
+                className={`small-caps px-2 py-1 rounded-[10px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
                   lang === l ? 'text-primary lang-active' : 'text-muted-foreground hover:text-foreground'
                 }`}
                 aria-label={`Switch to ${l.toUpperCase()}`}
               >
                 {l.toUpperCase()}
               </button>
-              {i < langs.length - 1 && <span className="text-muted-foreground/40 mx-0.5">|</span>}
+              {i < langs.length - 1 && (
+                <span aria-hidden="true" className="text-muted-foreground/40 mx-0.5">|</span>
+              )}
             </span>
           ))}
         </div>
 
         {/* Mobile hamburger */}
         <button
-          className="md:hidden flex flex-col gap-1.5 p-2 z-50 relative"
+          type="button"
+          ref={toggleRef}
+          className="md:hidden flex flex-col items-center justify-center gap-1.5 min-h-11 min-w-11 p-2 z-50 relative rounded-[10px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           onClick={() => setMobileOpen(!mobileOpen)}
           aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
           aria-expanded={mobileOpen}
@@ -146,6 +177,10 @@ const Navbar = () => {
       <div
         id="mobile-main-menu"
         className="md:hidden fixed inset-0 z-40"
+        role="dialog"
+        aria-modal={mobileOpen || undefined}
+        aria-label={menuLabel}
+        {...(!mobileOpen ? { inert: '' as unknown as boolean } : {})}
         style={{
           backgroundColor: 'hsl(var(--background))',
           opacity: mobileOpen ? 1 : 0,
@@ -173,7 +208,8 @@ const Navbar = () => {
               <button
                 key={l}
                 onClick={() => { setLang(l); closeMobile(); }}
-                className={`small-caps text-xs tracking-[0.25em] px-3 py-1.5 rounded-full border transition-all duration-300 ${
+                aria-pressed={lang === l}
+                className={`small-caps text-xs tracking-[0.25em] px-4 min-h-11 rounded-full border transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
                   lang === l
                     ? 'text-primary-foreground bg-primary border-primary'
                     : 'text-muted-foreground border-border hover:text-foreground hover:border-foreground/30'
@@ -192,7 +228,8 @@ const Navbar = () => {
                 key={link.to}
                 to={link.to}
                 onClick={closeMobile}
-                className={`group font-editorial text-5xl leading-[1.1] tracking-tight ${
+                aria-current={location.pathname === link.to ? 'page' : undefined}
+                className={`group font-editorial text-5xl leading-[1.1] tracking-tight rounded-[10px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4 focus-visible:ring-offset-background ${
                   location.pathname === link.to ? 'text-primary' : 'text-foreground'
                 }`}
                 style={{
@@ -226,6 +263,7 @@ const Navbar = () => {
         </div>
       </div>
     </nav>
+    </>
   );
 };
 

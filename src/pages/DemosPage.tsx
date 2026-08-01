@@ -259,11 +259,21 @@ const DemosPage = () => {
     if (!validate(step)) return;
     setStep((s) => Math.min(s + 1, 3));
     window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.requestAnimationFrame(() => {
+      document
+        .querySelector<HTMLElement>('#submission-form input, #submission-form textarea, #submission-form select')
+        ?.focus();
+    });
   };
 
   const goBack = () => {
     setStep((s) => Math.max(s - 1, 0));
     window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.requestAnimationFrame(() => {
+      document
+        .querySelector<HTMLElement>('#submission-form input, #submission-form textarea, #submission-form select')
+        ?.focus();
+    });
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -389,7 +399,12 @@ const DemosPage = () => {
           value={values[key]}
           onChange={set(key)}
           placeholder={opts.placeholder}
-          aria-describedby={opts.hint ? `${key}-hint` : undefined}
+          aria-invalid={errors[key] ? true : undefined}
+          aria-describedby={
+            [opts.hint ? `${key}-hint` : null, errors[key] ? `${key}-error` : null]
+              .filter(Boolean)
+              .join(' ') || undefined
+          }
           className={inputClass}
         />
       ) : (
@@ -399,7 +414,12 @@ const DemosPage = () => {
           value={values[key]}
           onChange={set(key)}
           placeholder={opts.placeholder}
-          aria-describedby={opts.hint ? `${key}-hint` : undefined}
+          aria-invalid={errors[key] ? true : undefined}
+          aria-describedby={
+            [opts.hint ? `${key}-hint` : null, errors[key] ? `${key}-error` : null]
+              .filter(Boolean)
+              .join(' ') || undefined
+          }
           className={inputClass}
         />
       )}
@@ -419,7 +439,11 @@ const DemosPage = () => {
         </div>
       )}
       {errors[key] && (
-        <div className="mt-2 rounded-[10px] border border-destructive/30 bg-destructive/5 px-3 py-2">
+        <div
+          id={`${key}-error`}
+          role="alert"
+          className="mt-2 rounded-[10px] border border-destructive/30 bg-destructive/5 px-3 py-2"
+        >
           <p className="text-xs font-ui text-destructive">{errors[key]}</p>
           {errors[`${key}Tip`] && (
             <p className="mt-1 text-xs font-ui text-muted-foreground">{errors[`${key}Tip`]}</p>
@@ -441,7 +465,7 @@ const DemosPage = () => {
       />
       <CustomCursor />
       <Navbar />
-      <main className="min-h-screen pt-32 md:pt-40 pb-24 md:pb-24 px-6 md:px-12">
+      <main id="main-content" tabIndex={-1} className="min-h-screen pt-32 md:pt-40 pb-24 md:pb-24 px-6 md:px-12">
         <div className="max-w-[1500px] mx-auto grid grid-cols-1 lg:grid-cols-5 gap-12 lg:gap-16 items-start">
           <div className="lg:col-span-2">
           <header className="mb-10 md:mb-16">
@@ -478,13 +502,21 @@ const DemosPage = () => {
               {/* Progress */}
               <div className="mb-10">
                 <div className="flex items-center justify-between font-ui text-xs tracking-widest small-caps text-muted-foreground mb-3">
-                  <span>{`${d.stepLabel} ${step + 1} ${d.of} 4`}</span>
+                  <span aria-live="polite">{`${d.stepLabel} ${step + 1} ${d.of} 4`}</span>
                   <span className="text-primary">{d.steps[step]}</span>
                 </div>
-                <div className="flex gap-1">
+                <div
+                  className="flex gap-1"
+                  role="progressbar"
+                  aria-valuemin={1}
+                  aria-valuemax={4}
+                  aria-valuenow={step + 1}
+                  aria-valuetext={`${d.stepLabel} ${step + 1} ${d.of} 4 — ${d.steps[step]}`}
+                >
                   {d.steps.map((_, i) => (
                     <span
                       key={i}
+                      aria-hidden="true"
                       className={`h-px flex-1 transition-colors duration-500 ${i <= step ? 'bg-primary' : 'bg-border'}`}
                     />
                   ))}
@@ -613,7 +645,7 @@ const DemosPage = () => {
               )}
 
               {failed && (
-                <div className="mt-8 border border-destructive/40 p-4">
+                <div role="alert" className="mt-8 border border-destructive/40 p-4">
                   <p className="font-ui text-sm text-destructive">{d.errorTitle}</p>
                   <p className="font-ui text-xs text-muted-foreground mt-1">{d.errorBody}</p>
                 </div>
@@ -624,7 +656,7 @@ const DemosPage = () => {
                   type="button"
                   onClick={goBack}
                   disabled={step === 0 || sending}
-                  className="border border-border px-6 py-3 text-sm font-ui text-foreground hover:border-primary hover:text-primary transition-colors disabled:opacity-30 disabled:pointer-events-none"
+                  className="min-h-11 border border-border px-6 py-3 text-sm font-ui text-foreground hover:border-primary hover:text-primary transition-colors disabled:opacity-30 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                 >
                   {d.back}
                 </button>
@@ -634,7 +666,7 @@ const DemosPage = () => {
                     type="button"
                     onClick={goNext}
                     disabled={sending}
-                    className="bg-primary text-primary-foreground px-8 py-3 text-sm font-ui font-medium tracking-wide transition-all duration-300 hover:shadow-[0_0_30px_rgba(201,168,76,0.3)] disabled:opacity-50"
+                    className="min-h-11 bg-primary text-primary-foreground px-8 py-3 text-sm font-ui font-medium tracking-wide transition-all duration-300 hover:shadow-[0_0_30px_rgba(201,168,76,0.3)] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                   >
                     {d.next}
                   </button>
@@ -642,7 +674,8 @@ const DemosPage = () => {
                   <button
                     type="submit"
                     disabled={sending}
-                    className="bg-primary text-primary-foreground px-8 py-3 text-sm font-ui font-medium tracking-wide transition-all duration-300 hover:shadow-[0_0_30px_rgba(201,168,76,0.3)] disabled:opacity-50"
+                    aria-busy={sending}
+                    className="min-h-11 bg-primary text-primary-foreground px-8 py-3 text-sm font-ui font-medium tracking-wide transition-all duration-300 hover:shadow-[0_0_30px_rgba(201,168,76,0.3)] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                   >
                     {sending ? d.sending : d.submit}
                   </button>
@@ -653,7 +686,7 @@ const DemosPage = () => {
           </div>
 
           {/* Studio session imagery */}
-          <aside className="hidden lg:block lg:col-span-3 lg:sticky lg:top-32">
+          <aside aria-hidden="true" className="hidden lg:block lg:col-span-3 lg:sticky lg:top-32">
             <div className="grid grid-cols-2 gap-4">
               <div className="col-span-2 overflow-hidden border border-border">
                 <img

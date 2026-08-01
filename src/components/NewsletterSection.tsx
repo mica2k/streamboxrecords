@@ -52,28 +52,34 @@ const NewsletterSection = () => {
         </p>
 
         {success ? (
-          <div className="inline-flex items-center gap-2 border border-primary/30 bg-primary/10 px-5 py-3 rounded-full">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="text-primary">
+          <div role="status" aria-live="polite" className="inline-flex items-center gap-2 border border-primary/30 bg-primary/10 px-5 py-3 rounded-full">
+            <svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="text-primary">
               <polyline points="20 6 9 17 4 12" />
             </svg>
             <span className="font-ui text-sm text-primary">{n.success}</span>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-3 justify-center max-w-md mx-auto">
+            <label htmlFor="newsletter-email" className="sr-only">
+              {n.placeholder}
+            </label>
             <input
+              id="newsletter-email"
+              name="email"
+              autoComplete="email"
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder={n.placeholder}
               required
-              className="flex-1 bg-background border border-border text-foreground px-5 py-3 font-ui text-sm focus:border-primary focus:outline-none transition-colors"
+              className="flex-1 min-h-11 bg-background border border-border text-foreground px-5 py-3 font-ui text-sm transition-colors focus:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             />
             <button
               type="submit"
               disabled={loading}
-              className="rounded-[10px] bg-primary text-primary-foreground px-6 py-3 text-sm font-ui font-medium tracking-wide transition-all duration-300 hover:shadow-[0_0_30px_rgba(201,168,76,0.3)] hover:-translate-y-0.5 disabled:opacity-60 disabled:hover:translate-y-0"
+              className="min-h-11 rounded-[10px] bg-primary text-primary-foreground px-6 py-3 text-sm font-ui font-medium tracking-wide transition-all duration-300 hover:shadow-[0_0_30px_rgba(201,168,76,0.3)] hover:-translate-y-0.5 disabled:opacity-60 disabled:hover:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
-              {loading ? '…' : n.submit}
+              {loading ? <span aria-live="polite">…</span> : n.submit}
             </button>
           </form>
         )}

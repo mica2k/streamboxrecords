@@ -36,7 +36,7 @@ const ContactPage = () => {
         }}
       />
       <Navbar />
-      <main className="min-h-screen pt-24 md:pt-32 pb-16 px-6 md:px-12 bg-background">
+      <main id="main-content" tabIndex={-1} className="min-h-screen pt-24 md:pt-32 pb-16 px-6 md:px-12 bg-background">
         <div className="max-w-[1100px] mx-auto">
           <div className="grid lg:grid-cols-2 gap-16">
             {/* Left: info */}
