@@ -7,7 +7,6 @@ const HeroSection = () => {
   const [showLine2, setShowLine2] = useState(false);
   const [drawCircle, setDrawCircle] = useState(false);
   const [showManifesto, setShowManifesto] = useState(false);
-  const [vinylFalling, setVinylFalling] = useState(false);
   const heroRef = useRef<HTMLElement>(null);
   const [parallaxY, setParallaxY] = useState(0);
 
@@ -21,7 +20,6 @@ const HeroSection = () => {
   useEffect(() => {
     const onScroll = () => {
       const sy = window.scrollY;
-      setVinylFalling(sy > window.innerHeight * 0.7);
       setParallaxY(sy * 0.3);
     };
     window.addEventListener('scroll', onScroll, { passive: true });
