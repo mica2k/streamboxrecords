@@ -121,6 +121,43 @@ const DemosPage = () => {
       } catch (mailErr) {
         console.error('Confirmation email failed', mailErr);
       }
+      try {
+        let audioUrl: string | undefined;
+        if (audio_path) {
+          const { data: signed } = await supabase.storage
+            .from('demos')
+            .createSignedUrl(audio_path, 60 * 60 * 24 * 30);
+          audioUrl = signed?.signedUrl ?? undefined;
+        }
+        await supabase.functions.invoke('send-transactional-email', {
+          body: {
+            templateName: 'demo-notification',
+            recipientEmail: 'pascal@streambox.be',
+            idempotencyKey: `demo-notify-${inserted?.id}`,
+            templateData: {
+              artistName: values.artist_name,
+              realName: values.real_name,
+              email: values.email,
+              phone: values.phone,
+              city: values.city,
+              country: values.country,
+              projectTitle: values.project_title,
+              genre: values.genre,
+              releaseStatus: values.release_status,
+              releaseDate: values.release_date,
+              musicLink: values.music_link,
+              extraLink: values.extra_link,
+              instagram: values.instagram,
+              tiktok: values.tiktok,
+              audience: values.audience,
+              message: values.message,
+              audioUrl,
+            },
+          },
+        });
+      } catch (notifyErr) {
+        console.error('Notification email failed', notifyErr);
+      }
       setDone(true);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch {
