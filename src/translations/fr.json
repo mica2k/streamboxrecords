@@ -159,6 +159,8 @@
     "fileDuration": "Durée",
     "fileSize": "Taille",
     "fileValid": "Fichier validé",
-    "fileChoose": "Choisir un fichier audio"
+    "fileChoose": "Choisir un fichier audio",
+    "uploading": "Téléchargement de l'audio…",
+    "uploadProgress": "{{percent}}% téléchargé"
   }
 }

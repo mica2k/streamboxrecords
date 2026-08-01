@@ -6,6 +6,7 @@ import Navbar from '@/components/Navbar';
 import FooterSection from '@/components/FooterSection';
 import SEO from '@/components/SEO';
 import SubmissionSuccess from '@/components/SubmissionSuccess';
+import { Progress } from '@/components/ui/progress';
 
 type Values = {
   artist_name: string;
@@ -67,6 +68,33 @@ const readDuration = (file: File) =>
 const isEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim());
 const isUrl = (v: string) => /^https?:\/\/\S+\.\S+/.test(v.trim());
 
+const uploadWithProgress = (path: string, file: File, onProgress: (percent: number) => void) =>
+  new Promise<void>((resolve, reject) => {
+    const url = `${import.meta.env.VITE_SUPABASE_URL}/storage/v1/object/demos/${path}`;
+    const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+    const xhr = new XMLHttpRequest();
+
+    xhr.upload.addEventListener('progress', (event) => {
+      if (event.lengthComputable) {
+        onProgress(Math.round((event.loaded / event.total) * 100));
+      }
+    });
+
+    xhr.addEventListener('load', () => {
+      if (xhr.status >= 200 && xhr.status < 300) resolve();
+      else reject(new Error(`Upload failed: ${xhr.status} ${xhr.statusText}`));
+    });
+    xhr.addEventListener('error', () => reject(new Error('Upload failed')));
+    xhr.addEventListener('abort', () => reject(new Error('Upload aborted')));
+
+    xhr.open('POST', url);
+    xhr.setRequestHeader('apikey', key);
+    if (!key?.startsWith('sb_publishable_') && !key?.startsWith('sb_secret_')) {
+      xhr.setRequestHeader('Authorization', `Bearer ${key}`);
+    }
+    xhr.send(file);
+  });
+
 const inputClass =
   'w-full bg-surface border border-border px-4 py-3 text-sm font-ui text-foreground placeholder:text-muted-foreground/60 focus:border-primary focus:outline-none transition-colors';
 
@@ -84,6 +112,7 @@ const DemosPage = () => {
   const [sending, setSending] = useState(false);
   const [done, setDone] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
 
   const set = (key: keyof Values) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     setValues((v) => ({ ...v, [key]: e.target.value }));
@@ -163,13 +192,13 @@ const DemosPage = () => {
     if (!validate(0) || !validate(1) || !validate(2)) return;
     setSending(true);
     setFailed(false);
+    setUploadProgress(0);
     try {
       let audio_path: string | null = null;
       if (file) {
         const safe = file.name.replace(/[^a-zA-Z0-9._-]/g, '_').slice(-80);
         const path = `${crypto.randomUUID()}-${safe}`;
-        const { error: upErr } = await supabase.storage.from('demos').upload(path, file);
-        if (upErr) throw upErr;
+        await uploadWithProgress(path, file, (percent) => setUploadProgress(percent));
         audio_path = path;
       }
       const { data: inserted, error } = await supabase
@@ -414,6 +443,16 @@ const DemosPage = () => {
                 )}
               </div>
 
+              {sending && (
+                <div className="mt-8 space-y-2">
+                  <div className="flex items-center justify-between font-ui text-xs text-muted-foreground">
+                    <span>{uploadProgress >= 100 ? d.sending : d.uploading}</span>
+                    <span>{uploadProgress >= 100 ? d.sending : d.uploadProgress.replace('{{percent}}', String(uploadProgress))}</span>
+                  </div>
+                  <Progress value={uploadProgress} className="h-2" />
+                </div>
+              )}
+
               {failed && (
                 <div className="mt-8 border border-destructive/40 p-4">
                   <p className="font-ui text-sm text-destructive">{d.errorTitle}</p>
@@ -425,7 +464,7 @@ const DemosPage = () => {
                 <button
                   type="button"
                   onClick={goBack}
-                  disabled={step === 0}
+                  disabled={step === 0 || sending}
                   className="border border-border px-6 py-3 text-sm font-ui text-foreground hover:border-primary hover:text-primary transition-colors disabled:opacity-30 disabled:pointer-events-none"
                 >
                   {d.back}
@@ -435,7 +474,8 @@ const DemosPage = () => {
                   <button
                     type="button"
                     onClick={goNext}
-                    className="bg-primary text-primary-foreground px-8 py-3 text-sm font-ui font-medium tracking-wide transition-all duration-300 hover:shadow-[0_0_30px_rgba(201,168,76,0.3)]"
+                    disabled={sending}
+                    className="bg-primary text-primary-foreground px-8 py-3 text-sm font-ui font-medium tracking-wide transition-all duration-300 hover:shadow-[0_0_30px_rgba(201,168,76,0.3)] disabled:opacity-50"
                   >
                     {d.next}
                   </button>

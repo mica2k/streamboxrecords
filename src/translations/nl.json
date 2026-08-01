@@ -159,6 +159,8 @@
     "fileDuration": "Duur",
     "fileSize": "Grootte",
     "fileValid": "Bestand gevalideerd",
-    "fileChoose": "Kies een audiobestand"
+    "fileChoose": "Kies een audiobestand",
+    "uploading": "Audio uploaden…",
+    "uploadProgress": "{{percent}}% geüpload"
   }
 }
