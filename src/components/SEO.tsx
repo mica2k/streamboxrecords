@@ -70,6 +70,13 @@ const SEO = ({
     },
   };
 
+  // A ContactPage's main entity is the organization being contacted —
+  // this is what lets search engines surface the email / phone.
+  if (schemaType === 'ContactPage' || schemaType === 'AboutPage') {
+    webPage.mainEntity = { '@id': `${SITE_URL}/#organization` };
+    webPage.about = { '@id': `${SITE_URL}/#organization` };
+  }
+
   const breadcrumbNode = breadcrumbs?.length
     ? {
         '@type': 'BreadcrumbList',
