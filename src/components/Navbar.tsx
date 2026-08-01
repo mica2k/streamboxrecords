@@ -47,6 +47,7 @@ const Navbar = () => {
     { to: '/vision', label: t.nav.vision },
     { to: '/artists', label: t.nav.artistsPage },
     { to: '/team', label: t.nav.team },
+    { to: '/demos', label: t.nav.demos },
   ];
 
   return (
