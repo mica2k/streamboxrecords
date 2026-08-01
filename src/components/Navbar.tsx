@@ -40,6 +40,20 @@ const Navbar = () => {
 
   const closeMobile = useCallback(() => setMobileOpen(false), []);
 
+  // Escape closes the mobile menu and returns focus to the toggle
+  const toggleRef = useRef<HTMLButtonElement | null>(null);
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setMobileOpen(false);
+        toggleRef.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [mobileOpen]);
+
   const langs: Lang[] = ['fr', 'nl', 'en'];
 
   const skipLabel =
@@ -135,6 +149,7 @@ const Navbar = () => {
         {/* Mobile hamburger */}
         <button
           type="button"
+          ref={toggleRef}
           className="md:hidden flex flex-col items-center justify-center gap-1.5 min-h-11 min-w-11 p-2 z-50 relative rounded-[10px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           onClick={() => setMobileOpen(!mobileOpen)}
           aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
