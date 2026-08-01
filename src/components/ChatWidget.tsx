@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useChat } from '@ai-sdk/react';
 import { DefaultChatTransport, type UIMessage } from 'ai';
 import { MessageCircle, X, RotateCcw } from 'lucide-react';
+import { useLocation } from 'react-router-dom';
 import {
   Conversation,
   ConversationContent,
