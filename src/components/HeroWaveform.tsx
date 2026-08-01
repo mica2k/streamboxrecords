@@ -24,7 +24,7 @@ const HeroWaveform = ({ active = true }: { active?: boolean }) => {
       {BARS.map((peak, i) => (
         <span
           key={i}
-          className="animate-wave-bar block min-w-[2px] flex-1 rounded-[10px] bg-primary/45"
+          className="animate-wave-bar block w-[2px] shrink-0 rounded-full bg-primary/45"
           style={{
             height: `${Math.round(peak * 100)}%`,
             animationDelay: `${(i % 7) * 0.16 + (i % 3) * 0.07}s`,
