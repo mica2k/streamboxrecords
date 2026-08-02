@@ -51,6 +51,7 @@ const App = () => (
             </Routes>
             </Suspense>
           </PageTransition>
+          <GeoRedirectBanner />
           <Suspense fallback={null}>
             <ChatWidget />
           </Suspense>
