@@ -260,5 +260,13 @@
       "ogTitle": "Contact — Streambox Records",
       "ogDescription": "Laten we over muziek praten: e-mail, telefoon en adres van Streambox Records, onafhankelijk label in België."
     }
+  },
+  "geo": {
+    "banner": {
+      "beText": "U lijkt in België te zijn. Overschakelen naar de Belgische site?",
+      "comText": "U lijkt niet in België te zijn. Overschakelen naar de internationale site?",
+      "switch": "Wisselen",
+      "dismiss": "Blijf hier"
+    }
   }
 }

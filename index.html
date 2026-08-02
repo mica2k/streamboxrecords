@@ -3,6 +3,41 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- Geo-redirect: Belgium → .be, others → .com -->
+    <script>
+      (function () {
+        var host = location.hostname;
+        if (!/streambox-records\.(be|com)$/.test(host)) return;
+
+        // Respect explicit user override
+        if (localStorage.getItem('sbr-geo-override')) return;
+
+        // Avoid redirect loops on the same session
+        if (sessionStorage.getItem('sbr-geo-checked')) return;
+        sessionStorage.setItem('sbr-geo-checked', '1');
+
+        var isBE = host === 'streambox-records.be' || host === 'www.streambox-records.be';
+        var isCOM = host === 'streambox-records.com' || host === 'www.streambox-records.com';
+        if (!isBE && !isCOM) return;
+
+        fetch('https://ipapi.co/json/')
+          .then(function (r) { return r.json(); })
+          .then(function (data) {
+            var country = data.country_code;
+            if (country) sessionStorage.setItem('sbr-geo-country', country);
+            var target = null;
+            if (country === 'BE' && isCOM) {
+              target = 'https://streambox-records.be' + location.pathname + location.search + location.hash;
+            } else if (country !== 'BE' && isBE) {
+              target = 'https://streambox-records.com' + location.pathname + location.search + location.hash;
+            }
+            if (target) location.replace(target);
+          })
+          .catch(function () {});
+      })();
+    </script>
+
     <title>Streambox Records | Independent Music Label — Belgium</title>
     <meta name="description" content="Streambox Records (SBR) is an independent music label based in Belgium. Artists are at the heart of the label." />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />

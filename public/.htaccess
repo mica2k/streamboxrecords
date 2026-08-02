@@ -10,9 +10,8 @@ RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 RewriteCond %{HTTP_HOST} ^www\.streambox-records\.com [NC]
 RewriteRule ^(.*)$ https://streambox-records.com/$1 [L,R=301]
 
-# Legacy .be domain to .com (preserves path)
-RewriteCond %{HTTP_HOST} streambox-records\.be$ [NC]
-RewriteRule ^(.*)$ https://streambox-records.com/$1 [L,R=301]
+# Both .be and .com now serve the same SPA; geo-routing is handled client-side.
+# If you ever need Apache-level geo-redirect, use mod_geoip + RewriteCond %{ENV:GEOIP_COUNTRY_CODE}.
 
 # Security headers
 <IfModule mod_headers.c>

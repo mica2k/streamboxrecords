@@ -9,6 +9,7 @@ import { LanguageProvider } from "@/contexts/LanguageContext";
 import { useScrollToHash } from "@/hooks/useScrollToHash";
 import { useScrollReveal } from "@/hooks/useScrollReveal";
 import CustomCursor from "@/components/CustomCursor";
+import GeoRedirectBanner from "@/components/GeoRedirectBanner";
 const ChatWidget = lazy(() => import("@/components/ChatWidget"));
 import PageTransition from "@/components/PageTransition";
 import Index from "./pages/Index";
