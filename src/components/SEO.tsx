@@ -1,7 +1,12 @@
 import { Helmet } from 'react-helmet-async';
 import { useLanguage } from '@/contexts/LanguageContext';
 
-const SITE_URL = 'https://streambox-records.com';
+// Use the current domain so Belgian visitors on streambox-records.be get .be canonicals
+// while other visitors on streambox-records.com get .com canonicals.
+const SITE_URL =
+  typeof window !== 'undefined'
+    ? window.location.origin.replace(/\/$/, '')
+    : 'https://streambox-records.com';
 const DEFAULT_OG = `${SITE_URL}/og-image.jpg?v=4`;
 const DEFAULT_LANG = 'en';
 
