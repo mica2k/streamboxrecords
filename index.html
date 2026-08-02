@@ -3,39 +3,49 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- Geo-redirect: Belgium → .be, others → .com -->
+    <script>
+      (function () {
+        var host = location.hostname;
+        if (!/streambox-records\.(be|com)$/.test(host)) return;
+
+        // Respect explicit user override
+        if (localStorage.getItem('sbr-geo-override')) return;
+
+        // Avoid redirect loops on the same session
+        if (sessionStorage.getItem('sbr-geo-checked')) return;
+        sessionStorage.setItem('sbr-geo-checked', '1');
+
+        var isBE = host === 'streambox-records.be' || host === 'www.streambox-records.be';
+        var isCOM = host === 'streambox-records.com' || host === 'www.streambox-records.com';
+        if (!isBE && !isCOM) return;
+
+        fetch('https://ipapi.co/json/')
+          .then(function (r) { return r.json(); })
+          .then(function (data) {
+            var country = data.country_code;
+            if (country) sessionStorage.setItem('sbr-geo-country', country);
+            var target = null;
+            if (country === 'BE' && isCOM) {
+              target = 'https://streambox-records.be' + location.pathname + location.search + location.hash;
+            } else if (country !== 'BE' && isBE) {
+              target = 'https://streambox-records.com' + location.pathname + location.search + location.hash;
+            }
+            if (target) location.replace(target);
+          })
+          .catch(function () {});
+      })();
+    </script>
+
     <title>Streambox Records | Independent Music Label — Belgium</title>
     <meta name="description" content="Streambox Records (SBR) is an independent music label based in Belgium. Artists are at the heart of the label." />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
     <meta name="author" content="Streambox Records" />
     <meta name="keywords" content="Streambox Records, SBR, independent music label, Belgium, Anwar, Lights, music label Brussels, label musique indépendant" />
-    <link rel="canonical" href="https://streambox-records.com/" />
-    <link rel="alternate" hreflang="en" href="https://streambox-records.com/" />
-    <link rel="alternate" hreflang="fr" href="https://streambox-records.com/" />
-    <link rel="alternate" hreflang="nl" href="https://streambox-records.com/" />
-    <link rel="alternate" hreflang="x-default" href="https://streambox-records.com/" />
     <meta name="theme-color" content="#0D0D0D" />
 
-    <!-- Open Graph -->
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Streambox Records" />
-    <meta property="og:locale" content="en_US" />
-    <meta property="og:locale:alternate" content="fr_BE" />
-    <meta property="og:locale:alternate" content="nl_BE" />
-    <meta property="og:url" content="https://streambox-records.com/" />
-    <meta property="og:title" content="Streambox Records | Independent Music Label — Belgium" />
-    <meta property="og:description" content="Streambox Records (SBR) is an independent music label based in Belgium. Artists are at the heart of the label." />
-    <meta property="og:image" content="https://streambox-records.com/og-image.jpg?v=4" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:type" content="image/jpeg" />
-    <meta property="og:image:alt" content="Streambox Records logo — independent music label, Belgium" />
-
-    <!-- Twitter -->
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Streambox Records | Independent Music Label — Belgium" />
-    <meta name="twitter:description" content="Streambox Records (SBR) is an independent music label based in Belgium. Artists are at the heart of the label." />
-    <meta name="twitter:image" content="https://streambox-records.com/og-image.jpg?v=4" />
-    <meta name="twitter:image:alt" content="Streambox Records logo — independent music label, Belgium" />
+    <!-- Canonical, hreflang, Open Graph and Twitter cards are injected dynamically by the SEO component so the correct domain (.be or .com) is always declared. -->
 
     <link rel="icon" type="image/png" href="/favicon.png?v=4" sizes="64x64" />
     <link rel="icon" type="image/png" href="/icon-192.png?v=4" sizes="192x192" />
