@@ -88,11 +88,11 @@ const Navbar = () => {
       role="navigation"
       aria-label="Main navigation"
     >
-      <div className="max-w-[1400px] mx-auto px-6 md:px-12 flex items-center justify-between h-16 md:h-20">
+      <div className="max-w-[1600px] mx-auto px-6 md:px-12 flex items-center justify-between h-20 md:h-24">
         {/* Logo */}
         <Link
           to="/"
-          className="inline-flex items-center z-50 relative rounded-[10px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          className="inline-flex items-center gap-3 z-50 relative rounded-[10px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           aria-label="Streambox Records home"
         >
           <img
@@ -105,16 +105,20 @@ const Navbar = () => {
             width={40}
             height={40}
           />
+          <span className="hidden sm:block">
+            <span className="block font-ui text-[0.55rem] font-semibold uppercase text-muted-foreground">Independent music label</span>
+            <span className="block font-editorial text-2xl uppercase leading-none text-foreground">Streambox.</span>
+          </span>
         </Link>
 
         {/* Desktop nav */}
-        <div className="hidden md:flex items-center gap-6">
+        <div className="hidden md:flex items-center gap-8">
           {pageLinks.map((link) => (
             <Link
               key={link.to}
               to={link.to}
               aria-current={location.pathname === link.to ? 'page' : undefined}
-              className={`nav-link-hover small-caps text-xs font-ui transition-colors rounded-[10px] px-1 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
+              className={`nav-link-hover text-[0.65rem] font-ui font-semibold uppercase transition-colors rounded-[10px] px-1 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
                 location.pathname === link.to
                   ? 'text-primary'
                   : 'text-muted-foreground hover:text-primary'
@@ -126,7 +130,7 @@ const Navbar = () => {
         </div>
 
         {/* Desktop language switcher */}
-        <div className="hidden md:flex items-center gap-1 text-xs font-ui" role="group" aria-label="Language">
+        <div className="hidden md:flex items-center gap-1 text-[0.65rem] font-ui font-semibold" role="group" aria-label="Language">
           {langs.map((l, i) => (
             <span key={l} className="flex items-center">
               <button

@@ -1,5 +1,4 @@
 import { useScrollReveal } from '@/hooks/useScrollReveal';
-import CustomCursor from '@/components/CustomCursor';
 import Navbar from '@/components/Navbar';
 import HeroSection from '@/components/HeroSection';
 import SectionDivider from '@/components/SectionDivider';
@@ -16,7 +15,6 @@ const Index = () => {
   return (
     <>
       <SEO path="/" />
-      <CustomCursor />
       <Navbar />
       <main id="main-content" tabIndex={-1}>
         <HeroSection />

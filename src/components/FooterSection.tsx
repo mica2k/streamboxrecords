@@ -9,8 +9,9 @@ const FooterSection = () => {
   const socialLinks: { label: string; href: string; icon: React.ReactNode }[] = [];
 
   return (
-    <footer id="contact" className="bg-surface py-16 md:py-24 px-6 md:px-12 border-t border-border" role="contentinfo">
-      <div className="max-w-[1200px] mx-auto">
+    <footer id="contact" className="bg-surface px-6 py-16 md:px-12 md:py-20" role="contentinfo">
+      <div className="max-w-[1400px] mx-auto">
+        <p className="mb-12 font-editorial text-[clamp(4rem,11vw,10rem)] uppercase leading-[0.78] text-foreground">Streambox<br /><span className="text-primary">Records.</span></p>
         <div className="grid md:grid-cols-4 gap-12 mb-16">
           {/* Address */}
           <div className="md:col-span-2">

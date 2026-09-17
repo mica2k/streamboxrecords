@@ -41,16 +41,19 @@ const NewsletterSection = () => {
   };
 
   return (
-    <section className="py-24 md:py-32 px-6 md:px-12 bg-surface border-y border-border" aria-label={n.title}>
-      <div className="max-w-[800px] mx-auto text-center" data-reveal>
-        <p className="small-caps text-primary text-xs tracking-[0.2em] mb-4">{n.title}</p>
-        <h2 className="font-editorial text-foreground text-[clamp(1.75rem,4vw,3rem)] leading-[1.15] mb-4">
+    <section className="border-b border-border bg-background px-6 py-24 md:px-12 md:py-28" aria-label={n.title}>
+      <div className="mx-auto grid max-w-[1400px] gap-8 md:grid-cols-12 md:items-end" data-reveal>
+        <div className="md:col-span-7">
+        <p className="mb-5 font-ui text-xs font-semibold uppercase text-primary">04 — Newsletter</p>
+        <h2 className="font-editorial text-[clamp(4rem,9vw,8rem)] uppercase leading-[0.82] text-foreground">
           {n.title}
         </h2>
-        <p className="font-ui text-muted-foreground text-base md:text-lg leading-relaxed mb-8 max-w-[600px] mx-auto">
+        <p className="mt-6 max-w-xl font-ui text-base leading-7 text-muted-foreground md:text-lg">
           {n.body}
         </p>
+        </div>
 
+        <div className="md:col-span-5">
         {success ? (
           <div role="status" aria-live="polite" className="inline-flex items-center gap-2 border border-primary/30 bg-primary/10 px-5 py-3 rounded-full">
             <svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="text-primary">
@@ -59,7 +62,7 @@ const NewsletterSection = () => {
             <span className="font-ui text-sm text-primary">{n.success}</span>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-3 justify-center max-w-md mx-auto">
+          <form onSubmit={handleSubmit} className="flex flex-col gap-3 sm:flex-row">
             <label htmlFor="newsletter-email" className="sr-only">
               {n.placeholder}
             </label>
@@ -83,9 +86,10 @@ const NewsletterSection = () => {
             </button>
           </form>
         )}
-        <p className="font-ui text-muted-foreground/60 text-[0.65rem] tracking-widest uppercase mt-5">
+        <p className="mt-5 font-ui text-[0.65rem] uppercase text-muted-foreground/60">
           {n.privacy}
         </p>
+        </div>
       </div>
     </section>
   );

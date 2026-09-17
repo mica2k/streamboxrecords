@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { useLanguage } from '@/contexts/LanguageContext';
-import CustomCursor from '@/components/CustomCursor';
 import Navbar from '@/components/Navbar';
 import SEO from '@/components/SEO';
 
@@ -22,7 +21,6 @@ const InvestorLoginPage = () => {
         description={t.investorLogin.subtitle}
         noIndex
       />
-      <CustomCursor />
       <Navbar />
       <main id="main-content" tabIndex={-1} className="min-h-screen flex items-center justify-center px-6">
         <div className="w-full max-w-[420px]">

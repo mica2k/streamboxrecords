@@ -14,9 +14,9 @@ export default {
     },
     extend: {
       fontFamily: {
-        editorial: ['DM Serif Display', 'Georgia', 'serif'],
-        ui: ['DM Sans', 'system-ui', 'sans-serif'],
-        script: ['DM Serif Display', 'Georgia', 'serif'],
+        editorial: ['Playfair Display', 'Georgia', 'serif'],
+        ui: ['Inter', 'system-ui', 'sans-serif'],
+        script: ['Playfair Display', 'Georgia', 'serif'],
       },
       colors: {
         border: "hsl(var(--border))",
