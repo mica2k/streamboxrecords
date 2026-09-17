@@ -3,7 +3,7 @@
     "home": "Home",
     "about": "Over ons",
     "artists": "Artiesten",
-    "releases": "Van het label",
+    "releases": "Onze producties",
     "contact": "Contact",
     "vision": "Onze Visie",
     "artistsPage": "Onze Artiesten",
@@ -21,14 +21,14 @@
     "scroll": "Ontdek"
   },
   "about": {
-    "sectionLabel": "HET LABEL",
-    "pullQuote": "We bouwden het label waar we zelf hadden willen tekenen.",
-    "body1": "Streambox Records is een onafhankelijk muziekelabel gevestigd in Rhode-Sint-Genesius, België. Opgericht in 2025, is SBR gebouwd op een eenvoudig maar radicaal idee: artiesten zijn geen producten.",
-    "body2": "Elke artiest speelt een echte rol in het label dat hij mee helpt bouwen. Geen uitbuitende contracten. Geen creatief compromis.",
-    "body3": "Gewoon muziek gemaakt door mensen, voor mensen. SBR is verbonden met Streambox, gevestigd aan de Stationsstraat 141, Rhode-Sint-Genesius.",
-    "card1Title": "Creatieve vrijheid",
-    "card2Title": "Rhode-Sint-Genesius, België",
-    "card3Title": "Opgericht in 2025"
+    "sectionLabel": "TALENTONTWIKKELING & PRODUCTIE",
+    "pullQuote": "Wij ontwikkelen talent en produceren muziek met een eigen identiteit.",
+    "body1": "Streambox Records is een Belgisch bedrijf voor de ontwikkeling van muzikaal talent en muziekproductie. We begeleiden eigenzinnige artiesten van hun creatieve identiteit tot de release van hun projecten.",
+    "body2": "Artistieke leiding, productie, strategie en begeleiding: elke samenwerking wordt rond het talent opgebouwd, zonder vaste formules of creatieve compromissen.",
+    "body3": "We brengen de juiste mensen en middelen samen om een visie om te zetten in duurzaam werk. Streambox is gevestigd aan de Stationsstraat 141 in Sint-Genesius-Rode.",
+    "card1Title": "Artiestontwikkeling",
+    "card2Title": "Muziekproductie",
+    "card3Title": "Carrièrestrategie"
   },
   "artists": {
     "sectionTitle": "ONZE ARTIESTEN",
@@ -38,7 +38,7 @@
     "marquee": "— LIGHTS — NU BESCHIKBAAR — STREAMBOX RECORDS — 2025 — ANWAR —"
   },
   "releases": {
-    "sectionTitle": "VAN HET LABEL",
+    "sectionTitle": "ONZE PRODUCTIES",
     "outNow": "BESCHIKBAAR",
     "comingSoon": "BINNENKORT",
     "tba": "NOG AAN TE KONDIGEN",
@@ -57,12 +57,12 @@
   },
   "footer": {
     "addressLabel": "Adres",
-    "tagline": "Onafhankelijke muziek, België",
+    "tagline": "Talentontwikkeling & productie, België",
     "rights": "STREAMBOX RECORDS © 2025 — BELGIË — ALLE RECHTEN VOORBEHOUDEN"
   },
   "meta": {
-    "title": "Streambox Records | Onafhankelijk Muziekelabel — België",
-    "description": "Streambox Records (SBR) is een onafhankelijk muziekelabel in België. Artiesten staan centraal bij het label."
+    "title": "Streambox Records | Ontwikkeling van muziektalent",
+    "description": "Streambox Records ontwikkelt muziektalent en produceert eigenzinnige projecten in België, van artistieke leiding tot release."
   },
   "ethos": {
     "title": "Streambox Records, 2025 en verder",
@@ -82,7 +82,7 @@
   },
   "teamPage": {
     "title": "Het Team",
-    "subtitle": "De mensen achter het label.",
+    "subtitle": "Het team dat talent ontwikkelt en projecten produceert.",
     "roles": {
       "founder": "Oprichter & Directeur",
       "creative": "Creatieve Directie",
@@ -193,8 +193,8 @@
   "chat": {
     "button": "Een vraag?",
     "title": "SBR-assistent",
-    "subtitle": "Antwoorden over het label, demo's en releases",
-    "greeting": "Hallo 👋 Ik ben de assistent van Streambox Records. Een vraag over het label, een demo insturen of onze releases?",
+    "subtitle": "Antwoorden over onze begeleiding, demo's en producties",
+    "greeting": "Hallo 👋 Ik ben de assistent van Streambox Records. Een vraag over onze begeleiding, een demo insturen of onze producties?",
     "placeholder": "Stel je vraag…",
     "thinking": "Even denken…",
     "close": "Chat sluiten",
@@ -206,7 +206,7 @@
     "s2": "Wie is Streambox Records?",
     "s3": "Hoe lang duurt een antwoord?",
     "s4": "Welke audioformaten worden geaccepteerd?",
-    "s5": "Wat is de visie van het label?",
+    "s5": "Wat is de visie van Streambox?",
     "s6": "Hoe kan ik contact opnemen?"
   },
   "notFound": {
@@ -231,8 +231,8 @@
     "address": "Adres",
     "socials": "Socials",
     "manifesto": {
-      "label": "Ons huis",
-      "intro": "Streambox Records is een onafhankelijk Belgisch label waar muziek herinnering wordt.",
+      "label": "Wat we doen",
+      "intro": "Streambox Records ontwikkelt muziektalent en produceert projecten die bedoeld zijn om te blijven.",
       "whatWeDo": "We ontdekken, produceren en begeleiden artiesten met unieke projecten. Tussen pop, urban en elektronica bouwen we platen die de tand des tijds doorstaan.",
       "why": "Omdat een goed geproduceerd nummer nooit oud wordt. We geloven in vakmanschap in geluid, creatief geduld en een vertrouwensrelatie met de mensen die muziek maken.",
       "closing": "Heb je een project? Schrijf ons of kom langs."
@@ -255,10 +255,10 @@
       }
     ],
     "meta": {
-      "title": "Contact — Streambox Records | Onafhankelijk label in België",
+      "title": "Contact — Streambox Records | Ontwikkeling van muziektalent",
       "description": "Neem contact op met Streambox Records: pascal@streambox.be, +32 475 20 22 05, Sint-Genesius-Rode. Lees ons manifest en onze visie op geluid.",
       "ogTitle": "Contact — Streambox Records",
-      "ogDescription": "Laten we over muziek praten: e-mail, telefoon en adres van Streambox Records, onafhankelijk label in België."
+      "ogDescription": "Laten we over muziek praten: neem contact op met ons team voor talentontwikkeling en productie in België."
     }
   },
   "geo": {

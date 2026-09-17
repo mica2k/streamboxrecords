@@ -3,7 +3,7 @@
     "home": "Accueil",
     "about": "À propos",
     "artists": "Artistes",
-    "releases": "Du label",
+    "releases": "Nos productions",
     "contact": "Contact",
     "vision": "Notre Vision",
     "artistsPage": "Nos Artistes",
@@ -21,14 +21,14 @@
     "scroll": "Découvrir"
   },
   "about": {
-    "sectionLabel": "LE LABEL",
-    "pullQuote": "On a construit le label où on aurait voulu signer.",
-    "body1": "Streambox Records est un label de musique indépendant basé à Rhode-Saint-Genèse, en Belgique. Fondé en 2025, SBR repose sur une idée simple mais radicale : les artistes ne sont pas des produits.",
-    "body2": "Chaque artiste contribue directement au label qu'il aide à construire. Pas de clauses abusives. Pas de compromis créatif.",
-    "body3": "Juste de la musique faite par des humains, pour des humains. SBR est lié à la société Streambox, au 141 rue de la Station, Rhode-Saint-Genèse.",
-    "card1Title": "Liberté créative",
-    "card2Title": "Rhode-Saint-Genèse, Belgique",
-    "card3Title": "Fondé en 2025"
+    "sectionLabel": "DÉVELOPPEMENT & PRODUCTION",
+    "pullQuote": "Nous développons des talents et produisons la musique qui leur ressemble.",
+    "body1": "Streambox Records est une entreprise belge de développement de talents musicaux et de production. Nous accompagnons des artistes singuliers, de leur identité créative jusqu'à la sortie de leurs projets.",
+    "body2": "Direction artistique, production, stratégie et accompagnement : chaque collaboration se construit autour du talent, sans formule préfabriquée ni compromis créatif.",
+    "body3": "Nous réunissons les bonnes personnes et les bons moyens pour transformer une vision en œuvre durable. Streambox est basée au 141 rue de la Station, Rhode-Saint-Genèse.",
+    "card1Title": "Développement artistique",
+    "card2Title": "Production musicale",
+    "card3Title": "Stratégie de carrière"
   },
   "artists": {
     "sectionTitle": "NOS ARTISTES",
@@ -38,7 +38,7 @@
     "marquee": "— LIGHTS — DISPONIBLE MAINTENANT — STREAMBOX RECORDS — 2025 — ANWAR —"
   },
   "releases": {
-    "sectionTitle": "DU LABEL",
+    "sectionTitle": "NOS PRODUCTIONS",
     "outNow": "DISPONIBLE",
     "comingSoon": "BIENTÔT",
     "tba": "À ANNONCER",
@@ -57,12 +57,12 @@
   },
   "footer": {
     "addressLabel": "Adresse",
-    "tagline": "Musique indépendante, Belgique",
+    "tagline": "Développement de talents & production, Belgique",
     "rights": "STREAMBOX RECORDS © 2025 — BELGIQUE — TOUS DROITS RÉSERVÉS"
   },
   "meta": {
-    "title": "Streambox Records | Label de Musique Indépendant — België · Belgique",
-    "description": "Streambox Records (SBR) est un label de musique indépendant basé en Belgique. Les artistes font partie intégrante du label."
+    "title": "Streambox Records | Développement de talents musicaux",
+    "description": "Streambox Records développe des talents musicaux et produit des projets singuliers en Belgique, de la direction artistique jusqu'à leur sortie."
   },
   "ethos": {
     "title": "Streambox Records, 2025 et au-delà",
@@ -82,7 +82,7 @@
   },
   "teamPage": {
     "title": "L'Équipe",
-    "subtitle": "Les personnes derrière le label.",
+    "subtitle": "L'équipe qui développe les talents et produit leurs projets.",
     "roles": {
       "founder": "Fondateur & Directeur",
       "creative": "Direction Artistique",
@@ -193,8 +193,8 @@
   "chat": {
     "button": "Une question ?",
     "title": "Assistant SBR",
-    "subtitle": "Réponses sur le label, les démos et les sorties",
-    "greeting": "Bonjour 👋 Je suis l'assistant de Streambox Records. Une question sur le label, l'envoi d'une démo ou nos sorties ?",
+    "subtitle": "Réponses sur nos accompagnements, les démos et les productions",
+    "greeting": "Bonjour 👋 Je suis l’assistant de Streambox Records. Une question sur notre accompagnement, l’envoi d’une démo ou nos productions ?",
     "placeholder": "Pose ta question…",
     "thinking": "Réflexion…",
     "close": "Fermer le chat",
@@ -206,7 +206,7 @@
     "s2": "Qui est Streambox Records ?",
     "s3": "Combien de temps pour une réponse ?",
     "s4": "Quels formats audio sont acceptés ?",
-    "s5": "Quelle est la vision du label ?",
+    "s5": "Quelle est la vision de Streambox ?",
     "s6": "Comment vous contacter ?"
   },
   "notFound": {
@@ -231,8 +231,8 @@
     "address": "Adresse",
     "socials": "Réseaux",
     "manifesto": {
-      "label": "Notre maison",
-      "intro": "Streambox Records est un label indépendant belge où la musique devient mémoire.",
+      "label": "Notre métier",
+      "intro": "Streambox Records développe des talents musicaux et produit des projets conçus pour durer.",
       "whatWeDo": "Nous repérons, produisons et accompagnons des artistes aux projets singuliers. Entre pop, urban et électronique, nous construisons des disques qui traversent le temps.",
       "why": "Parce qu'un morceau bien produit ne vieillit jamais. Nous croyons en l'artisanat sonore, en la patience créative et en une relation de confiance avec ceux qui font la musique.",
       "closing": "Vous avez un projet ? Écrivez-nous ou passez nous voir."
@@ -255,10 +255,10 @@
       }
     ],
     "meta": {
-      "title": "Contact — Streambox Records | Label indépendant en Belgique",
+      "title": "Contact — Streambox Records | Développement musical",
       "description": "Contactez Streambox Records : pascal@streambox.be, +32 475 20 22 05, Rhode-Saint-Genèse. Découvrez notre manifeste et notre vision du son.",
       "ogTitle": "Contact — Streambox Records",
-      "ogDescription": "Parlons musique : e-mail, téléphone et adresse du label indépendant Streambox Records, en Belgique."
+      "ogDescription": "Parlons musique : contactez notre équipe de développement de talents et de production en Belgique."
     }
   },
   "geo": {

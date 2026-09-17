@@ -106,7 +106,7 @@ const Navbar = () => {
             height={40}
           />
           <span className="hidden sm:block">
-            <span className="block font-ui text-[0.55rem] font-semibold uppercase text-muted-foreground">Independent music label</span>
+            <span className="block font-ui text-[0.55rem] font-semibold uppercase text-muted-foreground">{t.about.sectionLabel}</span>
             <span className="block font-editorial text-2xl uppercase leading-none text-foreground">Streambox.</span>
           </span>
         </Link>
