@@ -1,129 +1,68 @@
-import { useState, useEffect, useRef } from 'react';
-import { useLanguage } from '@/contexts/LanguageContext';
+import { ArrowDown, ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import HeroWaveform from './HeroWaveform';
+import { useLanguage } from '@/contexts/LanguageContext';
+import studioVocal from '@/assets/studio-1.webp';
+import studioConsole from '@/assets/studio-2.webp';
 
 const HeroSection = () => {
   const { t } = useLanguage();
-  const [showLine2, setShowLine2] = useState(false);
-  const [drawCircle, setDrawCircle] = useState(false);
-  const [showManifesto, setShowManifesto] = useState(false);
-  const heroRef = useRef<HTMLElement>(null);
-  const [parallaxY, setParallaxY] = useState(0);
-
-  useEffect(() => {
-    const t1 = setTimeout(() => setShowLine2(true), 400);
-    const t2 = setTimeout(() => setDrawCircle(true), 1200);
-    const t3 = setTimeout(() => setShowManifesto(true), 1800);
-    return () => { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); };
-  }, []);
-
-  useEffect(() => {
-    const onScroll = () => {
-      const sy = window.scrollY;
-      setParallaxY(sy * 0.3);
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
 
   return (
-    <section ref={heroRef} className="relative min-h-[100dvh] flex items-center justify-center px-6 md:px-12 overflow-hidden" aria-label="Hero">
-      <div className="absolute inset-0 bg-gradient-to-br from-background via-background to-card opacity-50" />
+    <section className="relative min-h-[calc(100dvh-2.5rem)] overflow-hidden bg-background px-6 pb-16 pt-28 md:px-12 md:pb-20 md:pt-32" aria-label="Streambox Records">
+      <div className="mx-auto grid max-w-[1600px] grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10 xl:gap-14">
+        <aside className="order-2 flex flex-col justify-between border-t border-border pt-5 lg:order-1 lg:col-span-3">
+          <div>
+            <p className="mb-5 font-ui text-[0.65rem] font-semibold uppercase text-primary">{t.about.sectionLabel}</p>
+            <p className="max-w-xs font-ui text-sm leading-7 text-muted-foreground">{t.about.body1}</p>
+          </div>
+          <div className="mt-10 border-t border-border pt-5">
+            <p className="mb-4 font-ui text-[0.65rem] font-semibold uppercase text-muted-foreground">{t.releases.sectionTitle}</p>
+            <div className="space-y-3 font-ui text-sm">
+              <div className="flex justify-between gap-4"><span>{t.releases.teaser2025}</span><span className="text-muted-foreground">SBR—01</span></div>
+              <div className="flex justify-between gap-4"><span>{t.releases.teaser2026}</span><span className="text-muted-foreground">SBR—02</span></div>
+            </div>
+          </div>
+          <a href="#about" className="mt-10 inline-flex h-11 w-11 items-center justify-center rounded-full border border-border text-foreground transition-colors hover:border-primary hover:text-primary" aria-label={t.hero.scroll}>
+            <ArrowDown className="h-4 w-4" aria-hidden="true" />
+          </a>
+        </aside>
 
-      <div
-        className="relative z-10 max-w-[900px] w-full text-center"
-        style={{ transform: `translateY(${parallaxY}px)`, willChange: 'transform' }}
-      >
-        {/* Main heading — Sequoia style: centered, one statement */}
-        <h1
-          className="font-editorial text-foreground leading-[1.12] tracking-tight text-[clamp(2rem,6vw,4.2rem)]"
-          style={{
-            opacity: showLine2 ? 1 : 0,
-            transform: showLine2 ? 'translateY(0)' : 'translateY(16px)',
-            transition: 'opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1)',
-          }}
-        >
-          {t.hero.line1}{' '}
-          {t.hero.line2Start}
-          <span className="relative inline-block">
-            {t.hero.line2Highlight}
-            <svg
-              className="absolute pointer-events-none"
-              style={{
-                left: '-14%',
-                top: '-25%',
-                width: '128%',
-                height: '150%',
-              }}
-              viewBox="0 0 200 80"
-              fill="none"
-              aria-hidden="true"
-            >
-              <path
-                d="M30,55 C10,40 8,20 40,12 C72,4 130,2 165,12 C200,22 198,45 175,58 C152,71 90,72 50,65 C25,60 18,50 30,42"
-                stroke="hsl(var(--primary))"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                fill="none"
-                style={{
-                  strokeDasharray: 420,
-                  strokeDashoffset: drawCircle ? 0 : 420,
-                  transition: 'stroke-dashoffset 1.2s cubic-bezier(0.65, 0, 0.35, 1)',
-                }}
-              />
-            </svg>
-          </span>
-          {t.hero.line2End}
-        </h1>
-
-        {/* Manifesto */}
-        <p
-          className="font-ui text-muted-foreground text-sm md:text-base font-light tracking-[0.12em] mt-8 md:mt-12 uppercase"
-          style={{
-            opacity: showManifesto ? 1 : 0,
-            transform: showManifesto ? 'translateY(0)' : 'translateY(8px)',
-            transition: 'opacity 0.6s ease 0.1s, transform 0.6s ease 0.1s',
-          }}
-        >
-          {t.hero.manifesto}
-        </p>
-
-        {/* CTA to demo submission form */}
-        <div
-          className="mt-10"
-          style={{
-            opacity: showManifesto ? 1 : 0,
-            transform: showManifesto ? 'translateY(0)' : 'translateY(8px)',
-            transition: 'opacity 0.6s ease 0.3s, transform 0.6s ease 0.3s',
-          }}
-        >
-          <Link
-            to="/demos#submission-form"
-            className="inline-flex items-center gap-2 rounded-[10px] bg-primary text-primary-foreground px-8 py-4 text-sm font-ui font-medium tracking-wide transition-all duration-300 hover:shadow-[0_0_30px_rgba(201,168,76,0.3)] hover:-translate-y-0.5"
-          >
-            {t.join.cta}
-          </Link>
+        <div className="order-1 lg:order-2 lg:col-span-6">
+          <div className="relative aspect-[4/5] max-h-[66vh] overflow-hidden bg-card">
+            <img src={studioVocal} alt="Session vocale en studio" className="h-full w-full object-cover grayscale" width={768} height={1024} fetchPriority="high" />
+            <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-transparent to-transparent" />
+            <div className="absolute inset-x-5 bottom-5 md:inset-x-8 md:bottom-8">
+              <p className="mb-3 font-ui text-[0.65rem] font-semibold uppercase text-primary">{t.hero.label}</p>
+              <h1 className="max-w-3xl font-editorial text-[clamp(4.25rem,10vw,8.5rem)] uppercase leading-[0.78] text-foreground">
+                Streambox<br />Records
+              </h1>
+            </div>
+          </div>
+          <div className="grid gap-5 border-b border-border py-6 md:grid-cols-[1fr_auto] md:items-center">
+            <p className="max-w-xl font-ui text-xl font-light leading-snug text-foreground md:text-2xl">
+              {t.hero.line1} {t.hero.line2Start}<span className="text-primary">{t.hero.line2Highlight}</span>{t.hero.line2End}
+            </p>
+            <Link to="/demos#submission-form" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[10px] bg-primary px-5 py-3 font-ui text-xs font-semibold uppercase text-primary-foreground transition-colors hover:bg-primary/90">
+              {t.join.cta}<ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </div>
         </div>
 
-        {/* Subtle audio waveform filling the freed space */}
-        <HeroWaveform active={showManifesto} />
-
+        <aside className="order-3 hidden flex-col gap-7 lg:col-span-3 lg:flex">
+          <figure className="relative aspect-square overflow-hidden bg-card">
+            <img src={studioConsole} alt="Console de mixage du studio" className="h-full w-full object-cover grayscale opacity-80" width={1024} height={768} />
+            <figcaption className="absolute inset-x-5 bottom-5 font-ui text-xs uppercase text-foreground">Studio notes / 01</figcaption>
+          </figure>
+          <div className="border-l border-primary pl-5">
+            <p className="mb-4 font-ui text-[0.65rem] font-semibold uppercase text-muted-foreground">Manifesto</p>
+            <blockquote className="font-editorial text-3xl uppercase leading-none text-foreground">“{t.about.pullQuote}”</blockquote>
+          </div>
+          <div className="mt-auto border-t border-border pt-5">
+            <p className="font-ui text-xs uppercase text-muted-foreground">Rhode-Saint-Genèse</p>
+            <p className="mt-2 font-ui text-sm text-foreground">Belgium — Est. 2025</p>
+          </div>
+        </aside>
       </div>
-
-      {/* Scroll indicator */}
-      <a
-        href="#about"
-        className="absolute bottom-8 left-1/2 z-10 -translate-x-1/2 flex flex-col items-center gap-2 text-muted-foreground/60 hover:text-primary transition-colors duration-300"
-        aria-label="Scroll to learn more"
-        style={{
-          opacity: showManifesto ? 1 : 0,
-          transition: 'opacity 0.6s ease 0.5s',
-        }}
-      >
-        <span className="font-ui text-[0.6rem] tracking-[0.2em] uppercase">{(t.hero as any).scroll || 'Scroll'}</span>
-        <span className="w-px h-8 bg-current animate-scroll-pulse" />
-      </a>
     </section>
   );
 };

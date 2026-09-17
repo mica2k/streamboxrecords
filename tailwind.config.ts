@@ -14,9 +14,9 @@ export default {
     },
     extend: {
       fontFamily: {
-        editorial: ['DM Serif Display', 'Georgia', 'serif'],
-        ui: ['DM Sans', 'system-ui', 'sans-serif'],
-        script: ['DM Serif Display', 'Georgia', 'serif'],
+        editorial: ['Bebas Neue', 'Arial Narrow', 'sans-serif'],
+        ui: ['Barlow', 'system-ui', 'sans-serif'],
+        script: ['Bebas Neue', 'Arial Narrow', 'sans-serif'],
       },
       colors: {
         border: "hsl(var(--border))",
