@@ -380,7 +380,7 @@ const DemosPage = () => {
           {label}
         </label>
         {opts.optional && (
-                       className="inline-flex items-center rounded-[10px] border border-border bg-muted/40 px-2 py-0.5 font-ui text-[0.6rem] uppercase text-muted-foreground">
+          <span className="inline-flex items-center rounded-[10px] border border-border bg-muted/40 px-2 py-0.5 font-ui text-[0.6rem] uppercase text-muted-foreground">
             {d.optionalBadge}
           </span>
         )}
