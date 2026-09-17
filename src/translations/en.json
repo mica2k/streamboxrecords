@@ -230,6 +230,28 @@
     "phone": "Phone",
     "address": "Address",
     "socials": "Socials",
+    "form": {
+      "label": "Write to us",
+      "title": "Let’s discuss your project.",
+      "intro": "A question, collaboration or idea to develop? Your message goes directly to Streambox.",
+      "name": "Name",
+      "email": "Email address",
+      "subject": "Subject",
+      "message": "Message",
+      "submit": "Send message",
+      "sending": "Sending…",
+      "sentLabel": "Message received",
+      "sentTitle": "Thank you for your message.",
+      "sentBody": "It has been sent to pascal@streambox.be. We’ll reply directly to the address you provided.",
+      "again": "Write another message",
+      "error": "Your message could not be sent. Please try again in a moment.",
+      "errors": {
+        "name": "Enter your name (100 characters maximum).",
+        "email": "Enter a valid email address.",
+        "subject": "Enter a clear subject (140 characters maximum).",
+        "message": "Write at least 10 characters (2,000 maximum)."
+      }
+    },
     "manifesto": {
       "label": "What we do",
       "intro": "Streambox Records develops music talent and produces projects designed to last.",
