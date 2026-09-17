@@ -11,7 +11,7 @@ const FooterSection = () => {
   return (
     <footer id="contact" className="bg-surface px-6 py-16 md:px-12 md:py-20" role="contentinfo">
       <div className="max-w-[1400px] mx-auto">
-        <p className="mb-12 font-editorial text-[clamp(4rem,11vw,10rem)] uppercase leading-[0.78] text-foreground">Streambox<br /><span className="text-primary">Records.</span></p>
+        <p className="mb-20 font-editorial text-[clamp(3.5rem,9vw,8rem)] font-light leading-[0.9] text-foreground">Streambox<br /><span className="ml-[10%] text-muted-foreground">Records.</span></p>
         <div className="grid md:grid-cols-4 gap-12 mb-16">
           {/* Address */}
           <div className="md:col-span-2">

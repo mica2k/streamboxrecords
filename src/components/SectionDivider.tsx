@@ -3,15 +3,15 @@ interface SectionDividerProps {
 }
 
 const SectionDivider = ({ direction }: SectionDividerProps) => {
-  const text = '— STREAMBOX RECORDS — RHODE-SAINT-GENÈSE — BELGIQUE — 2025 — SBR —';
+  const text = 'STREAMBOX RECORDS  /  RHODE-SAINT-GENÈSE  /  BELGIQUE  /  DÉVELOPPEMENT  /  PRODUCTION  /';
 
   return (
-    <div className="w-full h-10 bg-primary text-primary-foreground overflow-hidden flex items-center" aria-hidden="true">
+    <div className="flex h-10 w-full items-center overflow-hidden border-y border-border bg-background text-muted-foreground" aria-hidden="true">
       <div className={direction === 'left' ? 'ticker-left' : 'ticker-right'} style={{ display: 'flex', whiteSpace: 'nowrap' }}>
-        <span className="font-ui text-[10px] font-semibold uppercase text-primary-foreground px-4">
+        <span className="px-8 font-ui text-[10px] font-medium text-muted-foreground">
           {text}
         </span>
-        <span className="font-ui text-[10px] font-semibold uppercase text-primary-foreground px-4">
+        <span className="px-8 font-ui text-[10px] font-medium text-muted-foreground">
           {text}
         </span>
       </div>

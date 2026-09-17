@@ -107,7 +107,7 @@ const Navbar = () => {
           />
           <span className="hidden sm:block">
             <span className="block font-ui text-[0.55rem] font-semibold uppercase text-muted-foreground">{t.about.sectionLabel}</span>
-            <span className="block font-editorial text-2xl uppercase leading-none text-foreground">Streambox.</span>
+            <span className="block font-editorial text-xl font-medium leading-none text-foreground">Streambox.</span>
           </span>
         </Link>
 
@@ -118,7 +118,7 @@ const Navbar = () => {
               key={link.to}
               to={link.to}
               aria-current={location.pathname === link.to ? 'page' : undefined}
-              className={`nav-link-hover text-[0.65rem] font-ui font-semibold uppercase transition-colors rounded-[10px] px-1 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
+               className={`nav-link-hover rounded-[10px] px-1 py-1 font-ui text-[0.7rem] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
                 location.pathname === link.to
                   ? 'text-primary'
                   : 'text-muted-foreground hover:text-primary'
@@ -233,7 +233,7 @@ const Navbar = () => {
                 to={link.to}
                 onClick={closeMobile}
                 aria-current={location.pathname === link.to ? 'page' : undefined}
-                className={`group font-editorial text-5xl leading-[1.1] tracking-tight rounded-[10px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4 focus-visible:ring-offset-background ${
+                className={`group rounded-[10px] font-editorial text-4xl font-light leading-[1.15] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4 focus-visible:ring-offset-background ${
                   location.pathname === link.to ? 'text-primary' : 'text-foreground'
                 }`}
                 style={{
