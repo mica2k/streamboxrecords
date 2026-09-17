@@ -1,7 +1,7 @@
 {
   "name": "Streambox Records",
   "short_name": "SBR",
-  "description": "Streambox Records (SBR) — independent music label based in Belgium.",
+  "description": "Streambox Records — music talent development and production from Belgium.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
