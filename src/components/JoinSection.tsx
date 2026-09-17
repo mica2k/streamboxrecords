@@ -37,6 +37,12 @@ const JoinSection = () => {
           >
             {t.nav.vision}
           </Link>
+          <Link
+            to="/contact"
+            className="inline-flex min-h-12 items-center gap-2 rounded-[10px] border border-border px-7 py-4 font-ui text-xs font-semibold text-foreground transition-colors duration-500 hover:border-primary hover:text-primary"
+          >
+            {t.nav.contact}<ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
         </div>
         </div>
       </div>

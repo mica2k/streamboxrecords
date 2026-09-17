@@ -230,6 +230,28 @@
     "phone": "Telefoon",
     "address": "Adres",
     "socials": "Socials",
+    "form": {
+      "label": "Schrijf ons",
+      "title": "Laten we je project bespreken.",
+      "intro": "Een vraag, samenwerking of idee om te ontwikkelen? Je bericht komt rechtstreeks bij Streambox terecht.",
+      "name": "Naam",
+      "email": "E-mailadres",
+      "subject": "Onderwerp",
+      "message": "Bericht",
+      "submit": "Bericht versturen",
+      "sending": "Versturen…",
+      "sentLabel": "Bericht ontvangen",
+      "sentTitle": "Bedankt voor je bericht.",
+      "sentBody": "Het is doorgestuurd naar pascal@streambox.be. We antwoorden rechtstreeks op het opgegeven adres.",
+      "again": "Nog een bericht schrijven",
+      "error": "Je bericht kon niet worden verstuurd. Probeer het straks opnieuw.",
+      "errors": {
+        "name": "Vul je naam in (maximaal 100 tekens).",
+        "email": "Vul een geldig e-mailadres in.",
+        "subject": "Vul een duidelijk onderwerp in (maximaal 140 tekens).",
+        "message": "Schrijf minstens 10 tekens (maximaal 2.000)."
+      }
+    },
     "manifesto": {
       "label": "Wat we doen",
       "intro": "Streambox Records ontwikkelt muziektalent en produceert projecten die bedoeld zijn om te blijven.",

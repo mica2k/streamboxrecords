@@ -84,6 +84,26 @@ Deno.serve(async (req) => {
     )
   }
 
+  // Public contact requests need strict server-side validation in addition to
+  // the browser checks. React Email escapes values when rendering the message.
+  if (templateName === 'contact-message') {
+    const name = typeof templateData.name === 'string' ? templateData.name.trim() : ''
+    const email = typeof templateData.email === 'string' ? templateData.email.trim().toLowerCase() : ''
+    const subject = typeof templateData.subject === 'string' ? templateData.subject.trim() : ''
+    const message = typeof templateData.message === 'string' ? templateData.message.trim() : ''
+    const website = typeof templateData.website === 'string' ? templateData.website.trim() : ''
+    const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)
+
+    if (website || name.length < 2 || name.length > 100 || !validEmail || email.length > 255 || subject.length < 2 || subject.length > 140 || message.length < 10 || message.length > 2000) {
+      return new Response(JSON.stringify({ error: 'Invalid contact form data' }), {
+        status: 400,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      })
+    }
+
+    templateData = { name, email, subject, message, lang: templateData.lang }
+  }
+
   // 1. Look up template from registry (early — needed to resolve recipient)
   const template = TEMPLATES[templateName]
 
