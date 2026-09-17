@@ -7,3 +7,7 @@
 
 - [x] Remplacer la typographie trop « IA » par une identité moderne 100 % sans serif
 - [x] Refaire les directions rejetées : sobriété, espaces, animations et images subjectives sans artifices
+
+- [ ] Harmoniser la page Contact avec la direction Architectural Asymmetry
+- [ ] Harmoniser la page d’envoi de musique sans modifier son parcours ni ses validations
+- [ ] Vérifier les deux pages sur ordinateur et mobile
