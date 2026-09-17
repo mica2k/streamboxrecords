@@ -5,5 +5,5 @@
 - [x] Retirer totalement le curseur personnalisé
 - [x] Vérifier l’accueil sur ordinateur et mobile
 
-- [ ] Remplacer la typographie trop « IA » par une identité typographique plus naturelle et culturelle
-- [ ] Affiner les espaces, animations et images subjectives de l’accueil
+- [ ] Remplacer la typographie trop « IA » par une identité moderne 100 % sans serif
+- [ ] Refaire les directions rejetées : sobriété, espaces, animations et images subjectives sans artifices
