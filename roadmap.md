@@ -9,5 +9,7 @@
 - [x] Refaire les directions rejetées : sobriété, espaces, animations et images subjectives sans artifices
 
 - [ ] Harmoniser la page Contact avec la direction Architectural Asymmetry
+- [ ] Ajouter un formulaire Contact sécurisé qui transmet les messages à pascal@streambox.be
+- [ ] Ajouter un lien clair vers Contact depuis l’accueil
 - [ ] Harmoniser la page d’envoi de musique sans modifier son parcours ni ses validations
 - [ ] Vérifier les deux pages sur ordinateur et mobile
