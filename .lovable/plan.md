@@ -7,6 +7,8 @@ Les deux pages reprendront la même identité que l’accueil : composition asym
 ## Modifications
 
 - Recomposer la page Contact autour d’une grande introduction, des coordonnées clairement accessibles et d’un récit visuel plus éditorial.
+- Ajouter à cette page un formulaire traduit et validé qui transmet les demandes à pascal@streambox.be, avec confirmation et gestion d’erreur claires.
+- Ajouter depuis l’accueil un accès visible à la page Contact.
 - Remplacer la galerie actuelle par les images abstraites cohérentes avec l’accueil, tout en conservant légendes et crédits traduits.
 - Recomposer la page d’envoi de musique avec un en-tête architectural, un formulaire 2/5 et une présence visuelle 3/5.
 - Conserver intégralement les quatre étapes, validations, aperçu audio, progression d’envoi, confirmation et traductions.
@@ -15,5 +17,5 @@ Les deux pages reprendront la même identité que l’accueil : composition asym
 ## Vérification
 
 - Contrôler les deux pages sur ordinateur et mobile.
-- Vérifier le parcours du formulaire sans soumettre de candidature réelle.
+- Vérifier les parcours des deux formulaires sans soumettre de candidature réelle.
 - Vérifier l’absence d’erreurs visibles dans le navigateur.
