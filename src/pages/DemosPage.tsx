@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import studio1 from '@/assets/studio-1.webp';
-import studio2 from '@/assets/studio-2.webp';
-import studio3 from '@/assets/studio-3.webp';
+import abstractCables from '@/assets/abstract-session-cables.jpg';
+import abstractGlass from '@/assets/abstract-session-glass.jpg';
+import abstractGesture from '@/assets/abstract-session-gesture.jpg';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { supabase } from '@/integrations/supabase/client';
 import Navbar from '@/components/Navbar';
@@ -115,7 +115,7 @@ const uploadWithProgress = (path: string, file: File, onProgress: (percent: numb
   });
 
 const inputClass =
-  'w-full bg-surface border border-border px-4 py-3 text-sm font-ui text-foreground placeholder:text-muted-foreground/60 focus:border-primary focus:outline-none transition-colors';
+  'w-full rounded-[10px] bg-background border border-border px-4 py-3 text-sm font-ui text-foreground placeholder:text-muted-foreground/60 focus:border-primary focus:outline-none transition-colors';
 
 // FAQ structured data (rich results) for the demo submission page.
 const FAQ_CONTENT: Record<string, { q: string; a: string }[]> = {
@@ -380,7 +380,7 @@ const DemosPage = () => {
           {label}
         </label>
         {opts.optional && (
-          <span className="inline-flex items-center rounded-full border border-border bg-muted/40 px-2 py-0.5 font-ui text-[0.6rem] uppercase tracking-widest text-muted-foreground">
+                       className="inline-flex items-center rounded-[10px] border border-border bg-muted/40 px-2 py-0.5 font-ui text-[0.6rem] uppercase text-muted-foreground">
             {d.optionalBadge}
           </span>
         )}
@@ -463,30 +463,36 @@ const DemosPage = () => {
         structuredData={demoFaqSchema(lang)}
       />
       <Navbar />
-      <main id="main-content" tabIndex={-1} className="min-h-screen pt-32 md:pt-40 pb-24 md:pb-24 px-6 md:px-12">
-        <div className="max-w-[1500px] mx-auto grid grid-cols-1 lg:grid-cols-5 gap-12 lg:gap-16 items-start">
-          <div className="lg:col-span-2">
-          <header className="mb-10 md:mb-16">
-            <h1 className="font-editorial text-foreground text-3xl md:text-5xl tracking-tight mb-4">
+      <main id="main-content" tabIndex={-1} className="min-h-screen bg-background px-6 pb-24 pt-32 md:px-12 md:pb-40 md:pt-40">
+        <div className="mx-auto max-w-[1400px]">
+          <header className="grid gap-10 border-b border-border pb-20 lg:grid-cols-12 lg:pb-28">
+            <p className="font-ui text-[0.65rem] font-medium text-primary lg:col-span-3">01 / A&amp;R</p>
+            <div className="lg:col-span-8">
+            <h1 className="font-editorial text-[clamp(3.5rem,8vw,7.5rem)] font-light leading-[0.9] text-foreground">
               {d.title}
             </h1>
-            <p className="font-ui text-muted-foreground text-base md:text-lg font-light mb-6">
+            <p className="ml-[10%] mt-8 max-w-xl font-editorial text-[clamp(1.4rem,3vw,2.5rem)] font-light leading-tight text-muted-foreground">
               {d.subtitle}
             </p>
 
             {/* Trust badges */}
-            <div className="flex flex-wrap gap-3 animate-fade-in">
-              {[d.trust1, d.trust2, d.trust3].map((badge) => (
+            <div className="mt-10 grid gap-3 border-y border-border py-5 sm:grid-cols-3">
+              {[d.trust1, d.trust2, d.trust3].map((badge, index) => (
                 <span
                   key={badge}
-                  className="inline-flex items-center gap-2 border border-primary/30 bg-primary/5 px-3 py-1.5 rounded-full font-ui text-[0.65rem] tracking-widest uppercase text-primary"
+                  className="flex items-start gap-3 font-ui text-[0.65rem] uppercase leading-5 text-muted-foreground"
                 >
-                  <span className="h-1.5 w-1.5 rounded-full bg-primary" />
+                  <span className="text-primary">0{index + 1}</span>
                   {badge}
                 </span>
               ))}
             </div>
+            </div>
           </header>
+
+        <div className="grid grid-cols-1 items-start gap-16 py-20 lg:grid-cols-5 lg:gap-20 lg:py-32">
+          <div className="lg:col-span-2">
+          <p className="mb-12 font-ui text-[0.65rem] font-medium text-primary">02 / {d.stepLabel}</p>
 
           {done ? (
             <SubmissionSuccess
@@ -496,7 +502,7 @@ const DemosPage = () => {
               onReset={() => { setValues(EMPTY); setFile(null); setStep(0); setDone(false); }}
             />
           ) : (
-            <form id="submission-form" onSubmit={handleSubmit} noValidate>
+            <form id="submission-form" onSubmit={handleSubmit} noValidate className="scroll-mt-32">
               {/* Progress */}
               <div className="mb-10">
                 <div className="flex items-center justify-between font-ui text-xs tracking-widest small-caps text-muted-foreground mb-3">
@@ -579,7 +585,7 @@ const DemosPage = () => {
                         type="file"
                         accept=".mp3,.wav,.aif,.aiff,.m4a,.flac,audio/*"
                         onChange={handleFileChange}
-                        className="w-full bg-surface border border-border px-4 py-3 text-sm font-ui text-muted-foreground file:mr-4 file:border file:border-border file:bg-transparent file:px-3 file:py-1 file:text-xs file:text-foreground"
+                         className="w-full rounded-[10px] bg-background border border-border px-4 py-3 text-sm font-ui text-muted-foreground file:mr-4 file:rounded-[10px] file:border file:border-border file:bg-transparent file:px-3 file:py-1 file:text-xs file:text-foreground"
                       />
                       <p className="mt-2 text-xs font-ui text-muted-foreground/70">{d.fileHint}</p>
                       {checking && <p className="mt-2 text-xs font-ui text-muted-foreground">{d.fileChecking}</p>}
@@ -683,41 +689,43 @@ const DemosPage = () => {
           )}
           </div>
 
-          {/* Studio session imagery */}
+           {/* Abstract session imagery */}
           <aside aria-hidden="true" className="hidden lg:block lg:col-span-3 lg:sticky lg:top-32">
-            <div className="grid grid-cols-2 gap-4">
-              <div className="col-span-2 overflow-hidden border border-border">
+             <div className="grid grid-cols-12 gap-5">
+               <div className="col-span-10 col-start-3 overflow-hidden">
                 <img
-                  src={studio1}
+                   src={abstractCables}
                   alt="Session d'enregistrement en studio — voix au micro"
                   loading="lazy"
-                  width={1024}
-                  height={1408}
-                  className="w-full h-[520px] object-cover grayscale transition-transform duration-700 hover:scale-105"
+                   width={1280}
+                   height={1600}
+                   className="aspect-[4/5] w-full object-cover grayscale transition-opacity duration-700 hover:opacity-80"
                 />
               </div>
-              <div className="overflow-hidden border border-border">
+               <div className="col-span-6 -mt-24 overflow-hidden border-[10px] border-background">
                 <img
-                  src={studio2}
+                   src={abstractGlass}
                   alt="Mains sur une console de mixage analogique"
                   loading="lazy"
-                  width={1024}
-                  height={768}
-                  className="w-full h-[240px] object-cover grayscale transition-transform duration-700 hover:scale-105"
+                   width={1600}
+                   height={1100}
+                   className="aspect-[5/4] w-full object-cover grayscale"
                 />
               </div>
-              <div className="overflow-hidden border border-border">
+               <div className="col-span-5 col-start-8 mt-8 overflow-hidden">
                 <img
-                  src={studio3}
+                   src={abstractGesture}
                   alt="Musicien à la guitare dans une cabine d'enregistrement"
                   loading="lazy"
-                  width={1024}
-                  height={768}
-                  className="w-full h-[240px] object-cover grayscale transition-transform duration-700 hover:scale-105"
+                   width={1280}
+                   height={1600}
+                   className="aspect-square w-full object-cover grayscale"
                 />
               </div>
+               <div className="col-span-10 col-start-3 mt-4 flex justify-between border-t border-border pt-4 font-ui text-[0.65rem] text-muted-foreground"><span>Streambox / Sessions</span><span className="text-primary">Rhode-Saint-Genèse</span></div>
             </div>
           </aside>
+        </div>
         </div>
       </main>
 
