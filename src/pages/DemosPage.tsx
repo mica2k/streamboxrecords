@@ -9,6 +9,7 @@ import FooterSection from '@/components/FooterSection';
 import SEO from '@/components/SEO';
 import SubmissionSuccess from '@/components/SubmissionSuccess';
 import { Progress } from '@/components/ui/progress';
+import { Button } from '@/components/ui/button';
 
 type Values = {
   artist_name: string;
@@ -608,17 +609,19 @@ const DemosPage = () => {
                               </p>
                               <p className="mt-1 font-ui text-xs text-primary">{d.fileValid}</p>
                             </div>
-                            <button
+                            <Button
                               type="button"
+                              variant="outline"
+                              size="sm"
                               onClick={() => {
                                 clearFile();
                                 const input = document.getElementById('audio') as HTMLInputElement | null;
                                 if (input) input.value = '';
                               }}
-                              className="shrink-0 border border-border px-3 py-1 font-ui text-xs text-muted-foreground transition-colors hover:text-foreground"
+                              className="shrink-0 font-ui text-xs text-muted-foreground hover:text-foreground"
                             >
                               {d.fileRemove}
-                            </button>
+                            </Button>
                           </div>
                           <p className="mt-3 font-ui text-xs tracking-widest small-caps text-muted-foreground">{d.filePreview}</p>
                           <audio controls src={fileUrl} className="mt-2 w-full" />
@@ -656,33 +659,34 @@ const DemosPage = () => {
               )}
 
               <div className="mt-12 flex items-center justify-between gap-4">
-                <button
+                <Button
                   type="button"
+                  variant="outline"
                   onClick={goBack}
                   disabled={step === 0 || sending}
-                  className="min-h-11 border border-border px-6 py-3 text-sm font-ui text-foreground hover:border-primary hover:text-primary transition-colors disabled:opacity-30 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                  className="min-h-11 px-6 py-3 font-ui text-sm text-foreground hover:border-primary hover:text-primary"
                 >
                   {d.back}
-                </button>
+                </Button>
 
                 {step < 3 ? (
-                  <button
+                  <Button
                     type="button"
                     onClick={goNext}
                     disabled={sending}
-                    className="min-h-11 bg-primary text-primary-foreground px-8 py-3 text-sm font-ui font-medium tracking-wide transition-all duration-300 hover:shadow-[0_0_30px_rgba(201,168,76,0.3)] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                    className="min-h-11 px-8 py-3 font-ui text-sm font-medium"
                   >
                     {d.next}
-                  </button>
+                  </Button>
                 ) : (
-                  <button
+                  <Button
                     type="submit"
                     disabled={sending}
                     aria-busy={sending}
-                    className="min-h-11 bg-primary text-primary-foreground px-8 py-3 text-sm font-ui font-medium tracking-wide transition-all duration-300 hover:shadow-[0_0_30px_rgba(201,168,76,0.3)] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                    className="min-h-11 px-8 py-3 font-ui text-sm font-medium"
                   >
                     {sending ? d.sending : d.submit}
-                  </button>
+                  </Button>
                 )}
               </div>
             </form>

@@ -123,11 +123,11 @@ const ContactPage = () => {
               ) : (
                 <form onSubmit={submit} noValidate className="space-y-7">
                   <div className="grid gap-7 sm:grid-cols-2">
-                    <Field id="contact-name" label={f.name} error={errors.name}><input id="contact-name" value={values.name} onChange={update('name')} maxLength={100} autoComplete="name" className={inputClass} aria-invalid={Boolean(errors.name)} /></Field>
-                    <Field id="contact-email" label={f.email} error={errors.email}><input id="contact-email" type="email" value={values.email} onChange={update('email')} maxLength={255} autoComplete="email" className={inputClass} aria-invalid={Boolean(errors.email)} /></Field>
+                    <Field id="contact-name" label={f.name} error={errors.name}><input id="contact-name" value={values.name} onChange={update('name')} maxLength={100} autoComplete="name" className={inputClass} aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? 'contact-name-error' : undefined} /></Field>
+                    <Field id="contact-email" label={f.email} error={errors.email}><input id="contact-email" type="email" value={values.email} onChange={update('email')} maxLength={255} autoComplete="email" className={inputClass} aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? 'contact-email-error' : undefined} /></Field>
                   </div>
-                  <Field id="contact-subject" label={f.subject} error={errors.subject}><input id="contact-subject" value={values.subject} onChange={update('subject')} maxLength={140} className={inputClass} aria-invalid={Boolean(errors.subject)} /></Field>
-                  <Field id="contact-message" label={f.message} error={errors.message}><textarea id="contact-message" value={values.message} onChange={update('message')} maxLength={2000} rows={8} className={inputClass} aria-invalid={Boolean(errors.message)} /></Field>
+                  <Field id="contact-subject" label={f.subject} error={errors.subject}><input id="contact-subject" value={values.subject} onChange={update('subject')} maxLength={140} className={inputClass} aria-invalid={Boolean(errors.subject)} aria-describedby={errors.subject ? 'contact-subject-error' : undefined} /></Field>
+                  <Field id="contact-message" label={f.message} error={errors.message}><textarea id="contact-message" value={values.message} onChange={update('message')} maxLength={2000} rows={8} className={inputClass} aria-invalid={Boolean(errors.message)} aria-describedby={errors.message ? 'contact-message-error' : undefined} /></Field>
                   <div className="sr-only" aria-hidden="true"><label htmlFor="contact-website">Website</label><input id="contact-website" tabIndex={-1} autoComplete="off" value={values.website} onChange={update('website')} /></div>
                   {status === 'error' && <p role="alert" className="rounded-[10px] border border-destructive/40 bg-destructive/5 p-4 font-ui text-sm text-destructive">{f.error}</p>}
                   <Button type="submit" disabled={status === 'sending'} className="min-h-12 px-7 font-ui text-xs font-semibold">
