@@ -1,6 +1,5 @@
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useScrollReveal } from '@/hooks/useScrollReveal';
-import CustomCursor from '@/components/CustomCursor';
 import Navbar from '@/components/Navbar';
 import FooterSection from '@/components/FooterSection';
 import PencilCircle from '@/components/PencilCircle';
@@ -45,7 +44,6 @@ const EthosPage = () => {
         schemaType="AboutPage"
         breadcrumbs={[{ name: t.ethos.title, path: '/vision' }]}
       />
-      <CustomCursor />
       <Navbar />
       <main id="main-content" tabIndex={-1} className="min-h-screen pt-32 md:pt-40 pb-24 px-6">
         <article className="max-w-[680px] mx-auto">
