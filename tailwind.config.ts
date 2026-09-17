@@ -14,9 +14,9 @@ export default {
     },
     extend: {
       fontFamily: {
-        editorial: ['Bebas Neue', 'Arial Narrow', 'sans-serif'],
-        ui: ['Barlow', 'system-ui', 'sans-serif'],
-        script: ['Bebas Neue', 'Arial Narrow', 'sans-serif'],
+        editorial: ['Playfair Display', 'Georgia', 'serif'],
+        ui: ['Inter', 'system-ui', 'sans-serif'],
+        script: ['Playfair Display', 'Georgia', 'serif'],
       },
       colors: {
         border: "hsl(var(--border))",

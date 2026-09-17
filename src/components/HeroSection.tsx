@@ -8,7 +8,7 @@ const HeroSection = () => {
   const { t } = useLanguage();
 
   return (
-    <section className="relative min-h-[calc(100dvh-2.5rem)] overflow-hidden bg-background px-6 pb-16 pt-28 md:px-12 md:pb-20 md:pt-32" aria-label="Streambox Records">
+    <section className="relative overflow-hidden bg-background px-6 pb-16 pt-28 md:px-12 md:pb-20 md:pt-32" aria-label="Streambox Records">
       <div className="mx-auto grid max-w-[1600px] grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10 xl:gap-14">
         <aside className="order-2 flex flex-col justify-between border-t border-border pt-5 lg:order-1 lg:col-span-3">
           <div>
@@ -33,8 +33,8 @@ const HeroSection = () => {
             <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-transparent to-transparent" />
             <div className="absolute inset-x-5 bottom-5 md:inset-x-8 md:bottom-8">
               <p className="mb-3 font-ui text-[0.65rem] font-semibold uppercase text-primary">{t.hero.label}</p>
-              <h1 className="max-w-3xl font-editorial text-[clamp(4.25rem,10vw,8.5rem)] uppercase leading-[0.78] text-foreground">
-                Streambox<br />Records
+              <h1 className="max-w-3xl font-editorial text-[clamp(4rem,9vw,8rem)] font-bold leading-[0.82] text-foreground">
+                Streambox<br /><span className="italic">Records</span>
               </h1>
             </div>
           </div>
