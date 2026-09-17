@@ -14,9 +14,9 @@ export default {
     },
     extend: {
       fontFamily: {
-        editorial: ['Playfair Display', 'Georgia', 'serif'],
-        ui: ['Inter', 'system-ui', 'sans-serif'],
-        script: ['Playfair Display', 'Georgia', 'serif'],
+        editorial: ['Sora', 'system-ui', 'sans-serif'],
+        ui: ['Manrope', 'system-ui', 'sans-serif'],
+        script: ['Sora', 'system-ui', 'sans-serif'],
       },
       colors: {
         border: "hsl(var(--border))",

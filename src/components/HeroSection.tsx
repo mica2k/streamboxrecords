@@ -1,48 +1,48 @@
 import { ArrowDown, ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '@/contexts/LanguageContext';
-import studioVocal from '@/assets/studio-1.webp';
+import abstractCables from '@/assets/abstract-session-cables.jpg';
 
 const HeroSection = () => {
   const { t } = useLanguage();
 
   return (
-    <section className="bg-background px-6 pb-16 pt-28 md:px-12 md:pb-24 md:pt-32" aria-label="Streambox Records">
-      <div className="mx-auto max-w-[1400px]">
-        <div className="relative min-h-[620px] overflow-hidden md:min-h-[720px]">
-          <img
-            src={studioVocal}
-            alt="Artiste en session d'enregistrement"
-            className="absolute inset-0 h-full w-full object-cover grayscale"
-            width={768}
-            height={1024}
-            fetchPriority="high"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-background via-background/20 to-background/10" />
-          <div className="absolute inset-x-0 bottom-0 p-6 md:p-10 lg:p-14">
-            <p className="mb-5 font-ui text-xs font-semibold uppercase text-primary">{t.hero.label}</p>
-            <h1 className="max-w-5xl font-editorial text-[clamp(4rem,11vw,9.5rem)] font-bold leading-[0.78] text-foreground">
-              Streambox<br /><span className="italic">Records</span>
-            </h1>
+    <section className="bg-background px-6 pb-24 pt-32 md:px-12 md:pb-40 md:pt-40" aria-label="Streambox Records">
+      <div className="mx-auto grid max-w-[1400px] gap-16 lg:grid-cols-12 lg:items-center">
+        <div className="lg:col-span-7 lg:pr-10">
+          <p className="mb-16 font-ui text-[0.65rem] font-medium text-primary md:mb-28">01 / {t.hero.label}</p>
+          <h1 className="font-editorial text-[clamp(3.8rem,8vw,7.5rem)] font-light leading-[0.9] text-foreground">
+            Streambox<br /><span className="ml-[12%] text-muted-foreground">Records</span>
+          </h1>
+          <div className="ml-auto mt-14 max-w-xl border-l border-border pl-7 md:mr-10">
+            <p className="font-editorial text-[clamp(1.65rem,3vw,2.75rem)] font-light leading-tight text-foreground">{t.about.pullQuote}</p>
+            <p className="mt-6 max-w-lg font-ui text-base font-light leading-8 text-muted-foreground">{t.about.body1}</p>
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <Link to="/demos#submission-form" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-[10px] bg-primary px-6 py-4 font-ui text-xs font-semibold text-primary-foreground transition-colors duration-500 hover:bg-foreground">
+                {t.join.cta}<ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+              <a href="#about" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-[10px] border border-border px-6 py-4 font-ui text-xs font-medium text-foreground transition-colors duration-500 hover:border-primary hover:text-primary" aria-label={t.hero.scroll}>
+                {t.hero.scroll}<ArrowDown className="h-4 w-4" aria-hidden="true" />
+              </a>
+            </div>
           </div>
         </div>
 
-        <div className="grid gap-8 border-b border-border py-10 md:grid-cols-12 md:items-end">
-          <div className="md:col-span-8">
-            <p className="max-w-4xl font-editorial text-[clamp(2.2rem,5vw,5rem)] leading-[0.98] text-foreground">
-              {t.about.pullQuote}
-            </p>
-            <p className="mt-6 max-w-2xl font-ui text-base font-light leading-8 text-muted-foreground md:text-lg">
-              {t.about.body1}
-            </p>
-          </div>
-          <div className="flex flex-col gap-3 md:col-span-4 md:items-end">
-            <Link to="/demos#submission-form" className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-[10px] bg-primary px-6 py-4 font-ui text-xs font-semibold uppercase text-primary-foreground transition-colors hover:bg-primary/90 md:w-auto">
-              {t.join.cta}<ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
-            <a href="#about" className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-[10px] border border-border px-6 py-4 font-ui text-xs font-semibold uppercase text-foreground transition-colors hover:border-primary hover:text-primary md:w-auto" aria-label={t.hero.scroll}>
-              {t.hero.scroll}<ArrowDown className="h-4 w-4" aria-hidden="true" />
-            </a>
+        <div className="lg:col-span-5" data-reveal>
+          <div className="relative aspect-[4/5] overflow-hidden">
+          <img
+            src={abstractCables}
+            alt="Câbles audio dans la pénombre d'un studio"
+            className="h-full w-full object-cover grayscale transition-opacity duration-700 hover:opacity-80"
+            width={1280}
+            height={1600}
+            fetchPriority="high"
+          />
+          <div className="absolute -bottom-8 -left-8 h-28 w-28 border-b border-l border-border" aria-hidden="true" />
+        </div>
+          <div className="mt-10 flex items-end justify-between border-t border-border pt-5 font-ui text-[0.65rem] text-muted-foreground">
+            <span>Rhode-Saint-Genèse<br />Belgique</span>
+            <span className="text-right text-primary">Développement<br />Production</span>
           </div>
         </div>
       </div>
