@@ -185,12 +185,12 @@ const SelectionPage = () => {
         {rows && (
           <>
             <section className="mt-10 space-y-6">
-              {selection.map((r) => <Card key={voteKey(r)} r={r} canVote />)}
+              {selection.map((r) => <div key={voteKey(r)}>{Card({ r, canVote: true })}</div>)}
             </section>
             {signed.length > 0 && (
               <section className="mt-16 space-y-6">
                 <h2 className="font-editorial text-2xl md:text-3xl">Signé SBR</h2>
-                {signed.map((r) => <Card key={voteKey(r)} r={r} canVote={false} />)}
+                {signed.map((r) => <div key={voteKey(r)}>{Card({ r, canVote: false })}</div>)}
               </section>
             )}
           </>
