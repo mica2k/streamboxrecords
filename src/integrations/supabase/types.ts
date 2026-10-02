@@ -167,6 +167,30 @@ export type Database = {
         }
         Relationships: []
       }
+      investors: {
+        Row: {
+          cle: string
+          created_at: string
+          email: string | null
+          id: string
+          nom: string
+        }
+        Insert: {
+          cle: string
+          created_at?: string
+          email?: string | null
+          id?: string
+          nom: string
+        }
+        Update: {
+          cle?: string
+          created_at?: string
+          email?: string | null
+          id?: string
+          nom?: string
+        }
+        Relationships: []
+      }
       newsletter_subscribers: {
         Row: {
           created_at: string
@@ -215,6 +239,7 @@ export type Database = {
           artiste: string | null
           id: string
           investisseur: string
+          investor_id: string | null
           semaine: string
           voted_at: string
         }
@@ -223,6 +248,7 @@ export type Database = {
           artiste?: string | null
           id?: string
           investisseur: string
+          investor_id?: string | null
           semaine: string
           voted_at?: string
         }
@@ -231,10 +257,19 @@ export type Database = {
           artiste?: string | null
           id?: string
           investisseur?: string
+          investor_id?: string | null
           semaine?: string
           voted_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "votes_investor_id_fkey"
+            columns: ["investor_id"]
+            isOneToOne: false
+            referencedRelation: "investors"
+            referencedColumns: ["id"]
+          },
+        ]
       }
     }
     Views: {
