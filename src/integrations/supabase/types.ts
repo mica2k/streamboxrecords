@@ -598,6 +598,19 @@ export type Database = {
         }[]
       }
       replace_selection: { Args: { _rows: Json }; Returns: undefined }
+      replace_weekly_vote: {
+        Args: {
+          _artist_id: string
+          _artiste: string
+          _investisseur: string
+          _investor_id: string
+          _semaine: string
+        }
+        Returns: {
+          inserted: boolean
+          previous_artist_id: string
+        }[]
+      }
     }
     Enums: {
       [_ in never]: never
