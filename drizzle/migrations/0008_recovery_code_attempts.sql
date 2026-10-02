@@ -1,0 +1,1 @@
+ALTER TABLE public.admin_login_tokens ADD COLUMN IF NOT EXISTS kind text NOT NULL DEFAULT 'link', ADD COLUMN IF NOT EXISTS attempts integer NOT NULL DEFAULT 0;

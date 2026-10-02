@@ -57,6 +57,13 @@
       "when": 1790953926303,
       "tag": "0007_admin_magic_links",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1790954038619,
+      "tag": "0008_recovery_code_attempts",
+      "breakpoints": true
     }
   ]
 }

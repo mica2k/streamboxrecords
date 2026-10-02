@@ -105,6 +105,43 @@ const SelectionPage = () => {
     const r = await callSelection({ action: 'forgot_admin' });
     setForgotMsg(r.ok ? 'Un lien de connexion (valable 15 minutes) a été envoyé à l’adresse de l’admin.' : 'Échec de l’envoi, réessayez.');
   };
+  void forgotAdmin;
+
+  const [recovering, setRecovering] = useState(false);
+  const [recCode, setRecCode] = useState('');
+
+  const forgot = async () => {
+    setLoginError(null);
+    if (!picked) { setForgotMsg('Choisissez d’abord votre nom.'); return; }
+    setBusy(true); setForgotMsg('Envoi…');
+    const r = await callSelection({ action: 'forgot', investorId: picked });
+    setBusy(false);
+    if (r.ok) {
+      setRecovering(true); setRecCode(''); setPin(''); setPin2('');
+      setForgotMsg(`Un code à 6 chiffres a été envoyé à ${r.data.hint}. Il est valable 10 minutes.`);
+    } else if (r.data?.error === 'no_email') setForgotMsg('Demande à Michael de réinitialiser ton code.');
+    else if (r.status === 429) setForgotMsg('Trop de demandes : 3 envois maximum par heure. Réessayez plus tard.');
+    else setForgotMsg('Échec de l’envoi, réessayez.');
+  };
+
+  const recover = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoginError(null);
+    if (!/^\d{6}$/.test(recCode)) { setLoginError('Entrez le code à 6 chiffres reçu par e-mail.'); return; }
+    if (!/^\d{4}$/.test(pin) || pin !== pin2) { setLoginError('Nouveau code : 4 chiffres, identiques deux fois.'); return; }
+    setBusy(true);
+    const r = await callSelection({ action: 'recover', investorId: picked, code: recCode, pin });
+    setBusy(false);
+    if (r.ok && r.data?.token) {
+      localStorage.setItem(TOKEN_KEY, r.data.token);
+      setRecovering(false); setPin(''); setPin2(''); setRecCode(''); setForgotMsg(null);
+      setToken(r.data.token);
+      return;
+    }
+    if (r.status === 403) setLoginError(`Code de récupération incorrect. ${r.data?.remaining ?? 0} essai(s) restant(s).`);
+    else if (r.status === 410) setLoginError('Code expiré ou déjà utilisé. Demandez-en un nouveau.');
+    else setLoginError('Échec, réessayez.');
+  };
 
   useEffect(() => {
     if (token) return;
@@ -241,6 +278,33 @@ const SelectionPage = () => {
     );
   }
 
+  const pinInput = 'h-12 text-center text-xl tracking-[0.6em]';
+  if (!token && recovering) {
+    return shell(
+      <div className="flex min-h-screen items-center justify-center p-4">
+        <form onSubmit={recover} className="w-full max-w-md space-y-4 rounded-[10px] border border-border bg-card p-6">
+          <h1 className="font-editorial text-2xl">Code oublié</h1>
+          <p className="font-ui text-sm text-muted-foreground">{forgotMsg}</p>
+          <Input className={pinInput} inputMode="numeric" maxLength={6} placeholder="Code reçu (6 chiffres)" aria-label="Code de récupération"
+            value={recCode} onChange={(e) => setRecCode(e.target.value.replace(/\D/g, ''))} autoComplete="one-time-code" required autoFocus />
+          <Input className={pinInput} type="password" inputMode="numeric" maxLength={4} placeholder="Nouveau code" aria-label="Nouveau code"
+            value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))} autoComplete="off" required />
+          <Input className={pinInput} type="password" inputMode="numeric" maxLength={4} placeholder="Confirmer" aria-label="Confirmer le nouveau code"
+            value={pin2} onChange={(e) => setPin2(e.target.value.replace(/\D/g, ''))} autoComplete="off" required />
+          {loginError && <p role="alert" className="font-ui text-sm text-destructive">{loginError}</p>}
+          <Button type="submit" size="lg" className="h-14 w-full rounded-[10px] text-base" disabled={busy}>
+            {busy ? 'Vérification…' : 'Valider'}
+          </Button>
+          <div className="flex justify-between font-ui text-xs text-muted-foreground">
+            <button type="button" className="underline underline-offset-4 hover:text-foreground" onClick={forgot} disabled={busy}>Renvoyer un code</button>
+            <button type="button" className="underline underline-offset-4 hover:text-foreground"
+              onClick={() => { setRecovering(false); setLoginError(null); setForgotMsg(null); setPin(''); setPin2(''); }}>Retour</button>
+          </div>
+        </form>
+      </div>
+    );
+  }
+
   if (!token) {
     return shell(
       <div className="flex min-h-screen items-center justify-center p-4">
@@ -249,7 +313,7 @@ const SelectionPage = () => {
           <label className="block space-y-2 font-ui text-sm text-muted-foreground">
             <span>Votre nom</span>
             <select className="h-12 w-full rounded-[10px] border border-input bg-background px-3 text-base text-foreground"
-              value={picked} onChange={(e) => { setPicked(e.target.value); setLoginError(null); }} required>
+              value={picked} onChange={(e) => { setPicked(e.target.value); setLoginError(null); setForgotMsg(null); }} required>
               <option value="">—</option>
               {names.map((i) => <option key={i.id} value={i.id}>{i.nom}</option>)}
               {!names.length && !namesError && <option disabled>Chargement des noms…</option>}
@@ -258,19 +322,17 @@ const SelectionPage = () => {
           </label>
           <label className="block space-y-2 font-ui text-sm text-muted-foreground">
             <span>Code à 4 chiffres</span>
-            <Input className="h-12 text-center text-xl tracking-[0.6em]" type="password" inputMode="numeric" maxLength={4}
-            placeholder="••••" value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))} autoComplete="off" required />
+            <Input className={pinInput} type="password" inputMode="numeric" maxLength={4}
+            placeholder="••••" value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))} autoComplete="off" />
           </label>
+          <button type="button" className="-mt-2 block font-ui text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground" onClick={forgot} disabled={busy}>
+            Code oublié ?
+          </button>
+          {forgotMsg && <p role="status" className="font-ui text-sm text-muted-foreground">{forgotMsg}</p>}
           {loginError && <p role="alert" className="font-ui text-sm text-destructive">{loginError}</p>}
           <Button type="submit" size="lg" className="h-14 w-full rounded-[10px] text-base" disabled={busy}>
             {busy ? 'Vérification…' : 'Se connecter'}
           </Button>
-          <div className="flex flex-wrap justify-between gap-2 pt-1 font-ui text-xs text-muted-foreground">
-            <button type="button" className="underline underline-offset-4 hover:text-foreground"
-              onClick={() => setForgotMsg('Demande à Michael de réinitialiser ton code.')}>Code oublié ?</button>
-            <button type="button" className="underline underline-offset-4 hover:text-foreground" onClick={forgotAdmin}>Code oublié ? (admin)</button>
-          </div>
-          {forgotMsg && <p role="status" className="font-ui text-sm text-muted-foreground">{forgotMsg}</p>}
         </form>
       </div>
     );

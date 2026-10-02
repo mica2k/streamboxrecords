@@ -5,6 +5,7 @@ import { template as newsletterWelcome } from './newsletter-welcome.tsx'
 import { template as contactMessage } from './contact-message.tsx'
 import { template as voteNotification } from './vote-notification.tsx'
 import { template as adminLoginLink } from './admin-login-link.tsx'
+import { template as recoveryCode } from './recovery-code.tsx'
 
 export interface TemplateEntry {
   component: ComponentType<any>
@@ -21,4 +22,5 @@ export const TEMPLATES: Record<string, TemplateEntry> = {
   'contact-message': contactMessage,
   'vote-notification': voteNotification,
   'admin-login-link': adminLoginLink,
+  'recovery-code': recoveryCode,
 }
