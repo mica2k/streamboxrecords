@@ -1,5 +1,6 @@
 User-agent: *
 Allow: /
 Disallow: /investors
+Disallow: /selection
 
 Sitemap: https://streambox-records.com/sitemap.xml
