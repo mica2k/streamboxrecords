@@ -307,9 +307,9 @@ const SelectionPage = () => {
     ].filter(([, value]) => value);
     const facts = (r.faits_marquants || '').split('·').map((fact) => fact.trim()).filter(Boolean);
     return (
-      <article key={`${r.semaine}-${r.id}`} className="[perspective:1200px]">
-        <div className={`grid transition-transform duration-500 [transform-style:preserve-3d] motion-reduce:transition-opacity motion-reduce:duration-200 ${isFlipped ? '[transform:rotateY(180deg)]' : ''}`}>
-          <div className={`relative col-start-1 row-start-1 rounded-[10px] border border-border bg-card p-5 [backface-visibility:hidden] md:p-6 ${isFlipped ? 'hidden pointer-events-none' : ''}`} aria-hidden={isFlipped}>
+      <article key={`${r.semaine}-${r.id}`} className="h-[700px] [perspective:1200px] md:h-[760px]">
+        <div className={`grid h-full transition-transform duration-500 [transform-style:preserve-3d] motion-reduce:transition-opacity motion-reduce:duration-200 ${isFlipped ? '[transform:rotateY(180deg)]' : ''}`}>
+          <div className={`relative col-start-1 row-start-1 h-full overflow-y-auto rounded-[10px] border border-border bg-card p-5 [backface-visibility:hidden] md:p-6 ${isFlipped ? 'hidden pointer-events-none' : ''}`} aria-hidden={isFlipped}>
             <header className="pr-12">
               <h3 className="break-words font-editorial text-2xl text-foreground">{r.artiste}</h3>
               <p className="mt-1 font-ui text-sm text-muted-foreground">{[r.genre, r.ville].filter(Boolean).join(' · ')}</p>
@@ -340,9 +340,22 @@ const SelectionPage = () => {
                   {counts[r.id] || 0} vote{(counts[r.id] || 0) > 1 ? 's' : ''}
                 </p>
               )}
+              {canVote && hasVoted && (
+                <div className="space-y-3 border-t border-border pt-4">
+                  <label htmlFor={`avis-${r.id}`} className="font-ui text-sm text-muted-foreground">Ton avis <span className="text-xs">(facultatif)</span></label>
+                  <textarea id={`avis-${r.id}`} maxLength={2000} rows={3} disabled={closed}
+                    className="w-full resize-none rounded-[10px] border border-input bg-background p-3 font-ui text-sm text-foreground disabled:opacity-60"
+                    value={avis[r.id] || ''} onChange={(e) => { setAvis((a) => ({ ...a, [r.id]: e.target.value })); setAvisMsg((m) => ({ ...m, [r.id]: '' })); }} />
+                  <div className="flex flex-wrap items-center gap-3">
+                    <Button size="sm" variant="outline" className="rounded-[10px]" disabled={closed || (avis[r.id] || '') === (avisSaved[r.id] || '')}
+                      onClick={() => saveAvis(r)}>Enregistrer</Button>
+                    {avisMsg[r.id] && <p role="status" className="font-ui text-xs text-muted-foreground">{avisMsg[r.id]}</p>}
+                  </div>
+                </div>
+              )}
             </div>
           </div>
-          <div className={`relative col-start-1 row-start-1 rounded-[10px] border border-primary/40 bg-card p-5 [backface-visibility:hidden] [transform:rotateY(180deg)] md:p-6 ${isFlipped ? '' : 'hidden pointer-events-none'}`} aria-hidden={!isFlipped}>
+          <div className={`relative col-start-1 row-start-1 h-full overflow-y-auto rounded-[10px] border border-primary/40 bg-card p-5 [backface-visibility:hidden] [transform:rotateY(180deg)] md:p-6 ${isFlipped ? '' : 'hidden pointer-events-none'}`} aria-hidden={!isFlipped}>
             <Button type="button" variant="ghost" size="sm" title="Retourner à la carte" aria-label={`Retour à la carte de ${r.artiste}`}
               className="absolute right-3 top-3 rounded-[10px] px-2 text-xs text-muted-foreground hover:text-foreground"
               onClick={() => setFlipped((current) => ({ ...current, [r.id]: false }))}>
@@ -391,17 +404,6 @@ const SelectionPage = () => {
                     <Icon className="h-5 w-5" aria-hidden="true" />
                   </a>
                 ))}
-              </div>
-            )}
-            {canVote && hasVoted && (
-              <div className="mt-6 space-y-3 border-t border-border pt-5">
-                <label htmlFor={`avis-${r.id}`} className="font-ui text-sm text-muted-foreground">Ton avis <span className="text-xs">(facultatif)</span></label>
-                <textarea id={`avis-${r.id}`} maxLength={2000} rows={3} disabled={closed}
-                  className="w-full rounded-[10px] border border-input bg-background p-3 font-ui text-sm text-foreground disabled:opacity-60"
-                  value={avis[r.id] || ''} onChange={(e) => { setAvis((a) => ({ ...a, [r.id]: e.target.value })); setAvisMsg((m) => ({ ...m, [r.id]: '' })); }} />
-                <Button size="sm" variant="outline" className="rounded-[10px]" disabled={closed || (avis[r.id] || '') === (avisSaved[r.id] || '')}
-                  onClick={() => saveAvis(r)}>Enregistrer</Button>
-                {avisMsg[r.id] && <p role="status" className="font-ui text-xs text-muted-foreground">{avisMsg[r.id]}</p>}
               </div>
             )}
           </div>
