@@ -79,6 +79,7 @@ const SelectionPage = () => {
   const [pending, setPending] = useState<string | null>(null);
   const [voteError, setVoteError] = useState<string | null>(null);
   const [counts, setCounts] = useState<Record<string, number>>({});
+  const [flipped, setFlipped] = useState<Record<string, boolean>>({});
   const [avis, setAvis] = useState<Record<string, string>>({});
   const [avisSaved, setAvisSaved] = useState<Record<string, string>>({});
   const [avisMsg, setAvisMsg] = useState<Record<string, string>>({});
@@ -264,34 +265,60 @@ const SelectionPage = () => {
   const hasVoted = Object.keys(voted).length > 0;
   const renderCard = (r: Row, canVote: boolean) => {
     const done = voted[r.id];
-    const reveal = !canVote || hasVoted;
+    const canSeeProfile = !canVote || hasVoted;
+    const isFlipped = !!flipped[r.id] && canSeeProfile;
     const links = LINKS.filter((l) => /^https?:\/\//.test(r[l.key] || ''));
     const stats = [
       ['Auditeurs Spotify', r.auditeurs_spotify], ['Abonnés Instagram', r.abonnes_instagram],
       ['Dernier titre', r.dernier_titre], ['Score SBR', r.score ? `${r.score}/100` : ''],
     ].filter(([, v]) => v);
     return (
-      <article key={`${r.semaine}-${r.id}`} className="rounded-[10px] border border-border bg-card p-5 md:p-6 space-y-4">
-        <header className="flex items-start justify-between gap-4">
-          <div className="min-w-0">
-            <h3 className="font-editorial text-2xl text-foreground break-words">{r.artiste}</h3>
-            <p className="font-ui text-sm text-muted-foreground">{[r.genre, r.ville].filter(Boolean).join(' · ')}</p>
+      <article key={`${r.semaine}-${r.id}`} className="[perspective:1200px]">
+        <div className={`grid transition-transform duration-500 [transform-style:preserve-3d] motion-reduce:transition-opacity motion-reduce:duration-200 ${isFlipped ? '[transform:rotateY(180deg)]' : ''}`}>
+          <div className="col-start-1 row-start-1 rounded-[10px] border border-border bg-card p-5 [backface-visibility:hidden] md:p-6">
+            <header>
+              <h3 className="break-words font-editorial text-2xl text-foreground">{r.artiste}</h3>
+              <p className="font-ui text-sm text-muted-foreground">{[r.genre, r.ville].filter(Boolean).join(' · ')}</p>
+            </header>
+            <div className="mt-4 space-y-4">
+              <Player url={r.embed_url} />
+              {r.lien_ecoute && /^https?:\/\//.test(r.lien_ecoute) && (
+                <a href={r.lien_ecoute} target="_blank" rel="noopener noreferrer"
+                  className="inline-flex h-11 items-center rounded-[10px] border border-border px-4 font-ui text-sm hover:border-primary hover:text-primary">
+                  Écouter ↗
+                </a>
+              )}
+              {canVote && (
+                <Button size="lg" className="h-14 w-full rounded-[10px] text-base" disabled={!!done || closed || pending === r.id}
+                  variant={done || closed ? 'outline' : 'default'} onClick={() => vote(r)}>
+                  {done ? 'Vote enregistré ✓' : closed ? 'Vote clôturé' : pending === r.id ? 'Enregistrement…' : 'Je signerais'}
+                </Button>
+              )}
+              {canSeeProfile && (
+                <Button type="button" variant="outline" className="h-12 w-full rounded-[10px]"
+                  onClick={() => setFlipped((current) => ({ ...current, [r.id]: true }))}>
+                  Voir la fiche
+                </Button>
+              )}
+              {canVote && closed && (
+                <p className="font-ui text-sm text-muted-foreground" aria-live="polite">
+                  {counts[r.id] || 0} vote{(counts[r.id] || 0) > 1 ? 's' : ''}
+                </p>
+              )}
+            </div>
           </div>
-          {canVote && reveal && (
-            <p className="shrink-0 font-ui text-sm text-muted-foreground"><span className="font-editorial text-2xl text-primary">{counts[r.id] || 0}</span> vote{(counts[r.id] || 0) > 1 ? 's' : ''}</p>
-          )}
-        </header>
-        <Player url={r.embed_url} />
-        {r.lien_ecoute && /^https?:\/\//.test(r.lien_ecoute) && (
-          <a href={r.lien_ecoute} target="_blank" rel="noopener noreferrer"
-            className="inline-flex h-11 items-center rounded-[10px] border border-border px-4 font-ui text-sm hover:border-primary hover:text-primary">
-            Écouter ↗
-          </a>
-        )}
-        {reveal && (
-          <>
+          <div className="col-start-1 row-start-1 rounded-[10px] border border-primary/40 bg-card p-5 [backface-visibility:hidden] [transform:rotateY(180deg)] md:p-6">
+            <div className="flex items-start justify-between gap-4">
+              <div className="min-w-0">
+                <p className="font-ui text-xs uppercase tracking-[0.15em] text-muted-foreground">Fiche artiste</p>
+                <h3 className="mt-1 break-words font-editorial text-2xl text-foreground">{r.artiste}</h3>
+              </div>
+              {canVote && closed && (
+                <p className="shrink-0 font-ui text-sm text-primary">{counts[r.id] || 0} vote{(counts[r.id] || 0) > 1 ? 's' : ''}</p>
+              )}
+            </div>
             {stats.length > 0 && (
-              <dl className="grid grid-cols-2 gap-3 font-ui text-sm">
+              <dl className="mt-5 grid grid-cols-2 gap-3 font-ui text-sm">
                 {stats.map(([k, v]) => (
                   <div key={k} className="rounded-[10px] bg-muted/30 px-3 py-2">
                     <dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">{k}</dt>
@@ -300,9 +327,9 @@ const SelectionPage = () => {
                 ))}
               </dl>
             )}
-            {r.angle && <p className="font-ui text-base leading-relaxed text-foreground/85">{r.angle}</p>}
+            {r.angle && <p className="mt-5 font-ui text-base leading-relaxed text-foreground/85">{r.angle}</p>}
             {links.length > 0 && (
-              <div className="flex flex-wrap gap-2">
+              <div className="mt-5 flex flex-wrap gap-2">
                 {links.map(({ key, label, Icon }) => (
                   <a key={key} href={r[key]} target="_blank" rel="noopener noreferrer" aria-label={`${label} — ${r.artiste}`} title={label}
                     className="inline-flex h-11 w-11 items-center justify-center rounded-[10px] border border-border text-muted-foreground hover:border-primary hover:text-primary">
@@ -311,26 +338,24 @@ const SelectionPage = () => {
                 ))}
               </div>
             )}
-          </>
-        )}
-        {canVote && (
-          <Button size="lg" className="h-14 w-full rounded-[10px] text-base" disabled={!!done || closed || pending === r.id}
-            variant={done || closed ? 'outline' : 'default'} onClick={() => vote(r)}>
-            {done ? 'Vote enregistré ✓' : closed ? 'Vote clôturé' : pending === r.id ? 'Enregistrement…' : 'Je signerais'}
-          </Button>
-        )}
-        {canVote && hasVoted && (
-          <div className="space-y-2">
-            <label htmlFor={`avis-${r.id}`} className="font-ui text-sm text-muted-foreground">Ton avis <span className="text-xs">(facultatif)</span></label>
-            <textarea id={`avis-${r.id}`} maxLength={2000} rows={3} disabled={closed}
-              className="w-full rounded-[10px] border border-input bg-background p-3 font-ui text-sm text-foreground disabled:opacity-60"
-              value={avis[r.id] || ''} onChange={(e) => { setAvis((a) => ({ ...a, [r.id]: e.target.value })); setAvisMsg((m) => ({ ...m, [r.id]: '' })); }} />
-            {!closed && (avis[r.id] || '') !== (avisSaved[r.id] || '') && (
-              <Button size="sm" variant="outline" className="rounded-[10px]" onClick={() => saveAvis(r)}>Enregistrer mon avis</Button>
+            {canVote && hasVoted && (
+              <div className="mt-6 space-y-2">
+                <label htmlFor={`avis-${r.id}`} className="font-ui text-sm text-muted-foreground">Ton avis <span className="text-xs">(facultatif)</span></label>
+                <textarea id={`avis-${r.id}`} maxLength={2000} rows={3} disabled={closed}
+                  className="w-full rounded-[10px] border border-input bg-background p-3 font-ui text-sm text-foreground disabled:opacity-60"
+                  value={avis[r.id] || ''} onChange={(e) => { setAvis((a) => ({ ...a, [r.id]: e.target.value })); setAvisMsg((m) => ({ ...m, [r.id]: '' })); }} />
+                {!closed && (avis[r.id] || '') !== (avisSaved[r.id] || '') && (
+                  <Button size="sm" variant="outline" className="rounded-[10px]" onClick={() => saveAvis(r)}>Enregistrer mon avis</Button>
+                )}
+                {avisMsg[r.id] && <p role="status" className="font-ui text-xs text-muted-foreground">{avisMsg[r.id]}</p>}
+              </div>
             )}
-            {avisMsg[r.id] && <p role="status" className="font-ui text-xs text-muted-foreground">{avisMsg[r.id]}</p>}
+            <Button type="button" variant="outline" className="mt-6 h-12 w-full rounded-[10px]"
+              onClick={() => setFlipped((current) => ({ ...current, [r.id]: false }))}>
+              Retour
+            </Button>
           </div>
-        )}
+        </div>
       </article>
     );
   };
