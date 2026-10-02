@@ -393,6 +393,7 @@ export type Database = {
           lien_ecoute: string | null
           rang: string | null
           row_id: number
+          sbr_aide: string | null
           score: string | null
           semaine: string
           spotify: string | null
@@ -419,6 +420,7 @@ export type Database = {
           lien_ecoute?: string | null
           rang?: string | null
           row_id?: number
+          sbr_aide?: string | null
           score?: string | null
           semaine?: string
           spotify?: string | null
@@ -445,6 +447,7 @@ export type Database = {
           lien_ecoute?: string | null
           rang?: string | null
           row_id?: number
+          sbr_aide?: string | null
           score?: string | null
           semaine?: string
           spotify?: string | null

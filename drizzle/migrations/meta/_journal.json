@@ -99,6 +99,13 @@
       "when": 1790979438002,
       "tag": "0013_add_artist_profile_fields_to_selection",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1790980081130,
+      "tag": "0014_add_sbr_aide_to_selection",
+      "breakpoints": true
     }
   ]
 }
