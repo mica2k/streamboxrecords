@@ -9,6 +9,7 @@ import { useRemaining, fmtRemaining } from '@/lib/countdown';
 type Investor = { id: string; nom: string; last_seen: string | null; visits: number; pin_locked_until: string | null; phone: string | null };
 type Vote = { semaine: string; artist_id: string; artiste: string | null; investisseur: string; investor_id: string | null; voted_at: string };
 type Data = {
+  meId: string;
   investors: Investor[]; votes: Vote[]; current: string; derniere_maj: string | null;
   closesAt: string | null; selection: { id: string; artiste: string }[];
 };
@@ -32,6 +33,39 @@ const SelectionAdminPage = () => {
   const [refreshing, setRefreshing] = useState(false);
   const [refreshMsg, setRefreshMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const remaining = useRemaining(data?.closesAt);
+  const [adding, setAdding] = useState(false);
+  const [newNom, setNewNom] = useState('');
+  const [newEmail, setNewEmail] = useState('');
+  const [addErr, setAddErr] = useState<string | null>(null);
+  const [created, setCreated] = useState<{ nom: string; pin: string } | null>(null);
+  const [copied, setCopied] = useState(false);
+
+  const welcome = (nom: string, code: string) =>
+    `Salut ${nom}, chaque semaine SBR sélectionne 3 artistes belges à écouter, et tu votes pour celui que tu signerais. Page : https://streambox-records.com/selection. Choisis ton nom et entre ton code ${code} (tu peux le changer ensuite).`;
+
+  const addInvestor = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAddErr(null);
+    const nom = newNom.trim(), email = newEmail.trim();
+    if (nom.length < 2 || nom.length > 80) { setAddErr('Nom : 2 à 80 caractères.'); return; }
+    if (email && (email.length > 255 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) { setAddErr('E-mail invalide.'); return; }
+    setBusy('add');
+    const r = await callSelection({ action: 'admin_add', t: token, nom, email });
+    setBusy(null);
+    if (!r.ok) { setAddErr(r.data?.error === 'duplicate' ? 'Un investisseur porte déjà ce nom.' : 'Échec de la création.'); return; }
+    setCreated({ nom: r.data.nom, pin: r.data.pin }); setCopied(false);
+    setNewNom(''); setNewEmail(''); setAdding(false);
+    setData((d) => d ? { ...d, investors: [...d.investors, { id: r.data.id, nom: r.data.nom, last_seen: null, visits: 0, pin_locked_until: null, phone: null }] } : d);
+  };
+
+  const revoke = async (inv: Investor) => {
+    if (!confirm(`Retirer l'accès de ${inv.nom} ? Il ne pourra plus se connecter. Ses votes sont conservés.`)) return;
+    setBusy(inv.id);
+    const r = await callSelection({ action: 'admin_revoke', t: token, investorId: inv.id });
+    setBusy(null);
+    if (!r.ok) { alert('Échec.'); return; }
+    setData((d) => d ? { ...d, investors: d.investors.filter((i) => i.id !== inv.id) } : d);
+  };
 
   useEffect(() => {
     if (!token) { navigate('/selection', { replace: true }); return; }
@@ -189,7 +223,33 @@ const SelectionAdminPage = () => {
 
         {/* Investors */}
         <section className="space-y-3">
-          <h2 className="font-editorial text-2xl md:text-3xl">Investisseurs</h2>
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="font-editorial text-2xl md:text-3xl">Investisseurs</h2>
+            {!adding && <Button variant="outline" className="h-11 rounded-[10px]" onClick={() => { setAdding(true); setAddErr(null); }}>Ajouter un investisseur</Button>}
+          </div>
+          {adding && (
+            <form onSubmit={addInvestor} className={`${card} space-y-3`}>
+              <Input className="h-11 rounded-[10px]" placeholder="Nom" aria-label="Nom" maxLength={80} value={newNom} onChange={(e) => setNewNom(e.target.value)} autoFocus required />
+              <Input className="h-11 rounded-[10px]" type="email" placeholder="E-mail (facultatif)" aria-label="E-mail" maxLength={255} value={newEmail} onChange={(e) => setNewEmail(e.target.value)} />
+              {addErr && <p role="alert" className="text-destructive">{addErr}</p>}
+              <div className="flex gap-2">
+                <Button type="button" variant="outline" className="h-11 flex-1 rounded-[10px]" onClick={() => setAdding(false)}>Annuler</Button>
+                <Button type="submit" className="h-11 flex-1 rounded-[10px]" disabled={busy === 'add'}>{busy === 'add' ? '…' : 'Créer'}</Button>
+              </div>
+            </form>
+          )}
+          {created && (
+            <div className="rounded-[10px] border border-primary/40 bg-primary/10 p-4 font-ui text-sm space-y-3">
+              <p>{created.nom} ajouté. Code : <span className="font-mono text-lg font-semibold tracking-[0.3em] text-primary">{created.pin}</span> <span className="text-xs text-muted-foreground">(affiché une seule fois)</span></p>
+              <p className="text-muted-foreground">{welcome(created.nom, created.pin)}</p>
+              <div className="flex gap-2">
+                <Button className="h-11 flex-1 rounded-[10px]" onClick={async () => { await navigator.clipboard.writeText(welcome(created.nom, created.pin)); setCopied(true); }}>
+                  {copied ? 'Copié ✓' : 'Copier le message'}
+                </Button>
+                <Button variant="outline" className="h-11 rounded-[10px]" onClick={() => setCreated(null)}>Fermer</Button>
+              </div>
+            </div>
+          )}
           {investors.map((inv) => {
             const wv = votesOf(inv);
             const has = wv.length > 0;
@@ -225,6 +285,11 @@ const SelectionAdminPage = () => {
                   <Button variant="outline" className="h-11 rounded-[10px]" disabled={busy === inv.id} onClick={() => reset(inv)}>
                     {busy === inv.id ? '…' : 'Réinitialiser le code'}
                   </Button>
+                  {inv.id !== data.meId && (
+                    <Button variant="ghost" className="h-11 rounded-[10px] text-destructive hover:text-destructive" disabled={busy === inv.id} onClick={() => revoke(inv)}>
+                      Retirer l'accès
+                    </Button>
+                  )}
                 </div>
               </article>
             );
