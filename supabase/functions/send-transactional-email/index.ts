@@ -104,6 +104,22 @@ Deno.serve(async (req) => {
     templateData = { name, email, subject, message, lang: templateData.lang }
   }
 
+  // Vote notifications are only sent when the matching vote really exists.
+  if (templateName === 'vote-notification') {
+    const semaine = String(templateData.semaine ?? '').trim().slice(0, 20)
+    const id = String(templateData.id ?? '').trim().slice(0, 100)
+    const investisseur = String(templateData.investisseur ?? '').trim().slice(0, 120)
+    const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!)
+    const { data: vote } = await admin.from('votes').select('artiste, voted_at, investisseur')
+      .eq('semaine', semaine).eq('artist_id', id).ilike('investisseur', investisseur).maybeSingle()
+    if (!vote) {
+      return new Response(JSON.stringify({ error: 'Vote not found' }), {
+        status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      })
+    }
+    templateData = { semaine, id, investisseur: vote.investisseur, artiste: vote.artiste ?? '', date: new Date(vote.voted_at).toLocaleString('fr-BE', { timeZone: 'Europe/Brussels' }) }
+  }
+
   // 1. Look up template from registry (early — needed to resolve recipient)
   const template = TEMPLATES[templateName]
 

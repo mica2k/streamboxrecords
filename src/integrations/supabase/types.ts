@@ -209,6 +209,33 @@ export type Database = {
         }
         Relationships: []
       }
+      votes: {
+        Row: {
+          artist_id: string
+          artiste: string | null
+          id: string
+          investisseur: string
+          semaine: string
+          voted_at: string
+        }
+        Insert: {
+          artist_id: string
+          artiste?: string | null
+          id?: string
+          investisseur: string
+          semaine: string
+          voted_at?: string
+        }
+        Update: {
+          artist_id?: string
+          artiste?: string | null
+          id?: string
+          investisseur?: string
+          semaine?: string
+          voted_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
