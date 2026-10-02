@@ -7,7 +7,7 @@ const json = (data: unknown, status = 200) =>
 
 const SIX_H = 6 * 3600 * 1000
 async function loadRows(admin: any) {
-  const { data } = await admin.from('selection').select('semaine, rang, type, id, artiste, genre, ville, score, angle, lien_ecoute, embed_url').order('row_id')
+  const { data } = await admin.from('selection').select('semaine, rang, type, id, artiste, genre, ville, score, angle, lien_ecoute, embed_url, spotify, apple_music, instagram, youtube, tiktok, auditeurs_spotify, abonnes_instagram, dernier_titre').order('row_id')
   return ((data || []) as Record<string, string | null>[]).map((r) =>
     Object.fromEntries(Object.entries(r).map(([k, v]) => [k, v ?? '']))) as Record<string, string>[]
 }
@@ -88,6 +88,17 @@ async function loadWinner(admin: any, semaine: string) {
   for (const c of counts.values()) if (!best || c.n > best.n) best = c
   return best ? { semaine: prev, artiste: best.artiste, votes: best.n } : null
 }
+
+async function postSheet(payload: Record<string, unknown>) {
+  const sheetUrl = Deno.env.get('VOTES_SHEET_URL')
+  if (!sheetUrl) return
+  try {
+    const r = await fetch(sheetUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, redirect: 'follow',
+      body: JSON.stringify({ secret: 'sbrVote-7Qm2x9', ...payload }) })
+    if (!r.ok) console.error('sheet post failed', payload.type, r.status)
+  } catch (e) { console.error('sheet post error', payload.type, e) }
+}
+const str = (v: unknown, max: number) => typeof v === 'string' ? v.trim().slice(0, max) : ''
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders })
@@ -201,7 +212,7 @@ Deno.serve(async (req) => {
         : { pin_attempts: attempts }).eq('id', inv.id)
       return json({ error: lock ? 'locked' : 'wrong_pin', remaining: lock ? 0 : 5 - attempts }, lock ? 429 : 403)
     }
-    await admin.from('investors').update({ pin_attempts: 0, pin_locked_until: null }).eq('id', inv.id)
+    await admin.from('investors').update({ pin_attempts: 0, pin_locked_until: null, last_seen: new Date().toISOString() }).eq('id', inv.id)
     return json({ token: await sign(inv.id, inv.cle) })
   }
 
@@ -228,6 +239,32 @@ Deno.serve(async (req) => {
     const cle = newCle()
     await admin.from('investors').update({ pin_hash: await hashPin(body.pin), cle, pin_attempts: 0 }).eq('id', me.id)
     return json({ ok: true, token: await sign(me.id, cle) })
+  }
+
+  if (action === 'propose') {
+    const artiste = str(body?.artiste, 120), lien = str(body?.lien, 500), commentaire = str(body?.commentaire, 1000)
+    if (artiste.length < 1 || !/^https?:\/\/\S+$/.test(lien)) return json({ error: 'invalid' }, 400)
+    const { error } = await admin.from('propositions').insert({ investor_id: me.id, investisseur: me.nom, artiste, lien, commentaire: commentaire || null })
+    if (error) { console.error('proposition failed', error); return json({ error: 'failed' }, 500) }
+    await postSheet({ type: 'proposition', date: new Date().toISOString(), investisseur: me.nom, email: me.email, artiste, lien, commentaire })
+    return json({ ok: true })
+  }
+
+  if (action === 'avis') {
+    const artistId = str(body?.id, 100), texte = str(body?.texte, 2000)
+    const rows = await loadRows(admin)
+    const row = rows.find((r) => r.id === artistId && (r.type || '').toLowerCase() === 'selection')
+    if (!row) return json({ error: 'invalid_artist' }, 400)
+    if (Date.now() > new Date(closesAt((await getMetaFull(admin)).ouverte_le)).getTime()) return json({ error: 'closed' }, 403)
+    const { data: v } = await admin.from('votes').select('id').eq('semaine', row.semaine).eq('investor_id', me.id).limit(1)
+    if (!v?.length) return json({ error: 'vote_first' }, 403)
+    if (!texte) await admin.from('avis').delete().eq('semaine', row.semaine).eq('investor_id', me.id).eq('artist_id', row.id)
+    else {
+      const { error } = await admin.from('avis').upsert({ semaine: row.semaine, investor_id: me.id, investisseur: me.nom, artist_id: row.id, artiste: row.artiste, texte, updated_at: new Date().toISOString() }, { onConflict: 'semaine,investor_id,artist_id' })
+      if (error) { console.error('avis failed', error); return json({ error: 'failed' }, 500) }
+    }
+    await postSheet({ type: 'avis', semaine: row.semaine, id: row.id, artiste: row.artiste, investisseur: me.nom, email: me.email, texte })
+    return json({ ok: true })
   }
 
   if (action === 'admin' || action === 'admin_reset' || action === 'admin_refresh' || action === 'admin_phone' || action === 'admin_add' || action === 'admin_revoke') {
@@ -274,15 +311,17 @@ Deno.serve(async (req) => {
       if (error) return json({ error: 'failed' }, 500)
       return json({ pin })
     }
-    const [{ data: investors }, { data: votes }] = await Promise.all([
+    const [{ data: investors }, { data: votes }, { data: propositions }, { data: avis }] = await Promise.all([
       admin.from('investors').select('id, nom, last_seen, visits, pin_locked_until, phone').eq('active', true).order('nom'),
       admin.from('votes').select('semaine, artist_id, artiste, investisseur, investor_id, voted_at').order('voted_at', { ascending: false }).limit(5000),
+      admin.from('propositions').select('created_at, investisseur, artiste, lien, commentaire').order('created_at', { ascending: false }).limit(500),
+      admin.from('avis').select('semaine, investisseur, artiste, texte, updated_at').order('updated_at', { ascending: false }).limit(1000),
     ])
     const rows = await loadRows(admin)
     const current = rows.find((r) => r.semaine)?.semaine || ''
     const meta = await getMetaFull(admin)
     const selection = rows.filter((r) => (r.type || '').toLowerCase() === 'selection').map((r) => ({ id: r.id, artiste: r.artiste }))
-    return json({ meId: me.id, investors: investors || [], votes: votes || [], current, selection, derniere_maj: meta.derniere_maj, closesAt: closesAt(meta.ouverte_le) })
+    return json({ meId: me.id, investors: investors || [], votes: votes || [], propositions: propositions || [], avis: avis || [], current, selection, derniere_maj: meta.derniere_maj, closesAt: closesAt(meta.ouverte_le) })
   }
 
   if (action === 'load') {
@@ -293,11 +332,18 @@ Deno.serve(async (req) => {
       const closes = closesAt(meta.ouverte_le)
       const semaine = rows.find((r) => r.semaine)?.semaine || ''
       let voted: string[] = []
+      const counts: Record<string, number> = {}
+      const myAvis: Record<string, string> = {}
       if (semaine) {
-        const { data } = await admin.from('votes').select('artist_id').eq('semaine', semaine).eq('investor_id', me.id)
-        voted = (data || []).map((v) => v.artist_id)
+        const [{ data }, { data: av }] = await Promise.all([
+          admin.from('votes').select('artist_id, investor_id').eq('semaine', semaine),
+          admin.from('avis').select('artist_id, texte').eq('semaine', semaine).eq('investor_id', me.id),
+        ])
+        for (const v of data || []) { counts[v.artist_id] = (counts[v.artist_id] || 0) + 1; if (v.investor_id === me.id) voted.push(v.artist_id) }
+        for (const a of av || []) myAvis[a.artist_id] = a.texte
       }
-      return json({ investor: me.nom, isAdmin, rows, voted, winner: await loadWinner(admin, semaine), closesAt: closes })
+      if (!voted.length) for (const k of Object.keys(counts)) delete counts[k]
+      return json({ investor: me.nom, isAdmin, rows, voted, counts, avis: myAvis, winner: await loadWinner(admin, semaine), closesAt: closes })
     } catch {
       return json({ error: 'sheet_unavailable', investor: me.nom, isAdmin }, 502)
     }
