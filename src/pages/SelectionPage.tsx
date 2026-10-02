@@ -31,9 +31,9 @@ const formatCompact = (value: string) => {
 
 const statusClass = (status: string) => {
   const normalized = status.trim().toLocaleLowerCase('fr');
-  if (normalized === 'libre') return 'border-[hsl(var(--status-free)/0.55)] bg-[hsl(var(--status-free)/0.12)] text-[hsl(var(--status-free))]';
-  if (normalized === 'à vérifier' || normalized === 'a verifier') return 'border-[hsl(var(--status-check)/0.55)] bg-[hsl(var(--status-check)/0.12)] text-[hsl(var(--status-check))]';
-  if (normalized === 'signé sbr' || normalized === 'signe sbr') return 'border-[hsl(var(--status-signed)/0.55)] bg-[hsl(var(--status-signed)/0.12)] text-[hsl(var(--status-signed))]';
+  if (normalized.includes('libre')) return 'border-[hsl(var(--status-free)/0.55)] bg-[hsl(var(--status-free)/0.12)] text-[hsl(var(--status-free))]';
+  if (normalized.includes('à vérifier') || normalized.includes('a verifier')) return 'border-[hsl(var(--status-check)/0.55)] bg-[hsl(var(--status-check)/0.12)] text-[hsl(var(--status-check))]';
+  if (normalized.includes('signé sbr') || normalized.includes('signe sbr')) return 'border-[hsl(var(--status-signed)/0.55)] bg-[hsl(var(--status-signed)/0.12)] text-[hsl(var(--status-signed))]';
   return 'border-border bg-muted/40 text-muted-foreground';
 };
 
@@ -309,7 +309,7 @@ const SelectionPage = () => {
     return (
       <article key={`${r.semaine}-${r.id}`} className="[perspective:1200px]">
         <div className={`grid transition-transform duration-500 [transform-style:preserve-3d] motion-reduce:transition-opacity motion-reduce:duration-200 ${isFlipped ? '[transform:rotateY(180deg)]' : ''}`}>
-          <div className={`relative col-start-1 row-start-1 rounded-[10px] border border-border bg-card p-5 [backface-visibility:hidden] md:p-6 ${isFlipped ? 'pointer-events-none' : ''}`} aria-hidden={isFlipped}>
+          <div className={`relative col-start-1 row-start-1 rounded-[10px] border border-border bg-card p-5 [backface-visibility:hidden] md:p-6 ${isFlipped ? 'hidden pointer-events-none' : ''}`} aria-hidden={isFlipped}>
             <header className="pr-12">
               <h3 className="break-words font-editorial text-2xl text-foreground">{r.artiste}</h3>
               <p className="mt-1 font-ui text-sm text-muted-foreground">{[r.genre, r.ville].filter(Boolean).join(' · ')}</p>
@@ -342,7 +342,7 @@ const SelectionPage = () => {
               )}
             </div>
           </div>
-          <div className={`relative col-start-1 row-start-1 rounded-[10px] border border-primary/40 bg-card p-5 [backface-visibility:hidden] [transform:rotateY(180deg)] md:p-6 ${isFlipped ? '' : 'pointer-events-none'}`} aria-hidden={!isFlipped}>
+          <div className={`relative col-start-1 row-start-1 rounded-[10px] border border-primary/40 bg-card p-5 [backface-visibility:hidden] [transform:rotateY(180deg)] md:p-6 ${isFlipped ? '' : 'hidden pointer-events-none'}`} aria-hidden={!isFlipped}>
             <Button type="button" variant="ghost" size="sm" title="Retourner à la carte" aria-label={`Retour à la carte de ${r.artiste}`}
               className="absolute right-3 top-3 rounded-[10px] px-2 text-xs text-muted-foreground hover:text-foreground"
               onClick={() => setFlipped((current) => ({ ...current, [r.id]: false }))}>
