@@ -12,8 +12,25 @@ async function loadRows(admin: any) {
     Object.fromEntries(Object.entries(r).map(([k, v]) => [k, v ?? '']))) as Record<string, string>[]
 }
 async function getMeta(admin: any): Promise<string | null> {
-  const { data } = await admin.from('selection_meta').select('derniere_maj').eq('id', 1).maybeSingle()
-  return data?.derniere_maj ?? null
+  return (await getMetaFull(admin)).derniere_maj
+}
+async function getMetaFull(admin: any): Promise<{ derniere_maj: string | null; ouverte_le: string | null }> {
+  const { data } = await admin.from('selection_meta').select('derniere_maj, ouverte_le').eq('id', 1).maybeSingle()
+  return { derniere_maj: data?.derniere_maj ?? null, ouverte_le: data?.ouverte_le ?? null }
+}
+// Next Sunday 23:59:59 Europe/Brussels on or after the given date.
+function brusselsOffsetMin(d: Date) {
+  const s = new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Brussels', timeZoneName: 'shortOffset' }).formatToParts(d)
+    .find((p) => p.type === 'timeZoneName')?.value || 'GMT+1'
+  const m = s.match(/GMT([+-])(\d+)(?::(\d+))?/)
+  return m ? (m[1] === '-' ? -1 : 1) * (Number(m[2]) * 60 + Number(m[3] || 0)) : 60
+}
+function closesAt(openedIso: string | null): string {
+  const opened = openedIso ? new Date(openedIso) : new Date()
+  const local = new Date(opened.getTime() + brusselsOffsetMin(opened) * 60000)
+  const dow = local.getUTCDay()
+  const sunday = new Date(Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate() + ((7 - dow) % 7), 23, 59, 59))
+  return new Date(sunday.getTime() - brusselsOffsetMin(sunday) * 60000).toISOString()
 }
 function refreshIfStale(admin: any, maj: string | null) {
   if (maj && Date.now() - new Date(maj).getTime() < SIX_H) return
@@ -121,8 +138,14 @@ Deno.serve(async (req) => {
     return json({ ok: true, token: await sign(me.id, cle) })
   }
 
-  if (action === 'admin' || action === 'admin_reset' || action === 'admin_refresh') {
+  if (action === 'admin' || action === 'admin_reset' || action === 'admin_refresh' || action === 'admin_phone') {
     if (!isAdmin) return json({ error: 'forbidden' }, 403)
+    if (action === 'admin_phone') {
+      const investorId = typeof body?.investorId === 'string' ? body.investorId : ''
+      const phone = typeof body?.phone === 'string' ? body.phone.replace(/[^\d+]/g, '').slice(0, 20) : ''
+      const { error } = await admin.from('investors').update({ phone: phone || null }).eq('id', investorId)
+      return json({ ok: !error, phone }, error ? 500 : 200)
+    }
     if (action === 'admin_refresh') {
       const r = await refreshSelection(admin)
       return json({ ...r, derniere_maj: await getMeta(admin) }, r.ok ? 200 : 502)
@@ -137,25 +160,29 @@ Deno.serve(async (req) => {
       return json({ pin })
     }
     const [{ data: investors }, { data: votes }] = await Promise.all([
-      admin.from('investors').select('id, nom, last_seen, visits, pin_locked_until').order('nom'),
+      admin.from('investors').select('id, nom, last_seen, visits, pin_locked_until, phone').order('nom'),
       admin.from('votes').select('semaine, artist_id, artiste, investisseur, investor_id, voted_at').order('voted_at', { ascending: false }).limit(5000),
     ])
-    const current = (await loadRows(admin)).find((r) => r.semaine)?.semaine || ''
-    return json({ investors: investors || [], votes: votes || [], current, derniere_maj: await getMeta(admin) })
+    const rows = await loadRows(admin)
+    const current = rows.find((r) => r.semaine)?.semaine || ''
+    const meta = await getMetaFull(admin)
+    const selection = rows.filter((r) => (r.type || '').toLowerCase() === 'selection').map((r) => ({ id: r.id, artiste: r.artiste }))
+    return json({ investors: investors || [], votes: votes || [], current, selection, derniere_maj: meta.derniere_maj, closesAt: closesAt(meta.ouverte_le) })
   }
 
   if (action === 'load') {
     await admin.from('investors').update({ last_seen: new Date().toISOString(), visits: (me.visits || 0) + 1 }).eq('id', me.id)
     try {
-      const [rows, maj] = await Promise.all([loadRows(admin), getMeta(admin)])
-      refreshIfStale(admin, maj)
+      const [rows, meta] = await Promise.all([loadRows(admin), getMetaFull(admin)])
+      refreshIfStale(admin, meta.derniere_maj)
+      const closes = closesAt(meta.ouverte_le)
       const semaine = rows.find((r) => r.semaine)?.semaine || ''
       let voted: string[] = []
       if (semaine) {
         const { data } = await admin.from('votes').select('artist_id').eq('semaine', semaine).eq('investor_id', me.id)
         voted = (data || []).map((v) => v.artist_id)
       }
-      return json({ investor: me.nom, isAdmin, rows, voted, winner: await loadWinner(admin, semaine) })
+      return json({ investor: me.nom, isAdmin, rows, voted, winner: await loadWinner(admin, semaine), closesAt: closes })
     } catch {
       return json({ error: 'sheet_unavailable', investor: me.nom, isAdmin }, 502)
     }
@@ -171,6 +198,7 @@ Deno.serve(async (req) => {
     try { rows = await loadRows(admin) } catch { return json({ error: 'sheet_unavailable' }, 502) }
     const row = rows.find((r) => r.id === artistId && (r.type || '').toLowerCase() === 'selection')
     if (!row) return json({ error: 'invalid_artist' }, 400)
+    if (Date.now() > new Date(closesAt((await getMetaFull(admin)).ouverte_le)).getTime()) return json({ error: 'closed' }, 403)
 
     const { error } = await admin.from('votes').insert({
       semaine: row.semaine, artist_id: row.id, artiste: row.artiste, investisseur: voter, investor_id: investor?.id ?? null,

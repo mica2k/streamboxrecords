@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useRemaining, fmtRemaining } from '@/lib/countdown';
 import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
@@ -68,6 +69,9 @@ const SelectionPage = () => {
   const [loadError, setLoadError] = useState(false);
   const [pending, setPending] = useState<string | null>(null);
   const [voteError, setVoteError] = useState<string | null>(null);
+  const [closesAt, setClosesAt] = useState<string | null>(null);
+  const remaining = useRemaining(closesAt);
+  const closed = remaining !== null && remaining <= 0;
   const [winner, setWinner] = useState<{ semaine: string; artiste: string; votes: number } | null>(null);
   const [changing, setChanging] = useState(false);
   const [pinMsg, setPinMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -95,6 +99,7 @@ const SelectionPage = () => {
       if (!res.ok) { setLoadError(true); return; }
       setRows(res.data.rows);
       setWinner(res.data.winner || null);
+      setClosesAt(res.data.closesAt || null);
       setVoted(Object.fromEntries((res.data.voted as string[]).map((id) => [id, true])));
     });
   }, [token, logout, retry]);
@@ -144,6 +149,7 @@ const SelectionPage = () => {
     const res = await callSelection({ action: 'vote', t: token, id: r.id });
     setPending(null);
     if (res.status === 401) { logout(); return; }
+    if (res.data?.error === 'closed') { setClosesAt(new Date(0).toISOString()); setVoteError('Votes clos, résultat lundi.'); return; }
     if (!res.ok) { setVoteError("Le vote n'a pas pu être enregistré. Réessayez."); return; }
     setVoted((v) => ({ ...v, [r.id]: true }));
   };
@@ -172,9 +178,9 @@ const SelectionPage = () => {
           </a>
         )}
         {canVote && (
-          <Button size="lg" className="h-14 w-full rounded-[10px] text-base" disabled={!!done || pending === r.id}
-            variant={done ? 'outline' : 'default'} onClick={() => vote(r)}>
-            {done ? 'Vote enregistré ✓' : pending === r.id ? 'Enregistrement…' : 'Je signerais'}
+          <Button size="lg" className="h-14 w-full rounded-[10px] text-base" disabled={!!done || closed || pending === r.id}
+            variant={done || closed ? 'outline' : 'default'} onClick={() => vote(r)}>
+            {done ? 'Vote enregistré ✓' : closed ? 'Votes clos' : pending === r.id ? 'Enregistrement…' : 'Je signerais'}
           </Button>
         )}
       </article>
@@ -250,6 +256,11 @@ const SelectionPage = () => {
         </p>
       )}
       <h1 className="mt-6 font-editorial text-3xl md:text-5xl leading-tight">SBR · Sélection de la semaine {semaine}</h1>
+      {remaining !== null && (
+        <p className="mt-3 font-ui text-xs uppercase tracking-[0.2em] text-muted-foreground" aria-live="polite">
+          {closed ? 'Votes clos, résultat lundi' : <>Votes ouverts encore <span className="text-primary">{fmtRemaining(remaining)}</span></>}
+        </p>
+      )}
       <p className="mt-4 font-ui text-sm text-muted-foreground">Connecté en tant que <span className="text-foreground">{investor}</span></p>
       {loadError && (
         <p className="mt-10 rounded-[10px] border border-destructive/50 p-4 font-ui text-sm">Impossible de charger la sélection pour le moment.</p>

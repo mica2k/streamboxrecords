@@ -299,14 +299,20 @@ export type Database = {
         Row: {
           derniere_maj: string | null
           id: number
+          ouverte_le: string | null
+          semaine: string | null
         }
         Insert: {
           derniere_maj?: string | null
           id?: number
+          ouverte_le?: string | null
+          semaine?: string | null
         }
         Update: {
           derniere_maj?: string | null
           id?: number
+          ouverte_le?: string | null
+          semaine?: string | null
         }
         Relationships: []
       }
