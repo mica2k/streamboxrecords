@@ -142,6 +142,28 @@ Deno.serve(async (req) => {
         },
       })
       if (mailErr) console.error('vote email failed', mailErr)
+
+      const sheetUrl = Deno.env.get('VOTES_SHEET_URL')
+      if (sheetUrl) {
+        try {
+          const sheetRes = await fetch(sheetUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            redirect: 'follow',
+            body: JSON.stringify({
+              secret: 'sbrVote-7Qm2x9',
+              semaine: row.semaine,
+              id: row.id,
+              artiste: row.artiste,
+              investisseur: voter,
+              email: investor?.email ?? null,
+            }),
+          })
+          if (!sheetRes.ok) console.error('vote sheet webhook failed', sheetRes.status, await sheetRes.text())
+        } catch (e) {
+          console.error('vote sheet webhook error', e)
+        }
+      }
     }
     return json({ ok: true, already: !!error })
   }
