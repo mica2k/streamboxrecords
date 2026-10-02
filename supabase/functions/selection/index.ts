@@ -122,6 +122,50 @@ Deno.serve(async (req) => {
     return json({ ok: true })
   }
 
+  if (action === 'forgot' || action === 'recover') {
+    const investorId = typeof body?.investorId === 'string' ? body.investorId : ''
+    if (!/^[0-9a-f-]{36}$/.test(investorId)) return json({ error: 'invalid' }, 400)
+    const { data: inv } = await admin.from('investors').select('id, nom, email').eq('id', investorId).maybeSingle()
+    const email = (inv?.email || '').trim()
+    if (!inv || !email) return json({ error: 'no_email' }, 404)
+
+    if (action === 'forgot') {
+      const { count } = await admin.from('admin_login_tokens').select('id', { count: 'exact', head: true })
+        .eq('investor_id', inv.id).eq('kind', 'code').gt('created_at', new Date(Date.now() - 3600000).toISOString())
+      if ((count || 0) >= 3) return json({ error: 'limit' }, 429)
+      const code = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6, '0')
+      // invalidate previous codes
+      await admin.from('admin_login_tokens').update({ used_at: new Date().toISOString() }).eq('investor_id', inv.id).eq('kind', 'code').is('used_at', null)
+      const { data: row } = await admin.from('admin_login_tokens').insert({
+        investor_id: inv.id, kind: 'code', token_hash: await sha256(`${inv.id}:${code}:${newCle()}`), expires_at: new Date(Date.now() + 10 * 60000).toISOString(),
+      }).select('id').single()
+      // store hash bound to row id (unique) so equal codes never collide
+      await admin.from('admin_login_tokens').update({ token_hash: await sha256(`${row!.id}:${code}`) }).eq('id', row!.id)
+      const { error } = await admin.functions.invoke('send-transactional-email', {
+        body: { templateName: 'recovery-code', recipientEmail: email, idempotencyKey: `recovery-${row!.id}`, templateData: { code, nom: inv.nom } },
+      })
+      if (error) { console.error('recovery email failed', error); return json({ error: 'send_failed' }, 500) }
+      const [u, d] = email.split('@')
+      return json({ ok: true, hint: `${u.slice(0, 2)}…@${d}` })
+    }
+
+    // recover
+    const code = typeof body?.code === 'string' ? body.code : ''
+    if (!/^\d{6}$/.test(code) || !isPin(body?.pin)) return json({ error: 'invalid' }, 400)
+    const { data: tok } = await admin.from('admin_login_tokens').select('id, token_hash, expires_at, attempts')
+      .eq('investor_id', inv.id).eq('kind', 'code').is('used_at', null).order('created_at', { ascending: false }).limit(1).maybeSingle()
+    if (!tok || new Date(tok.expires_at) < new Date() || tok.attempts >= 5) return json({ error: 'expired' }, 410)
+    if (!safeEqual(await sha256(`${tok.id}:${code}`), tok.token_hash)) {
+      await admin.from('admin_login_tokens').update({ attempts: tok.attempts + 1, ...(tok.attempts + 1 >= 5 ? { used_at: new Date().toISOString() } : {}) }).eq('id', tok.id)
+      return json({ error: 'wrong_code', remaining: Math.max(0, 4 - tok.attempts) }, 403)
+    }
+    const { data: upd } = await admin.from('admin_login_tokens').update({ used_at: new Date().toISOString() }).eq('id', tok.id).is('used_at', null).select('id')
+    if (!upd?.length) return json({ error: 'expired' }, 410)
+    const cle = newCle()
+    await admin.from('investors').update({ pin_hash: await hashPin(body.pin), cle, pin_attempts: 0, pin_locked_until: null }).eq('id', inv.id)
+    return json({ token: await sign(inv.id, cle) })
+  }
+
   if (action === 'magic_login') {
     const raw = typeof body?.magic === 'string' ? body.magic.slice(0, 100) : ''
     if (!raw) return json({ error: 'invalid' }, 400)

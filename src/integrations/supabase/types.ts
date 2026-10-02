@@ -16,28 +16,34 @@ export type Database = {
     Tables: {
       admin_login_tokens: {
         Row: {
+          attempts: number
           created_at: string
           expires_at: string
           id: string
           investor_id: string
+          kind: string
           reset_until: string | null
           token_hash: string
           used_at: string | null
         }
         Insert: {
+          attempts?: number
           created_at?: string
           expires_at: string
           id?: string
           investor_id: string
+          kind?: string
           reset_until?: string | null
           token_hash: string
           used_at?: string | null
         }
         Update: {
+          attempts?: number
           created_at?: string
           expires_at?: string
           id?: string
           investor_id?: string
+          kind?: string
           reset_until?: string | null
           token_hash?: string
           used_at?: string | null
