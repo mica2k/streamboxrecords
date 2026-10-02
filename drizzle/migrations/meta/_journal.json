@@ -78,6 +78,20 @@
       "when": 1790977863252,
       "tag": "0010_propositions_avis_selection_links",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1790978766242,
+      "tag": "0011_unique_weekly_vote_and_artist_follows",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1790978780399,
+      "tag": "0012_replace_weekly_vote_function",
+      "breakpoints": true
     }
   ]
 }

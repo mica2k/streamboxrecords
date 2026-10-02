@@ -332,22 +332,46 @@ Deno.serve(async (req) => {
       const closes = closesAt(meta.ouverte_le)
       const semaine = rows.find((r) => r.semaine)?.semaine || ''
       let voted: string[] = []
+      let followed: string[] = []
       const counts: Record<string, number> = {}
       const myAvis: Record<string, string> = {}
       if (semaine) {
-        const [{ data }, { data: av }] = await Promise.all([
+        const [{ data }, { data: av }, { data: sf }] = await Promise.all([
           admin.from('votes').select('artist_id, investor_id').eq('semaine', semaine),
           admin.from('avis').select('artist_id, texte').eq('semaine', semaine).eq('investor_id', me.id),
+          admin.from('suivis').select('artist_id').eq('semaine', semaine).eq('investor_id', me.id),
         ])
         for (const v of data || []) { counts[v.artist_id] = (counts[v.artist_id] || 0) + 1; if (v.investor_id === me.id) voted.push(v.artist_id) }
         for (const a of av || []) myAvis[a.artist_id] = a.texte
+        followed = (sf || []).map((s: { artist_id: string }) => s.artist_id)
       }
       // Live totals stay private to the admin. Investors receive them only once voting is closed.
       if (Date.now() <= new Date(closes).getTime()) for (const k of Object.keys(counts)) delete counts[k]
-      return json({ investor: me.nom, isAdmin, rows, voted, counts, avis: myAvis, winner: await loadWinner(admin, semaine), closesAt: closes })
+      return json({ investor: me.nom, isAdmin, rows, voted, followed, counts, avis: myAvis, winner: await loadWinner(admin, semaine), closesAt: closes })
     } catch {
       return json({ error: 'sheet_unavailable', investor: me.nom, isAdmin }, 502)
     }
+  }
+
+  if (action === 'follow') {
+    const artistId = str(body?.id, 100)
+    const rows = await loadRows(admin)
+    const row = rows.find((r) => r.id === artistId && (r.type || '').toLowerCase() === 'selection')
+    if (!row) return json({ error: 'invalid_artist' }, 400)
+    if (Date.now() > new Date(closesAt((await getMetaFull(admin)).ouverte_le)).getTime()) return json({ error: 'closed' }, 403)
+
+    const { data: existing } = await admin.from('suivis').select('id')
+      .eq('semaine', row.semaine).eq('investor_id', me.id).eq('artist_id', row.id).maybeSingle()
+    if (existing) {
+      return json({ ok: true, followed: true, already: true })
+    }
+
+    const { error } = await admin.from('suivis').insert({
+      semaine: row.semaine, investor_id: me.id, investisseur: me.nom, artist_id: row.id, artiste: row.artiste,
+    })
+    if (error) { console.error('follow insert failed', error); return json({ error: 'failed' }, 500) }
+    await postSheet({ type: 'suivi', semaine: row.semaine, id: row.id, artiste: row.artiste, investisseur: me.nom, email: me.email })
+    return json({ ok: true, followed: true })
   }
 
   if (action === 'vote') {
@@ -362,18 +386,19 @@ Deno.serve(async (req) => {
     if (!row) return json({ error: 'invalid_artist' }, 400)
     if (Date.now() > new Date(closesAt((await getMetaFull(admin)).ouverte_le)).getTime()) return json({ error: 'closed' }, 403)
 
-    const { error } = await admin.from('votes').insert({
-      semaine: row.semaine, artist_id: row.id, artiste: row.artiste, investisseur: voter, investor_id: investor?.id ?? null,
-    })
-    if (error && error.code !== '23505') {
+    const { data: replaced, error } = await admin.rpc('replace_weekly_vote', {
+      _semaine: row.semaine, _investor_id: me.id, _investisseur: voter, _artist_id: row.id, _artiste: row.artiste,
+    }).single()
+    if (error) {
       console.error('vote insert failed', error)
       return json({ error: 'vote_failed' }, 500)
     }
-    if (!error) {
+    const changed = replaced?.previous_artist_id !== row.id
+    if (changed) {
       const { error: mailErr } = await admin.functions.invoke('send-transactional-email', {
         body: {
           templateName: 'vote-notification',
-          idempotencyKey: `vote-${row.semaine}-${row.id}-${voter.toLowerCase()}`,
+          idempotencyKey: `vote-${row.semaine}-${row.id}-${me.id}-${crypto.randomUUID()}`,
           templateData: { semaine: row.semaine, id: row.id, investisseur: voter },
         },
       })
@@ -402,7 +427,7 @@ Deno.serve(async (req) => {
         }
       }
     }
-    return json({ ok: true, already: !!error })
+    return json({ ok: true, changed, previous: replaced?.previous_artist_id ?? null })
   }
 
   return json({ error: 'invalid_action' }, 400)

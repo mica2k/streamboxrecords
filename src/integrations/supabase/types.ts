@@ -466,6 +466,44 @@ export type Database = {
         }
         Relationships: []
       }
+      suivis: {
+        Row: {
+          artist_id: string
+          artiste: string | null
+          created_at: string
+          id: string
+          investisseur: string
+          investor_id: string
+          semaine: string
+        }
+        Insert: {
+          artist_id: string
+          artiste?: string | null
+          created_at?: string
+          id?: string
+          investisseur: string
+          investor_id: string
+          semaine: string
+        }
+        Update: {
+          artist_id?: string
+          artiste?: string | null
+          created_at?: string
+          id?: string
+          investisseur?: string
+          investor_id?: string
+          semaine?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "suivis_investor_id_fkey"
+            columns: ["investor_id"]
+            isOneToOne: false
+            referencedRelation: "investors"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       suppressed_emails: {
         Row: {
           created_at: string
@@ -560,6 +598,19 @@ export type Database = {
         }[]
       }
       replace_selection: { Args: { _rows: Json }; Returns: undefined }
+      replace_weekly_vote: {
+        Args: {
+          _artist_id: string
+          _artiste: string
+          _investisseur: string
+          _investor_id: string
+          _semaine: string
+        }
+        Returns: {
+          inserted: boolean
+          previous_artist_id: string
+        }[]
+      }
     }
     Enums: {
       [_ in never]: never
