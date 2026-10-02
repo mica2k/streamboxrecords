@@ -43,6 +43,16 @@ function safeEqual(a: string, b: string) {
   return r === 0
 }
 
+const b64url = (buf: ArrayBuffer) =>
+  btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+
+// Signed token: investor id + HMAC(id:cle). Changing the investor's cle revokes it.
+async function sign(id: string, cle: string) {
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')! + ':sbr-token'),
+    { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'])
+  return `${id}.${b64url(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(`${id}:${cle}`)))}`
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders })
   if (req.method !== 'POST') return json({ error: 'method_not_allowed' }, 405)
@@ -51,6 +61,7 @@ Deno.serve(async (req) => {
   try { body = await req.json() } catch { return json({ error: 'invalid_json' }, 400) }
   const action = body?.action
   const k = typeof body?.k === 'string' ? body.k.trim().slice(0, 128) : ''
+  const t = typeof body?.t === 'string' ? body.t.trim().slice(0, 200) : ''
   const code = typeof body?.code === 'string' ? body.code.slice(0, 200) : ''
   const name = typeof body?.name === 'string' ? body.name.trim().replace(/\s+/g, ' ') : ''
 
@@ -70,15 +81,26 @@ Deno.serve(async (req) => {
   }
 
   // Authorization: personal key, or shared code
-  let investor: { id: string | null; nom: string } | null = null
+  let investor: { id: string | null; nom: string; email?: string | null } | null = null
   let mode: 'key' | 'code' | null = null
+  let token: string | null = null
+  let found: { id: string; nom: string; email: string | null; cle: string; visits: number | null } | null = null
   if (k) {
-    const { data } = await admin.from('investors').select('id, nom').eq('cle', k).maybeSingle()
-    if (data) { investor = { id: data.id, nom: data.nom }; mode = 'key' }
-    if (data && action === 'load') {
-      const { data: cur } = await admin.from('investors').select('visits').eq('id', data.id).single()
-      await admin.from('investors').update({ last_seen: new Date().toISOString(), visits: (cur?.visits || 0) + 1 }).eq('id', data.id)
+    const { data } = await admin.from('investors').select('id, nom, email, cle, visits').eq('cle', k).maybeSingle()
+    found = data
+    if (data) token = await sign(data.id, data.cle)
+  } else if (t && /^[0-9a-f-]{36}\./.test(t)) {
+    const { data } = await admin.from('investors').select('id, nom, email, cle, visits').eq('id', t.slice(0, 36)).maybeSingle()
+    if (data && safeEqual(t, await sign(data.id, data.cle))) found = data
+  }
+  if (found) {
+    investor = { id: found.id, nom: found.nom, email: found.email }; mode = 'key'
+    if (action === 'load') {
+      await admin.from('investors').update({ last_seen: new Date().toISOString(), visits: (found.visits || 0) + 1 }).eq('id', found.id)
     }
+  }
+  if (k || t) {
+    // personal access only
   } else if (code) {
     const expected = Deno.env.get('SELECTION_CODE') || ''
     if (expected && safeEqual(code, expected)) mode = 'code'
@@ -109,9 +131,9 @@ Deno.serve(async (req) => {
         for (const c of counts.values()) if (!best || c.n > best.n) best = c
         if (best) winner = { semaine: prev, artiste: best.artiste, votes: best.n }
       }
-      return json({ investor: investor?.nom || null, rows, voted, winner })
+      return json({ investor: investor?.nom || null, token, rows, voted, winner })
     } catch {
-      return json({ error: 'sheet_unavailable', investor: investor?.nom || null }, 502)
+      return json({ error: 'sheet_unavailable', investor: investor?.nom || null, token }, 502)
     }
   }
 
