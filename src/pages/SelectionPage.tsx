@@ -75,8 +75,10 @@ const SelectionPage = () => {
   const [investor, setInvestor] = useState<string | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [voted, setVoted] = useState<Record<string, boolean>>({});
+  const [followed, setFollowed] = useState<Record<string, boolean>>({});
   const [loadError, setLoadError] = useState(false);
   const [pending, setPending] = useState<string | null>(null);
+  const [followPending, setFollowPending] = useState<string | null>(null);
   const [voteError, setVoteError] = useState<string | null>(null);
   const [counts, setCounts] = useState<Record<string, number>>({});
   const [flipped, setFlipped] = useState<Record<string, boolean>>({});
@@ -95,7 +97,7 @@ const SelectionPage = () => {
 
   const logout = useCallback(() => {
     localStorage.removeItem(TOKEN_KEY);
-    setToken(''); setInvestor(null); setRows(null); setIsAdmin(false); setVoted({});
+    setToken(''); setInvestor(null); setRows(null); setIsAdmin(false); setVoted({}); setFollowed({});
   }, []);
 
   const [resetTicket, setResetTicket] = useState<string | null>(null);
@@ -180,6 +182,7 @@ const SelectionPage = () => {
       setWinner(res.data.winner || null);
       setClosesAt(res.data.closesAt || null);
       setVoted(Object.fromEntries((res.data.voted as string[]).map((id) => [id, true])));
+      setFollowed(Object.fromEntries(((res.data.followed || []) as string[]).map((id) => [id, true])));
       setCounts(res.data.counts || {});
       setAvis(res.data.avis || {}); setAvisSaved(res.data.avis || {});
     });
@@ -235,9 +238,20 @@ const SelectionPage = () => {
     if (res.status === 401) { logout(); return; }
     if (res.data?.error === 'closed') { setClosesAt(new Date(0).toISOString()); setVoteError('Votes clos, résultat lundi.'); return; }
     if (!res.ok) { setVoteError("Le vote n'a pas pu être enregistré. Réessayez."); return; }
-    setVoted((v) => ({ ...v, [r.id]: true }));
+    setVoted({ [r.id]: true });
     const again = await callSelection({ action: 'load', t: token });
     if (again.ok) setCounts(again.data.counts || {});
+  };
+
+  const follow = async (r: Row) => {
+    setVoteError(null);
+    setFollowPending(r.id);
+    const res = await callSelection({ action: 'follow', t: token, id: r.id });
+    setFollowPending(null);
+    if (res.status === 401) { logout(); return; }
+    if (res.data?.error === 'closed') { setClosesAt(new Date(0).toISOString()); setVoteError('Votes clos, résultat lundi.'); return; }
+    if (!res.ok) { setVoteError("Le suivi n'a pas pu être enregistré. Réessayez."); return; }
+    setFollowed((current) => ({ ...current, [r.id]: !!res.data.followed }));
   };
 
   const saveAvis = async (r: Row) => {
@@ -265,6 +279,7 @@ const SelectionPage = () => {
   const hasVoted = Object.keys(voted).length > 0;
   const renderCard = (r: Row, canVote: boolean) => {
     const done = voted[r.id];
+    const isFollowed = followed[r.id];
     const canSeeProfile = !canVote || hasVoted;
     const isFlipped = !!flipped[r.id] && canSeeProfile;
     const links = LINKS.filter((l) => /^https?:\/\//.test(r[l.key] || ''));
@@ -291,7 +306,13 @@ const SelectionPage = () => {
               {canVote && (
                 <Button size="lg" className="h-14 w-full rounded-[10px] text-base" disabled={!!done || closed || pending === r.id}
                   variant={done || closed ? 'outline' : 'default'} onClick={() => vote(r)}>
-                  {done ? 'Vote enregistré ✓' : closed ? 'Vote clôturé' : pending === r.id ? 'Enregistrement…' : 'Je signerais'}
+                  {done ? 'Mon choix ✓' : closed ? 'Vote clôturé' : pending === r.id ? 'Enregistrement…' : hasVoted ? 'Changer mon vote' : 'Je signerais'}
+                </Button>
+              )}
+              {canVote && (
+                <Button type="button" size="sm" variant="outline" className="h-11 w-full rounded-[10px]"
+                  disabled={closed || followPending === r.id} onClick={() => follow(r)}>
+                  {followPending === r.id ? 'Enregistrement…' : isFollowed ? 'Suivi ✓' : 'Je suivrais'}
                 </Button>
               )}
               {canSeeProfile && (
