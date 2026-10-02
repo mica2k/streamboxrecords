@@ -32,15 +32,24 @@ async function loadRows() {
   const url = `${sheetUrl}${sheetUrl.includes('?') ? '&' : '?'}secret=${SHEET_SECRET}`
   const res = await fetch(url, { redirect: 'follow', signal: AbortSignal.timeout(8000) })
   const text = await res.text()
-  const ct = res.headers.get('content-type') || ''
   const t = text.trim()
   if (!res.ok || t.startsWith('<') || t.startsWith('{') || t.startsWith('[') || !t.includes(',')) {
-    console.error('sheet: not a CSV', { status: res.status, contentType: ct, finalUrl: res.url.split('?')[0], body: t.slice(0, 500) })
+    console.error('sheet: not a CSV', { status: res.status, statusText: res.statusText, finalUrl: res.url.split('?')[0], body: t.slice(0, 200) })
     throw new Error('sheet_unavailable')
   }
   const [head, ...data] = parseCsv(text)
   const keys = head.map((h) => h.trim().toLowerCase())
-  return data.map((d) => Object.fromEntries(keys.map((k, i) => [k, (d[i] || '').trim()]))) as Record<string, string>[]
+  const rows = data.map((d) => Object.fromEntries(keys.map((k, i) => [k, (d[i] || '').trim()]))) as Record<string, string>[]
+
+  // Keep only the most recent week. Semaine values like "S40": compare by numeric suffix.
+  const semaines = [...new Set(rows.map((r) => (r.semaine || '').trim()).filter(Boolean))]
+  if (!semaines.length) return []
+  const num = (s: string) => { const m = s.match(/(\d+)\s*$/); return m ? Number(m[1]) : -1 }
+  let latest = semaines[0]
+  for (const s of semaines) {
+    if (num(s) > num(latest) || (num(s) === num(latest) && s > latest)) latest = s
+  }
+  return rows.filter((r) => (r.semaine || '').trim() === latest)
 }
 
 function safeEqual(a: string, b: string) {
