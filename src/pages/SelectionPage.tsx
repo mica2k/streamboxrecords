@@ -5,6 +5,15 @@ import { Link } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Instagram, Youtube, Music2, Apple, Disc3 } from 'lucide-react';
+
+const LINKS: { key: string; label: string; Icon: typeof Music2 }[] = [
+  { key: 'spotify', label: 'Spotify', Icon: Disc3 },
+  { key: 'apple_music', label: 'Apple Music', Icon: Apple },
+  { key: 'instagram', label: 'Instagram', Icon: Instagram },
+  { key: 'youtube', label: 'YouTube', Icon: Youtube },
+  { key: 'tiktok', label: 'TikTok', Icon: Music2 },
+];
 
 export const TOKEN_KEY = 'sbr_session';
 const LEGACY = ['sbr_selection_token', 'sbr_selection_key', 'sbr_investor_name'];
@@ -69,6 +78,13 @@ const SelectionPage = () => {
   const [loadError, setLoadError] = useState(false);
   const [pending, setPending] = useState<string | null>(null);
   const [voteError, setVoteError] = useState<string | null>(null);
+  const [counts, setCounts] = useState<Record<string, number>>({});
+  const [avis, setAvis] = useState<Record<string, string>>({});
+  const [avisSaved, setAvisSaved] = useState<Record<string, string>>({});
+  const [avisMsg, setAvisMsg] = useState<Record<string, string>>({});
+  const [proposing, setProposing] = useState(false);
+  const [prop, setProp] = useState({ artiste: '', lien: '', commentaire: '' });
+  const [propMsg, setPropMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [closesAt, setClosesAt] = useState<string | null>(null);
   const remaining = useRemaining(closesAt);
   const closed = remaining !== null && remaining <= 0;
@@ -163,6 +179,8 @@ const SelectionPage = () => {
       setWinner(res.data.winner || null);
       setClosesAt(res.data.closesAt || null);
       setVoted(Object.fromEntries((res.data.voted as string[]).map((id) => [id, true])));
+      setCounts(res.data.counts || {});
+      setAvis(res.data.avis || {}); setAvisSaved(res.data.avis || {});
     });
   }, [token, logout, retry]);
 
@@ -217,10 +235,41 @@ const SelectionPage = () => {
     if (res.data?.error === 'closed') { setClosesAt(new Date(0).toISOString()); setVoteError('Votes clos, résultat lundi.'); return; }
     if (!res.ok) { setVoteError("Le vote n'a pas pu être enregistré. Réessayez."); return; }
     setVoted((v) => ({ ...v, [r.id]: true }));
+    const again = await callSelection({ action: 'load', t: token });
+    if (again.ok) setCounts(again.data.counts || {});
   };
 
+  const saveAvis = async (r: Row) => {
+    setAvisMsg((m) => ({ ...m, [r.id]: 'Enregistrement…' }));
+    const res = await callSelection({ action: 'avis', t: token, id: r.id, texte: (avis[r.id] || '').slice(0, 2000) });
+    if (res.data?.error === 'closed') { setClosesAt(new Date(0).toISOString()); }
+    if (!res.ok) { setAvisMsg((m) => ({ ...m, [r.id]: res.data?.error === 'closed' ? 'Vote clôturé.' : 'Échec, réessayez.' })); return; }
+    setAvisSaved((a) => ({ ...a, [r.id]: avis[r.id] || '' }));
+    setAvisMsg((m) => ({ ...m, [r.id]: 'Avis enregistré ✓' }));
+  };
+
+  const propose = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const artiste = prop.artiste.trim(), lien = prop.lien.trim();
+    if (!artiste || artiste.length > 120) { setPropMsg({ ok: false, text: 'Nom requis.' }); return; }
+    if (!/^https?:\/\/\S+$/.test(lien) || lien.length > 500) { setPropMsg({ ok: false, text: 'Lien valide requis (https://…).' }); return; }
+    setBusy(true);
+    const res = await callSelection({ action: 'propose', t: token, artiste, lien, commentaire: prop.commentaire.trim().slice(0, 1000) });
+    setBusy(false);
+    if (!res.ok) { setPropMsg({ ok: false, text: "L'envoi a échoué. Réessayez." }); return; }
+    setProp({ artiste: '', lien: '', commentaire: '' }); setProposing(false);
+    setPropMsg({ ok: true, text: "Merci, on l'analyse cette semaine." });
+  };
+
+  const hasVoted = Object.keys(voted).length > 0;
   const renderCard = (r: Row, canVote: boolean) => {
     const done = voted[r.id];
+    const reveal = !canVote || hasVoted;
+    const links = LINKS.filter((l) => /^https?:\/\//.test(r[l.key] || ''));
+    const stats = [
+      ['Auditeurs Spotify', r.auditeurs_spotify], ['Abonnés Instagram', r.abonnes_instagram],
+      ['Dernier titre', r.dernier_titre], ['Score SBR', r.score ? `${r.score}/100` : ''],
+    ].filter(([, v]) => v);
     return (
       <article key={`${r.semaine}-${r.id}`} className="rounded-[10px] border border-border bg-card p-5 md:p-6 space-y-4">
         <header className="flex items-start justify-between gap-4">
@@ -228,25 +277,59 @@ const SelectionPage = () => {
             <h3 className="font-editorial text-2xl text-foreground break-words">{r.artiste}</h3>
             <p className="font-ui text-sm text-muted-foreground">{[r.genre, r.ville].filter(Boolean).join(' · ')}</p>
           </div>
-          {r.score && (
-            <p className="shrink-0 font-editorial text-2xl text-primary">
-              {r.score}<span className="text-sm text-muted-foreground">/100</span>
-            </p>
+          {canVote && reveal && (
+            <p className="shrink-0 font-ui text-sm text-muted-foreground"><span className="font-editorial text-2xl text-primary">{counts[r.id] || 0}</span> vote{(counts[r.id] || 0) > 1 ? 's' : ''}</p>
           )}
         </header>
-        {r.angle && <p className="font-ui text-base leading-relaxed text-foreground/85">{r.angle}</p>}
         <Player url={r.embed_url} />
         {r.lien_ecoute && /^https?:\/\//.test(r.lien_ecoute) && (
           <a href={r.lien_ecoute} target="_blank" rel="noopener noreferrer"
-            className="inline-block font-ui text-sm text-muted-foreground underline underline-offset-4 hover:text-primary">
-            Écouter ailleurs ↗
+            className="inline-flex h-11 items-center rounded-[10px] border border-border px-4 font-ui text-sm hover:border-primary hover:text-primary">
+            Écouter ↗
           </a>
+        )}
+        {reveal && (
+          <>
+            {stats.length > 0 && (
+              <dl className="grid grid-cols-2 gap-3 font-ui text-sm">
+                {stats.map(([k, v]) => (
+                  <div key={k} className="rounded-[10px] bg-muted/30 px-3 py-2">
+                    <dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">{k}</dt>
+                    <dd className="mt-1 text-foreground break-words">{v}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+            {r.angle && <p className="font-ui text-base leading-relaxed text-foreground/85">{r.angle}</p>}
+            {links.length > 0 && (
+              <div className="flex flex-wrap gap-2">
+                {links.map(({ key, label, Icon }) => (
+                  <a key={key} href={r[key]} target="_blank" rel="noopener noreferrer" aria-label={`${label} — ${r.artiste}`} title={label}
+                    className="inline-flex h-11 w-11 items-center justify-center rounded-[10px] border border-border text-muted-foreground hover:border-primary hover:text-primary">
+                    <Icon className="h-5 w-5" aria-hidden="true" />
+                  </a>
+                ))}
+              </div>
+            )}
+          </>
         )}
         {canVote && (
           <Button size="lg" className="h-14 w-full rounded-[10px] text-base" disabled={!!done || closed || pending === r.id}
             variant={done || closed ? 'outline' : 'default'} onClick={() => vote(r)}>
-            {done ? 'Vote enregistré ✓' : closed ? 'Votes clos' : pending === r.id ? 'Enregistrement…' : 'Je signerais'}
+            {done ? 'Vote enregistré ✓' : closed ? 'Vote clôturé' : pending === r.id ? 'Enregistrement…' : 'Je signerais'}
           </Button>
+        )}
+        {canVote && hasVoted && (
+          <div className="space-y-2">
+            <label htmlFor={`avis-${r.id}`} className="font-ui text-sm text-muted-foreground">Ton avis <span className="text-xs">(facultatif)</span></label>
+            <textarea id={`avis-${r.id}`} maxLength={2000} rows={3} disabled={closed}
+              className="w-full rounded-[10px] border border-input bg-background p-3 font-ui text-sm text-foreground disabled:opacity-60"
+              value={avis[r.id] || ''} onChange={(e) => { setAvis((a) => ({ ...a, [r.id]: e.target.value })); setAvisMsg((m) => ({ ...m, [r.id]: '' })); }} />
+            {!closed && (avis[r.id] || '') !== (avisSaved[r.id] || '') && (
+              <Button size="sm" variant="outline" className="rounded-[10px]" onClick={() => saveAvis(r)}>Enregistrer mon avis</Button>
+            )}
+            {avisMsg[r.id] && <p role="status" className="font-ui text-xs text-muted-foreground">{avisMsg[r.id]}</p>}
+          </div>
         )}
       </article>
     );
@@ -346,17 +429,17 @@ const SelectionPage = () => {
           <Button asChild size="sm" variant="outline" className="rounded-[10px]"><Link to="/selection/admin">Admin</Link></Button>
         )}
       </div>
+      {remaining !== null && (
+        <p className={`mt-4 font-ui text-xs uppercase tracking-[0.2em] tabular-nums ${!closed && remaining < 86400000 ? 'text-destructive' : 'text-muted-foreground'}`} aria-live="off">
+          {closed ? 'Vote clôturé, résultats lundi' : <>Clôture dans <span className={remaining < 86400000 ? '' : 'text-primary'}>{fmtRemaining(remaining, true)}</span></>}
+        </p>
+      )}
       {winner && (
         <p className="mt-6 rounded-[10px] border border-primary/40 bg-primary/10 px-4 py-3 font-ui text-sm">
           Gagnant de la semaine {winner.semaine} : <span className="font-semibold text-primary">{winner.artiste}</span> ({winner.votes} vote{winner.votes > 1 ? 's' : ''})
         </p>
       )}
       <h1 className="mt-6 font-editorial text-3xl md:text-5xl leading-tight">SBR · Sélection de la semaine {semaine}</h1>
-      {remaining !== null && (
-        <p className="mt-3 font-ui text-xs uppercase tracking-[0.2em] text-muted-foreground" aria-live="polite">
-          {closed ? 'Votes clos, résultat lundi' : <>Votes ouverts encore <span className="text-primary">{fmtRemaining(remaining)}</span></>}
-        </p>
-      )}
       <p className="mt-4 font-ui text-sm text-muted-foreground">Connecté en tant que <span className="text-foreground">{investor}</span></p>
       {loadError && (
         <p className="mt-10 rounded-[10px] border border-destructive/50 p-4 font-ui text-sm">Impossible de charger la sélection pour le moment.</p>
@@ -373,7 +456,30 @@ const SelectionPage = () => {
           )}
         </>
       )}
-      <div className="mt-20 space-y-4 text-center">
+      <div className="mt-16 text-center">
+        {propMsg && !proposing && <p role="status" className={`mb-3 font-ui text-sm ${propMsg.ok ? 'text-primary' : 'text-destructive'}`}>{propMsg.text}</p>}
+        {proposing ? (
+          <form onSubmit={propose} className="mx-auto max-w-md space-y-3 rounded-[10px] border border-border bg-card p-5 text-left">
+            <h2 className="font-editorial text-xl">Proposer un artiste</h2>
+            <Input className="h-12 rounded-[10px]" placeholder="Nom de l'artiste" aria-label="Nom de l'artiste" maxLength={120} required
+              value={prop.artiste} onChange={(e) => setProp((p) => ({ ...p, artiste: e.target.value }))} autoFocus />
+            <Input className="h-12 rounded-[10px]" type="url" placeholder="Lien Spotify, Instagram, YouTube…" aria-label="Lien" maxLength={500} required
+              value={prop.lien} onChange={(e) => setProp((p) => ({ ...p, lien: e.target.value }))} />
+            <textarea className="w-full rounded-[10px] border border-input bg-background p-3 font-ui text-sm" rows={3} maxLength={1000}
+              placeholder="Commentaire (facultatif)" aria-label="Commentaire" value={prop.commentaire}
+              onChange={(e) => setProp((p) => ({ ...p, commentaire: e.target.value }))} />
+            {propMsg && !propMsg.ok && <p role="alert" className="font-ui text-sm text-destructive">{propMsg.text}</p>}
+            <div className="flex gap-2">
+              <Button type="button" variant="outline" className="h-12 flex-1 rounded-[10px]" onClick={() => { setProposing(false); setPropMsg(null); }}>Annuler</Button>
+              <Button type="submit" className="h-12 flex-1 rounded-[10px]" disabled={busy}>Envoyer</Button>
+            </div>
+          </form>
+        ) : (
+          <button type="button" className="font-ui text-sm text-muted-foreground underline underline-offset-4 hover:text-primary"
+            onClick={() => { setProposing(true); setPropMsg(null); }}>Proposer un artiste</button>
+        )}
+      </div>
+      <div className="mt-16 space-y-4 text-center">
         {pinMsg && !changing && <p className={`font-ui text-sm ${pinMsg.ok ? 'text-primary' : 'text-destructive'}`}>{pinMsg.text}</p>}
         {changing ? (
           <form onSubmit={changePin} className="mx-auto max-w-sm space-y-3 rounded-[10px] border border-border bg-card p-5 text-left">

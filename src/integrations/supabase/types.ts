@@ -58,6 +58,47 @@ export type Database = {
           },
         ]
       }
+      avis: {
+        Row: {
+          artist_id: string
+          artiste: string | null
+          id: string
+          investisseur: string
+          investor_id: string | null
+          semaine: string
+          texte: string
+          updated_at: string
+        }
+        Insert: {
+          artist_id: string
+          artiste?: string | null
+          id?: string
+          investisseur: string
+          investor_id?: string | null
+          semaine: string
+          texte: string
+          updated_at?: string
+        }
+        Update: {
+          artist_id?: string
+          artiste?: string | null
+          id?: string
+          investisseur?: string
+          investor_id?: string | null
+          semaine?: string
+          texte?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "avis_investor_id_fkey"
+            columns: ["investor_id"]
+            isOneToOne: false
+            referencedRelation: "investors"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       demo_submissions: {
         Row: {
           artist_name: string
@@ -297,48 +338,110 @@ export type Database = {
         }
         Relationships: []
       }
+      propositions: {
+        Row: {
+          artiste: string
+          commentaire: string | null
+          created_at: string
+          id: string
+          investisseur: string
+          investor_id: string | null
+          lien: string
+        }
+        Insert: {
+          artiste: string
+          commentaire?: string | null
+          created_at?: string
+          id?: string
+          investisseur: string
+          investor_id?: string | null
+          lien: string
+        }
+        Update: {
+          artiste?: string
+          commentaire?: string | null
+          created_at?: string
+          id?: string
+          investisseur?: string
+          investor_id?: string | null
+          lien?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "propositions_investor_id_fkey"
+            columns: ["investor_id"]
+            isOneToOne: false
+            referencedRelation: "investors"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       selection: {
         Row: {
+          abonnes_instagram: string | null
           angle: string | null
+          apple_music: string | null
           artiste: string | null
+          auditeurs_spotify: string | null
+          dernier_titre: string | null
           embed_url: string | null
           genre: string | null
           id: string | null
+          instagram: string | null
           lien_ecoute: string | null
           rang: string | null
           row_id: number
           score: string | null
           semaine: string
+          spotify: string | null
+          tiktok: string | null
           type: string | null
           ville: string | null
+          youtube: string | null
         }
         Insert: {
+          abonnes_instagram?: string | null
           angle?: string | null
+          apple_music?: string | null
           artiste?: string | null
+          auditeurs_spotify?: string | null
+          dernier_titre?: string | null
           embed_url?: string | null
           genre?: string | null
           id?: string | null
+          instagram?: string | null
           lien_ecoute?: string | null
           rang?: string | null
           row_id?: number
           score?: string | null
           semaine?: string
+          spotify?: string | null
+          tiktok?: string | null
           type?: string | null
           ville?: string | null
+          youtube?: string | null
         }
         Update: {
+          abonnes_instagram?: string | null
           angle?: string | null
+          apple_music?: string | null
           artiste?: string | null
+          auditeurs_spotify?: string | null
+          dernier_titre?: string | null
           embed_url?: string | null
           genre?: string | null
           id?: string | null
+          instagram?: string | null
           lien_ecoute?: string | null
           rang?: string | null
           row_id?: number
           score?: string | null
           semaine?: string
+          spotify?: string | null
+          tiktok?: string | null
           type?: string | null
           ville?: string | null
+          youtube?: string | null
         }
         Relationships: []
       }

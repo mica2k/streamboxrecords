@@ -71,6 +71,13 @@
       "when": 1790954143870,
       "tag": "0009_investors_active",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1790977863252,
+      "tag": "0010_propositions_avis_selection_links",
+      "breakpoints": true
     }
   ]
 }
