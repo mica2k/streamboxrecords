@@ -1,55 +1,25 @@
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors'
 import { createClient } from 'npm:@supabase/supabase-js@2'
-
-const SHEET_SECRET = 'sbrVote-7Qm2x9'
+import { refreshSelection } from '../_shared/sheet.ts'
 
 const json = (data: unknown, status = 200) =>
   new Response(JSON.stringify(data), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
 
-function parseCsv(text: string): string[][] {
-  const rows: string[][] = []
-  let row: string[] = [], field = '', q = false
-  for (let i = 0; i < text.length; i++) {
-    const c = text[i]
-    if (q) {
-      if (c === '"' && text[i + 1] === '"') { field += '"'; i++ }
-      else if (c === '"') q = false
-      else field += c
-    } else if (c === '"') q = true
-    else if (c === ',') { row.push(field); field = '' }
-    else if (c === '\n' || c === '\r') {
-      if (c === '\r' && text[i + 1] === '\n') i++
-      row.push(field); rows.push(row); row = []; field = ''
-    } else field += c
-  }
-  if (field || row.length) { row.push(field); rows.push(row) }
-  return rows.filter((r) => r.some((v) => v.trim()))
+const SIX_H = 6 * 3600 * 1000
+async function loadRows(admin: any) {
+  const { data } = await admin.from('selection').select('semaine, rang, type, id, artiste, genre, ville, score, angle, lien_ecoute, embed_url').order('row_id')
+  return ((data || []) as Record<string, string | null>[]).map((r) =>
+    Object.fromEntries(Object.entries(r).map(([k, v]) => [k, v ?? '']))) as Record<string, string>[]
 }
-
-async function loadRows() {
-  const sheetUrl = Deno.env.get('VOTES_SHEET_URL')
-  if (!sheetUrl) throw new Error('sheet_unavailable')
-  const url = `${sheetUrl}${sheetUrl.includes('?') ? '&' : '?'}secret=${SHEET_SECRET}`
-  const res = await fetch(url, { redirect: 'follow', signal: AbortSignal.timeout(8000) })
-  const text = await res.text()
-  const t = text.trim()
-  if (!res.ok || t.startsWith('<') || t.startsWith('{') || t.startsWith('[') || !t.includes(',')) {
-    console.error('sheet: not a CSV', { status: res.status, statusText: res.statusText, finalUrl: res.url.split('?')[0], body: t.slice(0, 200) })
-    throw new Error('sheet_unavailable')
-  }
-  const [head, ...data] = parseCsv(text)
-  const keys = head.map((h) => h.trim().toLowerCase())
-  const rows = data.map((d) => Object.fromEntries(keys.map((k, i) => [k, (d[i] || '').trim()]))) as Record<string, string>[]
-
-  // Keep only the most recent week. Semaine values like "S40": compare by numeric suffix.
-  const semaines = [...new Set(rows.map((r) => (r.semaine || '').trim()).filter(Boolean))]
-  if (!semaines.length) return []
-  const num = (s: string) => { const m = s.match(/(\d+)\s*$/); return m ? Number(m[1]) : -1 }
-  let latest = semaines[0]
-  for (const s of semaines) {
-    if (num(s) > num(latest) || (num(s) === num(latest) && s > latest)) latest = s
-  }
-  return rows.filter((r) => (r.semaine || '').trim() === latest)
+async function getMeta(admin: any): Promise<string | null> {
+  const { data } = await admin.from('selection_meta').select('derniere_maj').eq('id', 1).maybeSingle()
+  return data?.derniere_maj ?? null
+}
+function refreshIfStale(admin: any, maj: string | null) {
+  if (maj && Date.now() - new Date(maj).getTime() < SIX_H) return
+  const p = refreshSelection(admin).then((r) => console.log('background refresh', r))
+  // @ts-ignore EdgeRuntime is provided by the Supabase runtime
+  if (typeof EdgeRuntime !== 'undefined') EdgeRuntime.waitUntil(p)
 }
 
 function safeEqual(a: string, b: string) {
@@ -151,8 +121,12 @@ Deno.serve(async (req) => {
     return json({ ok: true, token: await sign(me.id, cle) })
   }
 
-  if (action === 'admin' || action === 'admin_reset') {
+  if (action === 'admin' || action === 'admin_reset' || action === 'admin_refresh') {
     if (!isAdmin) return json({ error: 'forbidden' }, 403)
+    if (action === 'admin_refresh') {
+      const r = await refreshSelection(admin)
+      return json({ ...r, derniere_maj: await getMeta(admin) }, r.ok ? 200 : 502)
+    }
     if (action === 'admin_reset') {
       const investorId = typeof body?.investorId === 'string' ? body.investorId : ''
       const pin = String(crypto.getRandomValues(new Uint32Array(1))[0] % 10000).padStart(4, '0')
@@ -166,15 +140,15 @@ Deno.serve(async (req) => {
       admin.from('investors').select('id, nom, last_seen, visits, pin_locked_until').order('nom'),
       admin.from('votes').select('semaine, artist_id, artiste, investisseur, investor_id, voted_at').order('voted_at', { ascending: false }).limit(5000),
     ])
-    let current = ''
-    try { current = (await loadRows()).find((r) => r.semaine)?.semaine || '' } catch { /* sheet private */ }
-    return json({ investors: investors || [], votes: votes || [], current })
+    const current = (await loadRows(admin)).find((r) => r.semaine)?.semaine || ''
+    return json({ investors: investors || [], votes: votes || [], current, derniere_maj: await getMeta(admin) })
   }
 
   if (action === 'load') {
     await admin.from('investors').update({ last_seen: new Date().toISOString(), visits: (me.visits || 0) + 1 }).eq('id', me.id)
     try {
-      const rows = await loadRows()
+      const [rows, maj] = await Promise.all([loadRows(admin), getMeta(admin)])
+      refreshIfStale(admin, maj)
       const semaine = rows.find((r) => r.semaine)?.semaine || ''
       let voted: string[] = []
       if (semaine) {
@@ -194,7 +168,7 @@ Deno.serve(async (req) => {
     if (!artistId) return json({ error: 'invalid_artist' }, 400)
 
     let rows: Record<string, string>[]
-    try { rows = await loadRows() } catch { return json({ error: 'sheet_unavailable' }, 502) }
+    try { rows = await loadRows(admin) } catch { return json({ error: 'sheet_unavailable' }, 502) }
     const row = rows.find((r) => r.id === artistId && (r.type || '').toLowerCase() === 'selection')
     if (!row) return json({ error: 'invalid_artist' }, 400)
 

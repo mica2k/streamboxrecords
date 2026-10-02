@@ -15,12 +15,17 @@ const Player = ({ url }: { url: string }) => {
   const allow = 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';
   if (/youtube\.com|youtu\.be/.test(url)) {
     return (
-      <div className="relative w-full overflow-hidden rounded-[10px]" style={{ aspectRatio: '16 / 9' }}>
+      <div className="relative w-full overflow-hidden rounded-[10px] bg-muted/30" style={{ aspectRatio: '16 / 9' }}>
         <iframe src={url} title="Lecteur" className="absolute inset-0 h-full w-full" loading="lazy" allow={allow} allowFullScreen />
       </div>
     );
   }
-  return <iframe src={url} title="Lecteur" height={152} className="block w-full rounded-[10px] border-0" loading="lazy" allow={allow} />;
+  const h = /music\.apple\.com/.test(url) ? 175 : 152;
+  return (
+    <div className="w-full overflow-hidden rounded-[10px] bg-muted/30" style={{ height: h }}>
+      <iframe src={url} title="Lecteur" height={h} className="block h-full w-full border-0" loading="lazy" allow={allow} />
+    </div>
+  );
 };
 
 export async function callSelection(payload: Record<string, unknown>) {
