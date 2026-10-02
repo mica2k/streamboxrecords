@@ -55,6 +55,7 @@ const SelectionPage = () => {
   const [loadError, setLoadError] = useState(false);
   const [pending, setPending] = useState<string | null>(null);
   const [voteError, setVoteError] = useState<string | null>(null);
+  const [winner, setWinner] = useState<{ semaine: string; artiste: string; votes: number } | null>(null);
 
   // Remove the key from the address bar once stored
   useEffect(() => {
@@ -79,6 +80,7 @@ const SelectionPage = () => {
     if (!res.ok) { setLoadError(true); return; }
     setInvestor(res.data.investor);
     setRows(res.data.rows);
+    setWinner(res.data.winner || null);
     setVoted(Object.fromEntries((res.data.voted as string[]).map((id) => [id, true])));
   }, [key, code, name]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -197,6 +199,11 @@ const SelectionPage = () => {
   return shell(
     <div className="mx-auto max-w-2xl px-4 py-10 md:py-16">
       <p className="font-ui text-xs uppercase tracking-[0.3em] text-muted-foreground">Streambox Records</p>
+      {winner && (
+        <p className="mb-6 rounded-[10px] border border-primary/40 bg-primary/10 px-4 py-3 font-ui text-sm">
+          Gagnant de la semaine {winner.semaine} : <span className="font-semibold text-primary">{winner.artiste}</span> ({winner.votes} vote{winner.votes > 1 ? 's' : ''})
+        </p>
+      )}
       <h1 className="mt-3 font-editorial text-3xl md:text-5xl leading-tight">SBR · Sélection de la semaine {semaine}</h1>
       <p className="mt-4 font-ui text-sm text-muted-foreground">
         Connecté en tant que <span className="text-foreground">{voter}</span>

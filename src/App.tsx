@@ -18,6 +18,7 @@ const DemosPage = lazy(() => import("./pages/DemosPage"));
 const UnsubscribePage = lazy(() => import("./pages/UnsubscribePage"));
 const ContactPage = lazy(() => import("./pages/ContactPage"));
 const SelectionPage = lazy(() => import("./pages/SelectionPage"));
+const SelectionAdminPage = lazy(() => import("./pages/SelectionAdminPage"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 const queryClient = new QueryClient();
@@ -46,6 +47,7 @@ const App = () => (
               <Route path="/contact" element={<ContactPage />} />
               <Route path="/investors" element={<InvestorLoginPage />} />
               <Route path="/selection" element={<SelectionPage />} />
+              <Route path="/selection/admin" element={<SelectionAdminPage />} />
               <Route path="/unsubscribe" element={<UnsubscribePage />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
