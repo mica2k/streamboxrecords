@@ -311,7 +311,7 @@ const SelectionPage = () => {
               )}
               {canVote && (
                 <Button type="button" size="sm" variant="outline" className="h-11 w-full rounded-[10px]"
-                  disabled={closed || followPending === r.id} onClick={() => follow(r)}>
+                  disabled={closed || !!isFollowed || followPending === r.id} onClick={() => follow(r)}>
                   {followPending === r.id ? 'Enregistrement…' : isFollowed ? 'Suivi ✓' : 'Je suivrais'}
                 </Button>
               )}

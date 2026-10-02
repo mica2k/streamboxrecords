@@ -363,9 +363,7 @@ Deno.serve(async (req) => {
     const { data: existing } = await admin.from('suivis').select('id')
       .eq('semaine', row.semaine).eq('investor_id', me.id).eq('artist_id', row.id).maybeSingle()
     if (existing) {
-      const { error } = await admin.from('suivis').delete().eq('id', existing.id)
-      if (error) return json({ error: 'failed' }, 500)
-      return json({ ok: true, followed: false })
+      return json({ ok: true, followed: true, already: true })
     }
 
     const { error } = await admin.from('suivis').insert({
@@ -400,7 +398,7 @@ Deno.serve(async (req) => {
       const { error: mailErr } = await admin.functions.invoke('send-transactional-email', {
         body: {
           templateName: 'vote-notification',
-          idempotencyKey: `vote-${row.semaine}-${row.id}-${voter.toLowerCase()}`,
+          idempotencyKey: `vote-${row.semaine}-${row.id}-${me.id}-${crypto.randomUUID()}`,
           templateData: { semaine: row.semaine, id: row.id, investisseur: voter },
         },
       })
