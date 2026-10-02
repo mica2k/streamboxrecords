@@ -67,6 +67,7 @@ async function hashPin(pin: string, saltB64?: string) {
   return `${btoa(String.fromCharCode(...salt))}:${btoa(String.fromCharCode(...new Uint8Array(bits)))}`
 }
 const verifyPin = async (pin: string, stored: string) => safeEqual(await hashPin(pin, stored.split(':')[0]), stored)
+const sha256 = async (s: string) => b64url(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))
 const newCle = () => b64url(crypto.getRandomValues(new Uint8Array(24)).buffer)
 const isPin = (p: unknown): p is string => typeof p === 'string' && /^\d{4}$/.test(p)
 
@@ -97,6 +98,44 @@ Deno.serve(async (req) => {
   const action = body?.action
   const t = typeof body?.t === 'string' ? body.t.trim().slice(0, 200) : ''
   const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!)
+
+  if (action === 'forgot_admin') {
+    const { data: adms } = await admin.from('investor_admins').select('investor_id, investors(id, nom, email)')
+    const target = (adms || []).map((a: any) => a.investors).find((i: any) => i?.email)
+    if (target) {
+      const { data: recent } = await admin.from('admin_login_tokens').select('id').eq('investor_id', target.id)
+        .gt('created_at', new Date(Date.now() - 60000).toISOString()).limit(1)
+      if (!recent?.length) {
+        const raw = newCle()
+        await admin.from('admin_login_tokens').insert({
+          investor_id: target.id, token_hash: await sha256(raw), expires_at: new Date(Date.now() + 15 * 60000).toISOString(),
+        })
+        const origin = req.headers.get('origin') || ''
+        const base = /^https:\/\/((www\.)?streambox-records\.(com|be)|[a-z0-9-]+\.lovable\.app)$/.test(origin) ? origin : 'https://streambox-records.com'
+        const { error } = await admin.functions.invoke('send-transactional-email', {
+          body: { templateName: 'admin-login-link', recipientEmail: target.email, idempotencyKey: `admin-link-${raw.slice(0, 12)}`,
+            templateData: { url: `${base}/selection?magic=${raw}`, nom: target.nom } },
+        })
+        if (error) console.error('admin link email failed', error)
+      }
+    }
+    return json({ ok: true })
+  }
+
+  if (action === 'magic_login') {
+    const raw = typeof body?.magic === 'string' ? body.magic.slice(0, 100) : ''
+    if (!raw) return json({ error: 'invalid' }, 400)
+    const { data: tok } = await admin.from('admin_login_tokens').select('id, investor_id, expires_at, used_at').eq('token_hash', await sha256(raw)).maybeSingle()
+    if (!tok || tok.used_at || new Date(tok.expires_at) < new Date()) return json({ error: 'expired' }, 410)
+    const { data: upd } = await admin.from('admin_login_tokens')
+      .update({ used_at: new Date().toISOString(), reset_until: new Date(Date.now() + 15 * 60000).toISOString() })
+      .eq('id', tok.id).is('used_at', null).select('id')
+    if (!upd?.length) return json({ error: 'expired' }, 410)
+    const { data: inv } = await admin.from('investors').select('id, cle').eq('id', tok.investor_id).maybeSingle()
+    if (!inv) return json({ error: 'expired' }, 410)
+    await admin.from('investors').update({ pin_attempts: 0, pin_locked_until: null }).eq('id', inv.id)
+    return json({ token: await sign(inv.id, inv.cle), reset: raw })
+  }
 
   if (action === 'names') {
     const { data } = await admin.from('investors').select('id, nom').order('nom')
@@ -130,9 +169,17 @@ Deno.serve(async (req) => {
   const isAdmin = !!adm
 
   if (action === 'change_pin') {
-    if (!isPin(body?.current) || !isPin(body?.pin)) return json({ error: 'invalid_pin' }, 400)
-    if (me.pin_locked_until && new Date(me.pin_locked_until) > new Date()) return json({ error: 'locked' }, 429)
-    if (!me.pin_hash || !(await verifyPin(body.current, me.pin_hash))) return json({ error: 'wrong_pin' }, 403)
+    if (!isPin(body?.pin)) return json({ error: 'invalid_pin' }, 400)
+    if (typeof body?.reset === 'string' && body.reset) {
+      const { data: tok } = await admin.from('admin_login_tokens').select('id, reset_until')
+        .eq('token_hash', await sha256(body.reset.slice(0, 100))).eq('investor_id', me.id).maybeSingle()
+      if (!tok?.reset_until || new Date(tok.reset_until) < new Date()) return json({ error: 'expired' }, 410)
+      await admin.from('admin_login_tokens').update({ reset_until: null }).eq('id', tok.id)
+    } else {
+      if (!isPin(body?.current)) return json({ error: 'invalid_pin' }, 400)
+      if (me.pin_locked_until && new Date(me.pin_locked_until) > new Date()) return json({ error: 'locked' }, 429)
+      if (!me.pin_hash || !(await verifyPin(body.current, me.pin_hash))) return json({ error: 'wrong_pin' }, 403)
+    }
     const cle = newCle()
     await admin.from('investors').update({ pin_hash: await hashPin(body.pin), cle, pin_attempts: 0 }).eq('id', me.id)
     return json({ ok: true, token: await sign(me.id, cle) })
