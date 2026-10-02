@@ -14,6 +14,44 @@ export type Database = {
   }
   public: {
     Tables: {
+      admin_login_tokens: {
+        Row: {
+          created_at: string
+          expires_at: string
+          id: string
+          investor_id: string
+          reset_until: string | null
+          token_hash: string
+          used_at: string | null
+        }
+        Insert: {
+          created_at?: string
+          expires_at: string
+          id?: string
+          investor_id: string
+          reset_until?: string | null
+          token_hash: string
+          used_at?: string | null
+        }
+        Update: {
+          created_at?: string
+          expires_at?: string
+          id?: string
+          investor_id?: string
+          reset_until?: string | null
+          token_hash?: string
+          used_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "admin_login_tokens_investor_id_fkey"
+            columns: ["investor_id"]
+            isOneToOne: false
+            referencedRelation: "investors"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       demo_submissions: {
         Row: {
           artist_name: string

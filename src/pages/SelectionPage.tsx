@@ -81,6 +81,31 @@ const SelectionPage = () => {
     setToken(''); setInvestor(null); setRows(null); setIsAdmin(false); setVoted({});
   }, []);
 
+  const [resetTicket, setResetTicket] = useState<string | null>(null);
+  const [forgotMsg, setForgotMsg] = useState<string | null>(null);
+
+  // One-time admin login link: /selection?magic=...
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const magic = params.get('magic');
+    if (!magic) return;
+    params.delete('magic');
+    window.history.replaceState(null, '', window.location.pathname + (params.toString() ? `?${params}` : ''));
+    callSelection({ action: 'magic_login', magic }).then((r) => {
+      if (!r.ok || !r.data?.token) { setForgotMsg('Ce lien a expiré ou a déjà été utilisé. Demandez-en un nouveau.'); return; }
+      localStorage.setItem(TOKEN_KEY, r.data.token);
+      setResetTicket(r.data.reset);
+      setChanging(true); setPin(''); setPin2('');
+      setToken(r.data.token);
+    });
+  }, []);
+
+  const forgotAdmin = async () => {
+    setForgotMsg('Envoi…');
+    const r = await callSelection({ action: 'forgot_admin' });
+    setForgotMsg(r.ok ? 'Un lien de connexion (valable 15 minutes) a été envoyé à l’adresse de l’admin.' : 'Échec de l’envoi, réessayez.');
+  };
+
   useEffect(() => {
     if (token) return;
     setNamesError(false);
@@ -129,11 +154,14 @@ const SelectionPage = () => {
     setPinMsg(null);
     if (!/^\d{4}$/.test(pin) || pin !== pin2) { setPinMsg({ ok: false, text: 'Nouveau code : 4 chiffres, identiques deux fois.' }); return; }
     setBusy(true);
-    const res = await callSelection({ action: 'change_pin', t: token, current, pin });
+    const res = await callSelection({ action: 'change_pin', t: token, pin, ...(resetTicket ? { reset: resetTicket } : { current }) });
     setBusy(false);
-    if (!res.ok) { setPinMsg({ ok: false, text: res.status === 403 ? 'Ancien code incorrect.' : 'Échec, réessayez.' }); return; }
+    if (!res.ok) {
+      if (res.status === 410) { setResetTicket(null); setPinMsg({ ok: false, text: 'Lien expiré : entrez votre ancien code ou demandez un nouveau lien.' }); return; }
+      setPinMsg({ ok: false, text: res.status === 403 ? 'Ancien code incorrect.' : 'Échec, réessayez.' }); return;
+    }
     localStorage.setItem(TOKEN_KEY, res.data.token);
-    setCurrent(''); setPin(''); setPin2(''); setChanging(false);
+    setCurrent(''); setPin(''); setPin2(''); setChanging(false); setResetTicket(null);
     setPinMsg({ ok: true, text: 'Code modifié ✓' });
     setToken(res.data.token);
   };
@@ -237,6 +265,12 @@ const SelectionPage = () => {
           <Button type="submit" size="lg" className="h-14 w-full rounded-[10px] text-base" disabled={busy}>
             {busy ? 'Vérification…' : 'Se connecter'}
           </Button>
+          <div className="flex flex-wrap justify-between gap-2 pt-1 font-ui text-xs text-muted-foreground">
+            <button type="button" className="underline underline-offset-4 hover:text-foreground"
+              onClick={() => setForgotMsg('Demande à Michael de réinitialiser ton code.')}>Code oublié ?</button>
+            <button type="button" className="underline underline-offset-4 hover:text-foreground" onClick={forgotAdmin}>Code oublié ? (admin)</button>
+          </div>
+          {forgotMsg && <p role="status" className="font-ui text-sm text-muted-foreground">{forgotMsg}</p>}
         </form>
       </div>
     );
@@ -282,10 +316,14 @@ const SelectionPage = () => {
         {changing ? (
           <form onSubmit={changePin} className="mx-auto max-w-sm space-y-3 rounded-[10px] border border-border bg-card p-5 text-left">
             <h2 className="font-editorial text-xl">Changer mon code</h2>
+            {resetTicket ? (
+              <p className="font-ui text-sm text-primary">Connecté via le lien e-mail. Choisissez votre nouveau code.</p>
+            ) : (
+              <Input className="h-12 text-center text-xl tracking-[0.6em]" type="password" inputMode="numeric" maxLength={4}
+              placeholder="Ancien code" value={current} onChange={(e) => setCurrent(e.target.value.replace(/\D/g, ''))} autoComplete="off" required autoFocus />
+            )}
             <Input className="h-12 text-center text-xl tracking-[0.6em]" type="password" inputMode="numeric" maxLength={4}
-            placeholder="Ancien code" value={current} onChange={(e) => setCurrent(e.target.value.replace(/\D/g, ''))} autoComplete="off" required autoFocus />
-            <Input className="h-12 text-center text-xl tracking-[0.6em]" type="password" inputMode="numeric" maxLength={4}
-            placeholder="Nouveau code" value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))} autoComplete="off" required />
+            placeholder="Nouveau code" value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))} autoComplete="off" required autoFocus={!!resetTicket} />
             <Input className="h-12 text-center text-xl tracking-[0.6em]" type="password" inputMode="numeric" maxLength={4}
             placeholder="Confirmer" value={pin2} onChange={(e) => setPin2(e.target.value.replace(/\D/g, ''))} autoComplete="off" required />
             {pinMsg && <p role="alert" className="font-ui text-sm text-destructive">{pinMsg.text}</p>}
