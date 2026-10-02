@@ -1,33 +1,28 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
-import { supabase } from '@/integrations/supabase/client';
+import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { callSelection, TOKEN_KEY } from './SelectionPage';
 
-type Investor = { id: string; nom: string; email: string | null; cle: string; phone: string | null; has_pin?: boolean; last_seen: string | null; visits: number };
+type Investor = { id: string; nom: string; last_seen: string | null; visits: number; pin_locked_until: string | null };
 type Vote = { semaine: string; artist_id: string; artiste: string | null; investisseur: string; investor_id: string | null; voted_at: string };
 
-const STORE = 'sbr_admin_code';
 const fmt = (d: string | null) => (d ? new Date(d).toLocaleString('fr-BE', { dateStyle: 'short', timeStyle: 'short' }) : '—');
 
 const SelectionAdminPage = () => {
-  const [code, setCode] = useState(() => sessionStorage.getItem(STORE) || '');
-  const [input, setInput] = useState('');
-  const [error, setError] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const navigate = useNavigate();
+  const token = localStorage.getItem(TOKEN_KEY) || '';
   const [data, setData] = useState<{ investors: Investor[]; votes: Vote[]; current: string } | null>(null);
-  const [copied, setCopied] = useState<string | null>(null);
+  const [newPins, setNewPins] = useState<Record<string, string>>({});
+  const [busy, setBusy] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!code) return;
-    setLoading(true);
-    supabase.functions.invoke('selection', { body: { action: 'admin', adminCode: code } }).then(({ data: d, error: e }) => {
-      setLoading(false);
-      if (e || !d || d.error) { sessionStorage.removeItem(STORE); setCode(''); setError(true); return; }
-      sessionStorage.setItem(STORE, code);
-      setData(d);
+    if (!token) { navigate('/selection', { replace: true }); return; }
+    callSelection({ action: 'admin', t: token }).then((r) => {
+      if (!r.ok) { navigate('/selection', { replace: true }); return; }
+      setData(r.data);
     });
-  }, [code]);
+  }, [token, navigate]);
 
   const latestWeek = useMemo(() => data?.current || data?.votes[0]?.semaine || '', [data]);
 
@@ -48,40 +43,13 @@ const SelectionAdminPage = () => {
   const weekVotes = (inv: Investor) =>
     (data?.votes || []).filter((v) => v.semaine === latestWeek && (v.investor_id === inv.id || v.investisseur.toLowerCase() === inv.nom.toLowerCase()));
 
-  const [phones, setPhones] = useState<Record<string, string>>({});
-  const [busy, setBusy] = useState<string | null>(null);
-  const link = (inv: Investor) => `https://streambox-records.com/selection?k=${inv.cle}`;
-  const patch = (id: string, p: Partial<Investor>) =>
-    setData((d) => d && { ...d, investors: d.investors.map((i) => (i.id === id ? { ...i, ...p } : i)) });
-
-  const rotate = async (inv: Investor) => {
-    if (!confirm(`Générer un nouveau lien pour ${inv.nom} ? L'ancien lien ne fonctionnera plus.`)) return;
+  const reset = async (inv: Investor) => {
+    if (!confirm(`Réinitialiser le code de ${inv.nom} ? Ses appareils seront déconnectés.`)) return;
     setBusy(inv.id);
-    const { data: d, error: e } = await supabase.functions.invoke('selection', { body: { action: 'admin_rotate', adminCode: code, investorId: inv.id } });
+    const r = await callSelection({ action: 'admin_reset', t: token, investorId: inv.id });
     setBusy(null);
-    if (e || !d?.cle) { alert('Échec de la génération.'); return; }
-    patch(inv.id, { cle: d.cle });
-  };
-
-  const phoneOf = (inv: Investor) => phones[inv.id] ?? inv.phone ?? '';
-  const waNumber = (p: string) => p.replace(/[^\d+]/g, '').replace(/^\+/, '').replace(/^00/, '').replace(/^0(?=4)/, '32');
-
-  const sendWa = async (inv: Investor) => {
-    const p = phoneOf(inv);
-    const num = waNumber(p);
-    if (num.length < 8) { alert('Numéro de téléphone invalide.'); return; }
-    const text = `Bonjour ${inv.nom}, voici ton lien personnel pour la sélection SBR de la semaine : ${link(inv)}`;
-    window.open(`https://wa.me/${num}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
-    if (p !== (inv.phone ?? '')) {
-      const { data: d } = await supabase.functions.invoke('selection', { body: { action: 'admin_phone', adminCode: code, investorId: inv.id, phone: p } });
-      if (d && !d.error) patch(inv.id, { phone: d.phone || null });
-    }
-  };
-
-  const copy = async (inv: Investor) => {
-    await navigator.clipboard.writeText(link(inv));
-    setCopied(inv.id);
-    setTimeout(() => setCopied(null), 1500);
+    if (!r.ok || !r.data?.pin) { alert('Échec de la réinitialisation.'); return; }
+    setNewPins((p) => ({ ...p, [inv.id]: r.data.pin }));
   };
 
   const head = (
@@ -94,17 +62,7 @@ const SelectionAdminPage = () => {
   if (!data) {
     return (
       <main id="main-content" className="flex min-h-screen items-center justify-center bg-background p-4 text-foreground">
-        {head}
-        {loading ? <p className="font-ui text-muted-foreground">Chargement…</p> : (
-          <form onSubmit={(e) => { e.preventDefault(); if (input.trim()) { setError(false); setCode(input.trim()); } }}
-            className="w-full max-w-md space-y-4 rounded-[10px] border border-border bg-card p-6">
-            <h1 className="font-editorial text-2xl">Administration</h1>
-            <Input className="h-12 text-base" type="password" placeholder="Code admin" value={input} maxLength={200}
-              onChange={(e) => setInput(e.target.value)} autoComplete="off" autoFocus aria-invalid={error} />
-            {error && <p role="alert" className="font-ui text-sm text-destructive">Code invalide.</p>}
-            <Button type="submit" size="lg" className="h-14 w-full rounded-[10px] text-base">Entrer</Button>
-          </form>
-        )}
+        {head}<p className="font-ui text-muted-foreground">Chargement…</p>
       </main>
     );
   }
@@ -114,49 +72,41 @@ const SelectionAdminPage = () => {
       {head}
       <div className="mx-auto max-w-5xl space-y-14 px-4 py-10 md:py-16">
         <header>
-          <p className="font-ui text-xs uppercase tracking-[0.3em] text-muted-foreground">SBR · Admin</p>
+          <div className="flex items-center justify-between gap-4">
+            <p className="font-ui text-xs uppercase tracking-[0.3em] text-muted-foreground">SBR · Admin</p>
+            <Link to="/selection" className="font-ui text-sm text-muted-foreground underline underline-offset-4 hover:text-primary">← Sélection</Link>
+          </div>
           <h1 className="mt-3 font-editorial text-3xl md:text-4xl">Investisseurs</h1>
           {latestWeek && <p className="mt-2 font-ui text-sm text-muted-foreground">Votes de la semaine {latestWeek}</p>}
         </header>
 
         <section className="space-y-3">
-          {data.investors.length === 0 && <p className="font-ui text-sm text-muted-foreground">Aucun investisseur.</p>}
           {data.investors.map((inv) => {
             const never = !inv.last_seen;
             const wv = weekVotes(inv);
+            const locked = inv.pin_locked_until && new Date(inv.pin_locked_until) > new Date();
             return (
               <article key={inv.id}
                 className={`rounded-[10px] border p-4 md:p-5 font-ui text-sm ${never ? 'border-destructive/60 bg-destructive/10' : 'border-border bg-card'}`}>
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <p className={`text-base font-semibold ${never ? 'text-destructive' : ''}`}>{inv.nom}</p>
-                    <p className="text-muted-foreground">{inv.email || '—'}</p>
+                    <p className="text-muted-foreground">
+                      {never ? <span className="text-destructive">Jamais connecté</span> : <>Dernière visite : {fmt(inv.last_seen)}</>}
+                      {' · '}{inv.visits} visite{inv.visits > 1 ? 's' : ''}
+                      {locked && <span className="text-destructive"> · bloqué</span>}
+                    </p>
                   </div>
-                  <div className="text-right text-muted-foreground">
-                    <p>{never ? <span className="text-destructive">Jamais ouvert</span> : <>Dernière visite : {fmt(inv.last_seen)}</>}</p>
-                    <p>{inv.visits} visite{inv.visits > 1 ? 's' : ''}</p>
-                  </div>
-                </div>
-                <div className="mt-3 flex flex-wrap items-center gap-2">
-                  <code className="min-w-0 flex-1 break-all rounded-[10px] bg-muted px-3 py-2 text-xs">
-                    https://streambox-records.com/selection?k={inv.cle}
-                  </code>
-                  <Button size="sm" variant="outline" className="rounded-[10px]" onClick={() => copy(inv)}>
-                    {copied === inv.id ? 'Copié ✓' : 'Copier le lien'}
-                  </Button>
-                  <Button size="sm" variant="outline" className="rounded-[10px]" disabled={busy === inv.id} onClick={() => rotate(inv)}>
-                    {busy === inv.id ? '…' : 'Nouveau lien'}
+                  <Button size="sm" variant="outline" className="rounded-[10px]" disabled={busy === inv.id} onClick={() => reset(inv)}>
+                    {busy === inv.id ? '…' : 'Réinitialiser le code'}
                   </Button>
                 </div>
-                <div className="mt-2 flex flex-wrap items-center gap-2">
-                  <Input type="tel" inputMode="tel" placeholder="Téléphone (ex. 0475 20 22 05)" className="h-9 min-w-0 flex-1 rounded-[10px] text-sm"
-                    value={phoneOf(inv)} maxLength={25} aria-label={`Téléphone de ${inv.nom}`}
-                    onChange={(e) => setPhones((p) => ({ ...p, [inv.id]: e.target.value }))} />
-                  <Button size="sm" className="rounded-[10px]" onClick={() => sendWa(inv)} disabled={!phoneOf(inv).trim()}>
-                    Envoyer sur WhatsApp
-                  </Button>
-                </div>
-                <p className="mt-2 text-xs text-muted-foreground">PIN : {inv.has_pin ? 'créé' : 'pas encore créé'}</p>
+                {newPins[inv.id] && (
+                  <p className="mt-3 rounded-[10px] border border-primary/40 bg-primary/10 px-3 py-2">
+                    Nouveau code : <span className="font-mono text-lg font-semibold tracking-[0.3em] text-primary">{newPins[inv.id]}</span>
+                    <span className="ml-2 text-xs text-muted-foreground">(affiché une seule fois)</span>
+                  </p>
+                )}
                 <p className="mt-3 text-muted-foreground">
                   Votes ({wv.length}) : <span className="text-foreground">{wv.length ? wv.map((v) => v.artiste || v.artist_id).join(', ') : '—'}</span>
                 </p>
