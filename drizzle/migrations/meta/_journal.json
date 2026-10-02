@@ -29,6 +29,13 @@
       "when": 1790952094269,
       "tag": "0003_investors_phone_pin",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1790952275591,
+      "tag": "0004_investor_admins",
+      "breakpoints": true
     }
   ]
 }
