@@ -12,9 +12,21 @@ const fmt = (d: string | null) => (d ? new Date(d).toLocaleString('fr-BE', { dat
 const SelectionAdminPage = () => {
   const navigate = useNavigate();
   const token = localStorage.getItem(TOKEN_KEY) || '';
-  const [data, setData] = useState<{ investors: Investor[]; votes: Vote[]; current: string } | null>(null);
+  const [data, setData] = useState<{ investors: Investor[]; votes: Vote[]; current: string; derniere_maj: string | null } | null>(null);
   const [newPins, setNewPins] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState<string | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
+  const [refreshMsg, setRefreshMsg] = useState<{ ok: boolean; text: string } | null>(null);
+
+  const refresh = async () => {
+    setRefreshing(true); setRefreshMsg(null);
+    const r = await callSelection({ action: 'admin_refresh', t: token });
+    setRefreshing(false);
+    if (r.ok && r.data?.ok) {
+      setData((d) => (d ? { ...d, derniere_maj: r.data.derniere_maj } : d));
+      setRefreshMsg({ ok: true, text: `Sélection mise à jour (${r.data.count} lignes).` });
+    } else setRefreshMsg({ ok: false, text: 'Échec : l’ancienne sélection est conservée.' });
+  };
 
   useEffect(() => {
     if (!token) { navigate('/selection', { replace: true }); return; }
@@ -78,6 +90,13 @@ const SelectionAdminPage = () => {
           </div>
           <h1 className="mt-3 font-editorial text-3xl md:text-4xl">Investisseurs</h1>
           {latestWeek && <p className="mt-2 font-ui text-sm text-muted-foreground">Votes de la semaine {latestWeek}</p>}
+          <div className="mt-5 flex flex-wrap items-center gap-3 rounded-[10px] border border-border bg-card p-4 font-ui text-sm">
+            <span className="text-muted-foreground">Dernière mise à jour de la sélection : <span className="text-foreground">{fmt(data.derniere_maj)}</span></span>
+            <Button size="sm" className="rounded-[10px]" disabled={refreshing} onClick={refresh}>
+              {refreshing ? 'Mise à jour…' : 'Mettre à jour la sélection maintenant'}
+            </Button>
+            {refreshMsg && <span className={refreshMsg.ok ? 'text-primary' : 'text-destructive'}>{refreshMsg.text}</span>}
+          </div>
         </header>
 
         <section className="space-y-3">
