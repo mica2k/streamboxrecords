@@ -282,7 +282,7 @@ Deno.serve(async (req) => {
     const current = rows.find((r) => r.semaine)?.semaine || ''
     const meta = await getMetaFull(admin)
     const selection = rows.filter((r) => (r.type || '').toLowerCase() === 'selection').map((r) => ({ id: r.id, artiste: r.artiste }))
-    return json({ investors: investors || [], votes: votes || [], current, selection, derniere_maj: meta.derniere_maj, closesAt: closesAt(meta.ouverte_le) })
+    return json({ meId: me.id, investors: investors || [], votes: votes || [], current, selection, derniere_maj: meta.derniere_maj, closesAt: closesAt(meta.ouverte_le) })
   }
 
   if (action === 'load') {
