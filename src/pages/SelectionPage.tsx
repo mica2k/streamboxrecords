@@ -5,7 +5,6 @@ import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 
-const NAME_KEY = 'sbr_investor_name';
 const CODE_KEY = 'sbr_selection_code';
 const KEY_KEY = 'sbr_selection_key';
 const TOKEN_KEY = 'sbr_selection_token';
@@ -46,7 +45,6 @@ const SelectionPage = () => {
   const [code, setCode] = useState(() => (key || token ? '' : sessionStorage.getItem(CODE_KEY) || ''));
   const [codeInput, setCodeInput] = useState('');
   const [codeError, setCodeError] = useState(false);
-  const [name, setName] = useState(() => localStorage.getItem(NAME_KEY) || '');
   const [pick, setPick] = useState<{ id: string; nom: string; has_pin: boolean }[] | null>(null);
   const [picked, setPicked] = useState('');
   const [pin, setPin] = useState('');
@@ -271,10 +269,6 @@ const SelectionPage = () => {
       <h1 className="mt-3 font-editorial text-3xl md:text-5xl leading-tight">SBR · Sélection de la semaine {semaine}</h1>
       <p className="mt-4 font-ui text-sm text-muted-foreground">
         Connecté en tant que <span className="text-foreground">{voter}</span>
-        {!investor && (
-          <> · <button className="underline underline-offset-4 hover:text-primary"
-            onClick={() => { localStorage.removeItem(NAME_KEY); setName(''); }}>changer</button></>
-        )}
       </p>
       {loadError && (
         <p className="mt-10 rounded-[10px] border border-destructive/50 p-4 font-ui text-sm">
