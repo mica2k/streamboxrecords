@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Instagram, Youtube, Music2, Apple, Disc3 } from 'lucide-react';
+import { ArrowLeft, Info, Instagram, Youtube, Music2, Apple, Disc3 } from 'lucide-react';
 
 const LINKS: { key: string; label: string; Icon: typeof Music2 }[] = [
   { key: 'spotify', label: 'Spotify', Icon: Disc3 },
@@ -19,6 +19,23 @@ export const TOKEN_KEY = 'sbr_session';
 const LEGACY = ['sbr_selection_token', 'sbr_selection_key', 'sbr_investor_name'];
 
 type Row = Record<string, string>;
+
+const formatCompact = (value: string) => {
+  const cleaned = value.trim();
+  if (!cleaned) return '';
+  if (/[a-zA-Z]/.test(cleaned)) return cleaned;
+  const numeric = Number(cleaned.replace(/[\s.]/g, '').replace(',', '.'));
+  if (!Number.isFinite(numeric)) return cleaned;
+  return new Intl.NumberFormat('fr-BE', { notation: 'compact', maximumFractionDigits: 1 }).format(numeric);
+};
+
+const statusClass = (status: string) => {
+  const normalized = status.trim().toLocaleLowerCase('fr');
+  if (normalized.includes('libre')) return 'border-[hsl(var(--status-free)/0.55)] bg-[hsl(var(--status-free)/0.12)] text-[hsl(var(--status-free))]';
+  if (normalized.includes('à vérifier') || normalized.includes('a verifier')) return 'border-[hsl(var(--status-check)/0.55)] bg-[hsl(var(--status-check)/0.12)] text-[hsl(var(--status-check))]';
+  if (normalized.includes('signé sbr') || normalized.includes('signe sbr')) return 'border-[hsl(var(--status-signed)/0.55)] bg-[hsl(var(--status-signed)/0.12)] text-[hsl(var(--status-signed))]';
+  return 'border-border bg-muted/40 text-muted-foreground';
+};
 
 const Player = ({ url }: { url: string }) => {
   if (!url || !/^https:\/\//.test(url)) return null;
@@ -280,29 +297,32 @@ const SelectionPage = () => {
   const renderCard = (r: Row, canVote: boolean) => {
     const done = voted[r.id];
     const isFollowed = followed[r.id];
-    const canSeeProfile = !canVote || hasVoted;
+    const canSeeProfile = hasVoted;
     const isFlipped = !!flipped[r.id] && canSeeProfile;
     const links = LINKS.filter((l) => /^https?:\/\//.test(r[l.key] || ''));
     const stats = [
-      ['Auditeurs Spotify', r.auditeurs_spotify], ['Abonnés Instagram', r.abonnes_instagram],
-      ['Dernier titre', r.dernier_titre], ['Score SBR', r.score ? `${r.score}/100` : ''],
-    ].filter(([, v]) => v);
+      ['Auditeurs Spotify', formatCompact(r.auditeurs_spotify || '')],
+      ['Abonnés Instagram', formatCompact(r.abonnes_instagram || '')],
+      ['Score SBR', r.score ? `${r.score}/100` : ''],
+    ].filter(([, value]) => value);
+    const facts = (r.faits_marquants || '').split('·').map((fact) => fact.trim()).filter(Boolean);
     return (
       <article key={`${r.semaine}-${r.id}`} className="[perspective:1200px]">
         <div className={`grid transition-transform duration-500 [transform-style:preserve-3d] motion-reduce:transition-opacity motion-reduce:duration-200 ${isFlipped ? '[transform:rotateY(180deg)]' : ''}`}>
-          <div className="col-start-1 row-start-1 rounded-[10px] border border-border bg-card p-5 [backface-visibility:hidden] md:p-6">
-            <header>
+          <div className={`relative col-start-1 row-start-1 rounded-[10px] border border-border bg-card p-5 [backface-visibility:hidden] md:p-6 ${isFlipped ? 'hidden pointer-events-none' : ''}`} aria-hidden={isFlipped}>
+            <header className="pr-12">
               <h3 className="break-words font-editorial text-2xl text-foreground">{r.artiste}</h3>
-              <p className="font-ui text-sm text-muted-foreground">{[r.genre, r.ville].filter(Boolean).join(' · ')}</p>
+              <p className="mt-1 font-ui text-sm text-muted-foreground">{[r.genre, r.ville].filter(Boolean).join(' · ')}</p>
             </header>
+            {canSeeProfile && (
+              <Button type="button" variant="ghost" size="icon-sm" title="Voir la fiche artiste" aria-label={`Voir la fiche de ${r.artiste}`}
+                className="absolute right-4 top-4 rounded-[10px] text-muted-foreground hover:text-foreground"
+                onClick={() => setFlipped((current) => ({ ...current, [r.id]: true }))}>
+                <Info aria-hidden="true" />
+              </Button>
+            )}
             <div className="mt-4 space-y-4">
               <Player url={r.embed_url} />
-              {r.lien_ecoute && /^https?:\/\//.test(r.lien_ecoute) && (
-                <a href={r.lien_ecoute} target="_blank" rel="noopener noreferrer"
-                  className="inline-flex h-11 items-center rounded-[10px] border border-border px-4 font-ui text-sm hover:border-primary hover:text-primary">
-                  Écouter ↗
-                </a>
-              )}
               {canVote && (
                 <Button size="lg" className="h-14 w-full rounded-[10px] text-base" disabled={!!done || closed || pending === r.id}
                   variant={done || closed ? 'outline' : 'default'} onClick={() => vote(r)}>
@@ -315,12 +335,6 @@ const SelectionPage = () => {
                   {followPending === r.id ? 'Enregistrement…' : isFollowed ? 'Suivi ✓' : 'Je suivrais'}
                 </Button>
               )}
-              {canSeeProfile && (
-                <Button type="button" variant="outline" className="h-12 w-full rounded-[10px]"
-                  onClick={() => setFlipped((current) => ({ ...current, [r.id]: true }))}>
-                  Voir la fiche
-                </Button>
-              )}
               {canVote && closed && (
                 <p className="font-ui text-sm text-muted-foreground" aria-live="polite">
                   {counts[r.id] || 0} vote{(counts[r.id] || 0) > 1 ? 's' : ''}
@@ -328,29 +342,49 @@ const SelectionPage = () => {
               )}
             </div>
           </div>
-          <div className="col-start-1 row-start-1 rounded-[10px] border border-primary/40 bg-card p-5 [backface-visibility:hidden] [transform:rotateY(180deg)] md:p-6">
-            <div className="flex items-start justify-between gap-4">
+          <div className={`relative col-start-1 row-start-1 rounded-[10px] border border-primary/40 bg-card p-5 [backface-visibility:hidden] [transform:rotateY(180deg)] md:p-6 ${isFlipped ? '' : 'hidden pointer-events-none'}`} aria-hidden={!isFlipped}>
+            <Button type="button" variant="ghost" size="sm" title="Retourner à la carte" aria-label={`Retour à la carte de ${r.artiste}`}
+              className="absolute right-3 top-3 rounded-[10px] px-2 text-xs text-muted-foreground hover:text-foreground"
+              onClick={() => setFlipped((current) => ({ ...current, [r.id]: false }))}>
+              <ArrowLeft aria-hidden="true" /> Retour
+            </Button>
+            <div className="flex items-start justify-between gap-4 pr-20">
               <div className="min-w-0">
                 <p className="font-ui text-xs uppercase tracking-[0.15em] text-muted-foreground">Fiche artiste</p>
-                <h3 className="mt-1 break-words font-editorial text-2xl text-foreground">{r.artiste}</h3>
+                <div className="mt-2 flex flex-wrap items-center gap-2">
+                  <h3 className="break-words font-editorial text-2xl text-foreground">{r.artiste}</h3>
+                  {r.statut && <span className={`rounded-[10px] border px-2 py-1 font-ui text-xs ${statusClass(r.statut)}`}>{r.statut}</span>}
+                </div>
               </div>
-              {canVote && closed && (
-                <p className="shrink-0 font-ui text-sm text-primary">{counts[r.id] || 0} vote{(counts[r.id] || 0) > 1 ? 's' : ''}</p>
-              )}
             </div>
             {stats.length > 0 && (
-              <dl className="mt-5 grid grid-cols-2 gap-3 font-ui text-sm">
+              <dl className="mt-5 grid grid-cols-2 gap-2 font-ui text-sm sm:grid-cols-3">
                 {stats.map(([k, v]) => (
-                  <div key={k} className="rounded-[10px] bg-muted/30 px-3 py-2">
+                  <div key={k} className="min-w-0 rounded-[10px] border border-border bg-muted/30 px-3 py-3">
                     <dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">{k}</dt>
-                    <dd className="mt-1 text-foreground break-words">{v}</dd>
+                    <dd className="mt-2 break-words font-editorial text-xl text-foreground">{v}</dd>
                   </div>
                 ))}
               </dl>
             )}
-            {r.angle && <p className="mt-5 font-ui text-base leading-relaxed text-foreground/85">{r.angle}</p>}
+            {(r.dernier_titre || r.style) && (
+              <div className="mt-5 grid gap-4 border-t border-border pt-5 sm:grid-cols-2">
+                {r.dernier_titre && <div><p className="font-ui text-xs uppercase tracking-[0.15em] text-muted-foreground">Dernier titre</p><p className="mt-1 font-ui text-sm text-foreground">{r.dernier_titre}</p></div>}
+                {r.style && <div><p className="font-ui text-xs uppercase tracking-[0.15em] text-muted-foreground">Style</p><p className="mt-1 font-ui text-sm text-foreground">{r.style}</p></div>}
+              </div>
+            )}
+            {facts.length > 0 && (
+              <div className="mt-5">
+                <p className="font-ui text-xs uppercase tracking-[0.15em] text-muted-foreground">Faits marquants</p>
+                <ul className="mt-2 flex flex-wrap gap-2">
+                  {facts.map((fact) => <li key={fact} className="rounded-[10px] border border-border bg-muted/30 px-3 py-1.5 font-ui text-xs text-foreground/90">{fact}</li>)}
+                </ul>
+              </div>
+            )}
+            {r.angle && <div className="mt-5"><p className="font-ui text-xs uppercase tracking-[0.15em] text-muted-foreground">Pourquoi SBR</p><p className="mt-2 font-ui text-sm leading-relaxed text-foreground/90">{r.angle}</p></div>}
+            {r.detecte_via && <p className="mt-4 font-ui text-xs text-muted-foreground">Détecté via {r.detecte_via}</p>}
             {links.length > 0 && (
-              <div className="mt-5 flex flex-wrap gap-2">
+              <div className="mt-5 flex flex-wrap gap-2 border-t border-border pt-5">
                 {links.map(({ key, label, Icon }) => (
                   <a key={key} href={r[key]} target="_blank" rel="noopener noreferrer" aria-label={`${label} — ${r.artiste}`} title={label}
                     className="inline-flex h-11 w-11 items-center justify-center rounded-[10px] border border-border text-muted-foreground hover:border-primary hover:text-primary">
@@ -360,21 +394,16 @@ const SelectionPage = () => {
               </div>
             )}
             {canVote && hasVoted && (
-              <div className="mt-6 space-y-2">
+              <div className="mt-6 space-y-3 border-t border-border pt-5">
                 <label htmlFor={`avis-${r.id}`} className="font-ui text-sm text-muted-foreground">Ton avis <span className="text-xs">(facultatif)</span></label>
                 <textarea id={`avis-${r.id}`} maxLength={2000} rows={3} disabled={closed}
                   className="w-full rounded-[10px] border border-input bg-background p-3 font-ui text-sm text-foreground disabled:opacity-60"
                   value={avis[r.id] || ''} onChange={(e) => { setAvis((a) => ({ ...a, [r.id]: e.target.value })); setAvisMsg((m) => ({ ...m, [r.id]: '' })); }} />
-                {!closed && (avis[r.id] || '') !== (avisSaved[r.id] || '') && (
-                  <Button size="sm" variant="outline" className="rounded-[10px]" onClick={() => saveAvis(r)}>Enregistrer mon avis</Button>
-                )}
+                <Button size="sm" variant="outline" className="rounded-[10px]" disabled={closed || (avis[r.id] || '') === (avisSaved[r.id] || '')}
+                  onClick={() => saveAvis(r)}>Enregistrer</Button>
                 {avisMsg[r.id] && <p role="status" className="font-ui text-xs text-muted-foreground">{avisMsg[r.id]}</p>}
               </div>
             )}
-            <Button type="button" variant="outline" className="mt-6 h-12 w-full rounded-[10px]"
-              onClick={() => setFlipped((current) => ({ ...current, [r.id]: false }))}>
-              Retour
-            </Button>
           </div>
         </div>
       </article>

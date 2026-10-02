@@ -29,6 +29,10 @@
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
 
+    --status-free: 145 46% 45%;
+    --status-check: 28 82% 55%;
+    --status-signed: 205 72% 58%;
+
     --border: 0 0% 14%;
     --input: 0 0% 14%;
     --ring: 36 44% 49%;

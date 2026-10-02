@@ -384,7 +384,9 @@ export type Database = {
           artiste: string | null
           auditeurs_spotify: string | null
           dernier_titre: string | null
+          detecte_via: string | null
           embed_url: string | null
+          faits_marquants: string | null
           genre: string | null
           id: string | null
           instagram: string | null
@@ -394,6 +396,8 @@ export type Database = {
           score: string | null
           semaine: string
           spotify: string | null
+          statut: string | null
+          style: string | null
           tiktok: string | null
           type: string | null
           ville: string | null
@@ -406,7 +410,9 @@ export type Database = {
           artiste?: string | null
           auditeurs_spotify?: string | null
           dernier_titre?: string | null
+          detecte_via?: string | null
           embed_url?: string | null
+          faits_marquants?: string | null
           genre?: string | null
           id?: string | null
           instagram?: string | null
@@ -416,6 +422,8 @@ export type Database = {
           score?: string | null
           semaine?: string
           spotify?: string | null
+          statut?: string | null
+          style?: string | null
           tiktok?: string | null
           type?: string | null
           ville?: string | null
@@ -428,7 +436,9 @@ export type Database = {
           artiste?: string | null
           auditeurs_spotify?: string | null
           dernier_titre?: string | null
+          detecte_via?: string | null
           embed_url?: string | null
+          faits_marquants?: string | null
           genre?: string | null
           id?: string | null
           instagram?: string | null
@@ -438,6 +448,8 @@ export type Database = {
           score?: string | null
           semaine?: string
           spotify?: string | null
+          statut?: string | null
+          style?: string | null
           tiktok?: string | null
           type?: string | null
           ville?: string | null
