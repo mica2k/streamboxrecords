@@ -12,6 +12,8 @@ type Data = {
   meId: string;
   investors: Investor[]; votes: Vote[]; current: string; derniere_maj: string | null;
   closesAt: string | null; selection: { id: string; artiste: string }[];
+  propositions: { created_at: string; investisseur: string; artiste: string; lien: string; commentaire: string | null }[];
+  avis: { semaine: string; investisseur: string; artiste: string | null; texte: string; updated_at: string }[];
 };
 
 const fmt = (d: string | null) => (d ? new Date(d).toLocaleString('fr-BE', { dateStyle: 'short', timeStyle: 'short' }) : '—');
@@ -93,6 +95,8 @@ const SelectionAdminPage = () => {
 
   const votesOf = (inv: Investor) =>
     (data?.votes || []).filter((v) => v.semaine === week && (v.investor_id === inv.id || v.investisseur.toLowerCase() === inv.nom.toLowerCase()));
+  const totalVotes = (inv: Investor) =>
+    (data?.votes || []).filter((v) => v.investor_id === inv.id || v.investisseur.toLowerCase() === inv.nom.toLowerCase()).length;
   const investors = useMemo(() => {
     if (!data) return [];
     return [...data.investors].sort((a, b) => Number(votesOf(a).length > 0) - Number(votesOf(b).length > 0) || a.nom.localeCompare(b.nom));
@@ -266,7 +270,8 @@ const SelectionAdminPage = () => {
                   Pour : <span className="text-foreground">{has ? wv.map((v) => v.artiste || v.artist_id).join(', ') : '—'}</span>
                 </p>
                 <p className="text-muted-foreground">
-                  Dernière visite : {inv.last_seen ? fmt(inv.last_seen) : <span className="text-destructive">jamais</span>}
+                  Dernière connexion : {inv.last_seen ? fmt(inv.last_seen) : <span className="text-destructive">jamais connecté</span>}
+                  {' · '}{totalVotes(inv)} vote{totalVotes(inv) > 1 ? 's' : ''} au total
                   {locked && <span className="text-destructive"> · bloqué</span>}
                 </p>
                 {newPins[inv.id] && (
@@ -294,6 +299,39 @@ const SelectionAdminPage = () => {
               </article>
             );
           })}
+        </section>
+
+        {/* Propositions */}
+        <section className="space-y-3">
+          <h2 className="font-editorial text-2xl md:text-3xl">Propositions</h2>
+          {!data.propositions?.length ? <p className="font-ui text-sm text-muted-foreground">Aucune proposition.</p> : (
+            <ul className="space-y-3">
+              {data.propositions.map((p, i) => (
+                <li key={i} className={card}>
+                  <div className="flex justify-between gap-3"><span className="font-semibold">{p.artiste}</span><span className="text-xs text-muted-foreground">{fmt(p.created_at)}</span></div>
+                  <a href={p.lien} target="_blank" rel="noopener noreferrer" className="break-all text-primary underline underline-offset-4">{p.lien}</a>
+                  {p.commentaire && <p className="mt-1 text-foreground/85">{p.commentaire}</p>}
+                  <p className="mt-1 text-xs text-muted-foreground">par {p.investisseur}</p>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        {/* Avis */}
+        <section className="space-y-3">
+          <h2 className="font-editorial text-2xl md:text-3xl">Avis</h2>
+          {!data.avis?.length ? <p className="font-ui text-sm text-muted-foreground">Aucun avis.</p> : (
+            <ul className="space-y-3">
+              {data.avis.map((a, i) => (
+                <li key={i} className={card}>
+                  <div className="flex justify-between gap-3"><span><span className="font-semibold">{a.artiste}</span> <span className="text-muted-foreground">· S{a.semaine}</span></span><span className="text-xs text-muted-foreground">{fmt(a.updated_at)}</span></div>
+                  <p className="mt-1 whitespace-pre-line text-foreground/85">{a.texte}</p>
+                  <p className="mt-1 text-xs text-muted-foreground">par {a.investisseur}</p>
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
 
         {/* History */}
