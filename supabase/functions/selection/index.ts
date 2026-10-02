@@ -30,9 +30,14 @@ async function loadRows() {
   const sheetUrl = Deno.env.get('VOTES_SHEET_URL')
   if (!sheetUrl) throw new Error('sheet_unavailable')
   const url = `${sheetUrl}${sheetUrl.includes('?') ? '&' : '?'}secret=${SHEET_SECRET}`
-  const res = await fetch(url, { redirect: 'follow' })
+  const res = await fetch(url, { redirect: 'follow', signal: AbortSignal.timeout(8000) })
   const text = await res.text()
-  if (!res.ok || text.trim().startsWith('<')) throw new Error('sheet_unavailable')
+  const ct = res.headers.get('content-type') || ''
+  const t = text.trim()
+  if (!res.ok || t.startsWith('<') || t.startsWith('{') || t.startsWith('[') || !t.includes(',')) {
+    console.error('sheet: not a CSV', { status: res.status, contentType: ct, finalUrl: res.url.split('?')[0], body: t.slice(0, 500) })
+    throw new Error('sheet_unavailable')
+  }
   const [head, ...data] = parseCsv(text)
   const keys = head.map((h) => h.trim().toLowerCase())
   return data.map((d) => Object.fromEntries(keys.map((k, i) => [k, (d[i] || '').trim()]))) as Record<string, string>[]

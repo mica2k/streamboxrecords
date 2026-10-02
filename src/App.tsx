@@ -2,7 +2,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { Suspense, lazy } from "react";
 import { HelmetProvider } from "react-helmet-async";
 import { LanguageProvider } from "@/contexts/LanguageContext";
@@ -29,6 +29,19 @@ const ScrollToHash = () => {
   return null;
 };
 
+const SiteExtras = () => {
+  const { pathname } = useLocation();
+  if (pathname.startsWith("/selection")) return null;
+  return (
+    <>
+      <GeoRedirectBanner />
+      <Suspense fallback={null}>
+        <ChatWidget />
+      </Suspense>
+    </>
+  );
+};
+
 const App = () => (
   <HelmetProvider>
     <QueryClientProvider client={queryClient}>
@@ -53,10 +66,7 @@ const App = () => (
             </Routes>
             </Suspense>
           </PageTransition>
-          <GeoRedirectBanner />
-          <Suspense fallback={null}>
-            <ChatWidget />
-          </Suspense>
+          <SiteExtras />
         </BrowserRouter>
         </LanguageProvider>
       </TooltipProvider>

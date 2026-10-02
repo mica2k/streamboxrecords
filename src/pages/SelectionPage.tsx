@@ -24,7 +24,14 @@ const Player = ({ url }: { url: string }) => {
 };
 
 export async function callSelection(payload: Record<string, unknown>) {
-  const { data, error } = await supabase.functions.invoke('selection', { body: payload });
+  let data: any, error: any;
+  try {
+    const timeout = new Promise<never>((_, rej) => setTimeout(() => rej(new Error('timeout')), 10000));
+    ({ data, error } = await Promise.race([supabase.functions.invoke('selection', { body: payload }), timeout]));
+  } catch (e) {
+    console.error('selection call failed', e);
+    return { ok: false as const, status: 0, data: { error: (e as Error).message === 'timeout' ? 'timeout' : 'network' } };
+  }
   if (error) {
     let status = 500, body: any = null;
     try { status = (error as any).context?.status ?? 500; body = await (error as any).context?.json?.(); } catch { /* noop */ }
@@ -40,6 +47,8 @@ const SelectionPage = () => {
     return localStorage.getItem(TOKEN_KEY) || '';
   });
   const [names, setNames] = useState<{ id: string; nom: string }[]>([]);
+  const [namesError, setNamesError] = useState(false);
+  const [retry, setRetry] = useState(0);
   const [picked, setPicked] = useState('');
   const [pin, setPin] = useState('');
   const [pin2, setPin2] = useState('');
@@ -65,12 +74,14 @@ const SelectionPage = () => {
 
   useEffect(() => {
     if (token) return;
-    callSelection({ action: 'names' }).then((r) => r.ok && setNames(r.data.names || []));
+    setNamesError(false);
+    callSelection({ action: 'names' }).then((r) => (r.ok ? setNames(r.data.names || []) : setNamesError(true)));
   }, [token]);
 
   useEffect(() => {
     if (!token) { setChecking(false); return; }
     setChecking(true);
+    setLoadError(false);
     callSelection({ action: 'load', t: token }).then((res) => {
       setChecking(false);
       if (res.status === 401) { logout(); return; }
@@ -81,7 +92,7 @@ const SelectionPage = () => {
       setWinner(res.data.winner || null);
       setVoted(Object.fromEntries((res.data.voted as string[]).map((id) => [id, true])));
     });
-  }, [token, logout]);
+  }, [token, logout, retry]);
 
   const login = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -175,8 +186,20 @@ const SelectionPage = () => {
     </main>
   );
 
-  if (checking || (token && !investor)) {
+  if (checking) {
     return shell(<p className="p-10 text-center font-ui text-muted-foreground">Chargement…</p>);
+  }
+
+  if (token && !investor) {
+    return shell(
+      <div className="mx-auto max-w-md space-y-4 p-10 text-center font-ui">
+        <p className="text-foreground">Impossible de charger la sélection pour le moment (serveur injoignable ou trop lent).</p>
+        <div className="flex justify-center gap-3">
+          <button type="button" onClick={() => setRetry((n) => n + 1)} className="rounded-[10px] bg-primary px-5 py-3 text-primary-foreground">Réessayer</button>
+          <button type="button" onClick={logout} className="rounded-[10px] border border-border px-5 py-3">Se déconnecter</button>
+        </div>
+      </div>
+    );
   }
 
   if (!token) {
@@ -190,6 +213,7 @@ const SelectionPage = () => {
               value={picked} onChange={(e) => { setPicked(e.target.value); setLoginError(null); }} required>
               <option value="">—</option>
               {names.map((i) => <option key={i.id} value={i.id}>{i.nom}</option>)}
+              {!names.length && !namesError && <option disabled>Chargement des noms…</option>}
             </select>
           </label>
           <label className="block space-y-2 font-ui text-sm text-muted-foreground">
