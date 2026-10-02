@@ -1,0 +1,1 @@
+ALTER TABLE public.investors ADD COLUMN IF NOT EXISTS phone text, ADD COLUMN IF NOT EXISTS pin_hash text, ADD COLUMN IF NOT EXISTS pin_attempts integer NOT NULL DEFAULT 0, ADD COLUMN IF NOT EXISTS pin_locked_until timestamptz;

@@ -175,6 +175,10 @@ export type Database = {
           id: string
           last_seen: string | null
           nom: string
+          phone: string | null
+          pin_attempts: number
+          pin_hash: string | null
+          pin_locked_until: string | null
           visits: number
         }
         Insert: {
@@ -184,6 +188,10 @@ export type Database = {
           id?: string
           last_seen?: string | null
           nom: string
+          phone?: string | null
+          pin_attempts?: number
+          pin_hash?: string | null
+          pin_locked_until?: string | null
           visits?: number
         }
         Update: {
@@ -193,6 +201,10 @@ export type Database = {
           id?: string
           last_seen?: string | null
           nom?: string
+          phone?: string | null
+          pin_attempts?: number
+          pin_hash?: string | null
+          pin_locked_until?: string | null
           visits?: number
         }
         Relationships: []
