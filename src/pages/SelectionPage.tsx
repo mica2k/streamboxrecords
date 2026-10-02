@@ -214,6 +214,7 @@ const SelectionPage = () => {
               <option value="">—</option>
               {names.map((i) => <option key={i.id} value={i.id}>{i.nom}</option>)}
               {!names.length && !namesError && <option disabled>Chargement des noms…</option>}
+              {namesError && <option disabled>Liste indisponible — rechargez la page</option>}
             </select>
           </label>
           <label className="block space-y-2 font-ui text-sm text-muted-foreground">
