@@ -1,0 +1,1 @@
+ALTER TABLE public.investors ADD COLUMN IF NOT EXISTS last_seen timestamptz, ADD COLUMN IF NOT EXISTS visits integer NOT NULL DEFAULT 0;

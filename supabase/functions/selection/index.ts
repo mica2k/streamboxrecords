@@ -56,12 +56,29 @@ Deno.serve(async (req) => {
 
   const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!)
 
+  if (action === 'admin') {
+    const adminCode = typeof body?.adminCode === 'string' ? body.adminCode.slice(0, 200) : ''
+    const expected = Deno.env.get('ADMIN_CODE') || ''
+    if (!expected || !safeEqual(adminCode, expected)) return json({ error: 'unauthorized' }, 401)
+    const [{ data: investors }, { data: votes }] = await Promise.all([
+      admin.from('investors').select('id, nom, email, cle, last_seen, visits, created_at').order('nom'),
+      admin.from('votes').select('semaine, artist_id, artiste, investisseur, investor_id, voted_at').order('voted_at', { ascending: false }).limit(5000),
+    ])
+    let current = ''
+    try { current = (await loadRows()).find((r) => r.semaine)?.semaine || '' } catch { /* sheet private */ }
+    return json({ investors: investors || [], votes: votes || [], current })
+  }
+
   // Authorization: personal key, or shared code
   let investor: { id: string | null; nom: string } | null = null
   let mode: 'key' | 'code' | null = null
   if (k) {
     const { data } = await admin.from('investors').select('id, nom').eq('cle', k).maybeSingle()
     if (data) { investor = { id: data.id, nom: data.nom }; mode = 'key' }
+    if (data && action === 'load') {
+      const { data: cur } = await admin.from('investors').select('visits').eq('id', data.id).single()
+      await admin.from('investors').update({ last_seen: new Date().toISOString(), visits: (cur?.visits || 0) + 1 }).eq('id', data.id)
+    }
   } else if (code) {
     const expected = Deno.env.get('SELECTION_CODE') || ''
     if (expected && safeEqual(code, expected)) mode = 'code'
@@ -78,7 +95,21 @@ Deno.serve(async (req) => {
         const { data } = await admin.from('votes').select('artist_id').eq('semaine', semaine).ilike('investisseur', voter.replace(/[%_\\]/g, '\\$&'))
         voted = (data || []).map((v) => v.artist_id)
       }
-      return json({ investor: investor?.nom || null, rows, voted })
+      let winner: { semaine: string; artiste: string; votes: number } | null = null
+      const m = semaine.match(/^(.*?)(\d+)$/)
+      if (m && Number(m[2]) > 1) {
+        const prev = m[1] + String(Number(m[2]) - 1).padStart(m[2].length, '0')
+        const { data: pv } = await admin.from('votes').select('artist_id, artiste').eq('semaine', prev)
+        const counts = new Map<string, { artiste: string; n: number }>()
+        for (const v of pv || []) {
+          const c = counts.get(v.artist_id) || { artiste: v.artiste || v.artist_id, n: 0 }
+          c.n++; counts.set(v.artist_id, c)
+        }
+        let best: { artiste: string; n: number } | null = null
+        for (const c of counts.values()) if (!best || c.n > best.n) best = c
+        if (best) winner = { semaine: prev, artiste: best.artiste, votes: best.n }
+      }
+      return json({ investor: investor?.nom || null, rows, voted, winner })
     } catch {
       return json({ error: 'sheet_unavailable', investor: investor?.nom || null }, 502)
     }

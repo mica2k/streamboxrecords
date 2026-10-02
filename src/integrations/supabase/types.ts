@@ -173,21 +173,27 @@ export type Database = {
           created_at: string
           email: string | null
           id: string
+          last_seen: string | null
           nom: string
+          visits: number
         }
         Insert: {
           cle: string
           created_at?: string
           email?: string | null
           id?: string
+          last_seen?: string | null
           nom: string
+          visits?: number
         }
         Update: {
           cle?: string
           created_at?: string
           email?: string | null
           id?: string
+          last_seen?: string | null
           nom?: string
+          visits?: number
         }
         Relationships: []
       }
