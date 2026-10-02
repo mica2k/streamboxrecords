@@ -167,6 +167,29 @@ export type Database = {
         }
         Relationships: []
       }
+      investor_admins: {
+        Row: {
+          created_at: string
+          investor_id: string
+        }
+        Insert: {
+          created_at?: string
+          investor_id: string
+        }
+        Update: {
+          created_at?: string
+          investor_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "investor_admins_investor_id_fkey"
+            columns: ["investor_id"]
+            isOneToOne: true
+            referencedRelation: "investors"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       investors: {
         Row: {
           cle: string

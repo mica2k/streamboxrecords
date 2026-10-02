@@ -1,13 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
-import { useSearchParams } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 
-const CODE_KEY = 'sbr_selection_code';
-const KEY_KEY = 'sbr_selection_key';
-const TOKEN_KEY = 'sbr_selection_token';
+export const TOKEN_KEY = 'sbr_session';
+const LEGACY = ['sbr_selection_token', 'sbr_selection_key', 'sbr_investor_name'];
 
 type Row = Record<string, string>;
 
@@ -24,127 +23,100 @@ const Player = ({ url }: { url: string }) => {
   return <iframe src={url} title="Lecteur" height={152} className="block w-full rounded-[10px] border-0" loading="lazy" allow={allow} />;
 };
 
-async function call(payload: Record<string, unknown>) {
+export async function callSelection(payload: Record<string, unknown>) {
   const { data, error } = await supabase.functions.invoke('selection', { body: payload });
   if (error) {
-    let status = 500;
-    try { status = (error as any).context?.status ?? 500; } catch { /* noop */ }
-    return { ok: false as const, status, data: null };
+    let status = 500, body: any = null;
+    try { status = (error as any).context?.status ?? 500; body = await (error as any).context?.json?.(); } catch { /* noop */ }
+    return { ok: false as const, status, data: body };
   }
   return { ok: true as const, status: 200, data };
 }
 
 const SelectionPage = () => {
-  const [params, setParams] = useSearchParams();
-  const [key, setKey] = useState(() => {
-    const fromUrl = params.get('k')?.trim() || '';
-    // Legacy: a raw key stored by older versions is exchanged once for a token
-    return fromUrl || (localStorage.getItem(TOKEN_KEY) ? '' : localStorage.getItem(KEY_KEY) || '');
+  const [token, setToken] = useState(() => {
+    LEGACY.forEach((k) => localStorage.removeItem(k));
+    sessionStorage.removeItem('sbr_selection_code');
+    return localStorage.getItem(TOKEN_KEY) || '';
   });
-  const [token, setToken] = useState(() => localStorage.getItem(TOKEN_KEY) || '');
-  const [code, setCode] = useState(() => (key || token ? '' : sessionStorage.getItem(CODE_KEY) || ''));
-  const [codeInput, setCodeInput] = useState('');
-  const [codeError, setCodeError] = useState(false);
-  const [pick, setPick] = useState<{ id: string; nom: string; has_pin: boolean }[] | null>(null);
+  const [names, setNames] = useState<{ id: string; nom: string }[]>([]);
   const [picked, setPicked] = useState('');
   const [pin, setPin] = useState('');
   const [pin2, setPin2] = useState('');
-  const [pinError, setPinError] = useState<string | null>(null);
-  const [pinBusy, setPinBusy] = useState(false);
-  const [hasPin, setHasPin] = useState(false);
-  const [changing, setChanging] = useState(false);
-  const [curPin, setCurPin] = useState('');
-  const [pinMsg, setPinMsg] = useState<string | null>(null);
-  const [authorized, setAuthorized] = useState(false);
-  const [checking, setChecking] = useState(!!(key || token || code));
+  const [current, setCurrent] = useState('');
+  const [loginError, setLoginError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [checking, setChecking] = useState(!!token);
   const [rows, setRows] = useState<Row[] | null>(null);
   const [investor, setInvestor] = useState<string | null>(null);
+  const [isAdmin, setIsAdmin] = useState(false);
   const [voted, setVoted] = useState<Record<string, boolean>>({});
   const [loadError, setLoadError] = useState(false);
   const [pending, setPending] = useState<string | null>(null);
   const [voteError, setVoteError] = useState<string | null>(null);
   const [winner, setWinner] = useState<{ semaine: string; artiste: string; votes: number } | null>(null);
+  const [changing, setChanging] = useState(false);
+  const [pinMsg, setPinMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
-  // Remove the key from the address bar once stored
+  const logout = useCallback(() => {
+    localStorage.removeItem(TOKEN_KEY);
+    setToken(''); setInvestor(null); setRows(null); setIsAdmin(false); setVoted({});
+  }, []);
+
   useEffect(() => {
-    if (params.get('k')) { params.delete('k'); setParams(params, { replace: true }); }
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+    if (token) return;
+    callSelection({ action: 'names' }).then((r) => r.ok && setNames(r.data.names || []));
+  }, [token]);
 
-  const auth = key ? { k: key } : token ? { t: token } : { code };
-
-  const load = useCallback(async () => {
-    if (!key && !token && !code) { setChecking(false); return; }
+  useEffect(() => {
+    if (!token) { setChecking(false); return; }
     setChecking(true);
-    const res = await call({ action: 'load', ...auth });
-    setChecking(false);
-    if (!res.ok && res.status === 401) {
-      if (key || token) {
-        localStorage.removeItem(KEY_KEY); localStorage.removeItem(TOKEN_KEY);
-        setKey(''); setToken('');
-      } else { sessionStorage.removeItem(CODE_KEY); setCode(''); setCodeError(true); }
-      setAuthorized(false);
+    callSelection({ action: 'load', t: token }).then((res) => {
+      setChecking(false);
+      if (res.status === 401) { logout(); return; }
+      setInvestor(res.data?.investor || null);
+      setIsAdmin(!!res.data?.isAdmin);
+      if (!res.ok) { setLoadError(true); return; }
+      setRows(res.data.rows);
+      setWinner(res.data.winner || null);
+      setVoted(Object.fromEntries((res.data.voted as string[]).map((id) => [id, true])));
+    });
+  }, [token, logout]);
+
+  const login = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoginError(null);
+    if (!picked || !/^\d{4}$/.test(pin)) { setLoginError('Choisissez votre nom et entrez votre code à 4 chiffres.'); return; }
+    setBusy(true);
+    const res = await callSelection({ action: 'login', investorId: picked, pin });
+    setBusy(false);
+    setPin('');
+    if (!res.ok || !res.data?.token) {
+      if (res.status === 429) setLoginError('Trop d\'essais. Ce nom est bloqué pendant 15 minutes.');
+      else {
+        const left = res.data?.remaining;
+        setLoginError(`Code incorrect.${typeof left === 'number' ? ` ${left} essai${left > 1 ? 's' : ''} restant${left > 1 ? 's' : ''}.` : ''}`);
+      }
       return;
     }
-    setAuthorized(true);
-    if (res.data?.token) {
-      localStorage.setItem(TOKEN_KEY, res.data.token);
-      localStorage.removeItem(KEY_KEY);
-      setToken(res.data.token); setKey('');
-    }
-    if (res.ok && res.data?.pick) { setPick(res.data.pick); return; }
-    setPick(null);
-    if (!res.ok) { setLoadError(true); return; }
-    setHasPin(!!res.data.hasPin);
-    setInvestor(res.data.investor);
-    setRows(res.data.rows);
-    setWinner(res.data.winner || null);
-    setVoted(Object.fromEntries((res.data.voted as string[]).map((id) => [id, true])));
-  }, [key, token, code]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  useEffect(() => { load(); }, [load]);
-
-  const submitCode = (e: React.FormEvent) => {
-    e.preventDefault();
-    const c = codeInput.trim();
-    if (!c) return;
-    setCodeError(false);
-    sessionStorage.setItem(CODE_KEY, c);
-    setCode(c);
+    localStorage.setItem(TOKEN_KEY, res.data.token);
+    setToken(res.data.token);
   };
 
-  const pinOk = (p: string) => /^\d{4}$/.test(p);
-  const pickedInv = pick?.find((i) => i.id === picked);
-
-  const submitPin = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setPinError(null);
-    if (!pickedInv || !pinOk(pin)) { setPinError('Le PIN doit comporter 4 chiffres.'); return; }
-    if (!pickedInv.has_pin && pin !== pin2) { setPinError('Les deux PIN ne correspondent pas.'); return; }
-    setPinBusy(true);
-    const { data, error } = await supabase.functions.invoke('selection', { body: { action: 'pin', code, investorId: picked, pin } });
-    setPinBusy(false);
-    if (error || !data?.token) {
-      const st = (error as any)?.context?.status;
-      setPinError(st === 429 ? 'Trop d\'essais. Réessayez dans 15 minutes.' : 'PIN incorrect.');
-      return;
-    }
-    localStorage.setItem(TOKEN_KEY, data.token);
-    sessionStorage.removeItem(CODE_KEY);
-    setPin(''); setPin2(''); setPick(null); setCode(''); setToken(data.token);
-  };
-
-  const submitChangePin = async (e: React.FormEvent) => {
+  const changePin = async (e: React.FormEvent) => {
     e.preventDefault();
     setPinMsg(null);
-    if (!pinOk(pin) || pin !== pin2) { setPinMsg('Nouveau PIN : 4 chiffres, identiques deux fois.'); return; }
-    setPinBusy(true);
-    const res = await call({ action: 'change_pin', ...auth, current: curPin, pin });
-    setPinBusy(false);
-    if (!res.ok) { setPinMsg(res.status === 403 ? 'PIN actuel incorrect.' : 'Échec, réessayez.'); return; }
-    setHasPin(true); setChanging(false); setCurPin(''); setPin(''); setPin2(''); setPinMsg('PIN modifié ✓');
+    if (!/^\d{4}$/.test(pin) || pin !== pin2) { setPinMsg({ ok: false, text: 'Nouveau code : 4 chiffres, identiques deux fois.' }); return; }
+    setBusy(true);
+    const res = await callSelection({ action: 'change_pin', t: token, current, pin });
+    setBusy(false);
+    if (!res.ok) { setPinMsg({ ok: false, text: res.status === 403 ? 'Ancien code incorrect.' : 'Échec, réessayez.' }); return; }
+    localStorage.setItem(TOKEN_KEY, res.data.token);
+    setCurrent(''); setPin(''); setPin2(''); setChanging(false);
+    setPinMsg({ ok: true, text: 'Code modifié ✓' });
+    setToken(res.data.token);
   };
 
-  const voter = investor;
   const semaine = rows?.find((r) => r.semaine)?.semaine || '';
   const byRank = (a: Row, b: Row) => Number(a.rang) - Number(b.rang);
   const selection = useMemo(() => (rows || []).filter((r) => (r.type || '').toLowerCase() === 'selection').sort(byRank), [rows]);
@@ -153,8 +125,9 @@ const SelectionPage = () => {
   const vote = async (r: Row) => {
     setVoteError(null);
     setPending(r.id);
-    const res = await call({ action: 'vote', ...auth, id: r.id });
+    const res = await callSelection({ action: 'vote', t: token, id: r.id });
     setPending(null);
+    if (res.status === 401) { logout(); return; }
     if (!res.ok) { setVoteError("Le vote n'a pas pu être enregistré. Réessayez."); return; }
     setVoted((v) => ({ ...v, [r.id]: true }));
   };
@@ -202,78 +175,54 @@ const SelectionPage = () => {
     </main>
   );
 
-  if (checking && !authorized) {
+  if (checking || (token && !investor)) {
     return shell(<p className="p-10 text-center font-ui text-muted-foreground">Chargement…</p>);
   }
 
-  if (!authorized) {
+  if (!token) {
     return shell(
       <div className="flex min-h-screen items-center justify-center p-4">
-        <form onSubmit={submitCode} className="w-full max-w-md space-y-4 rounded-[10px] border border-border bg-card p-6">
-          <h1 className="font-editorial text-2xl">Accès réservé</h1>
-          <p className="font-ui text-sm text-muted-foreground">Entrez le code d'accès qui vous a été communiqué.</p>
-          <Input className="h-12 text-base" type="password" placeholder="Code d'accès" value={codeInput} maxLength={200}
-            onChange={(e) => setCodeInput(e.target.value)} autoComplete="off" required autoFocus aria-invalid={codeError} />
-          {codeError && <p role="alert" className="font-ui text-sm text-destructive">Code invalide.</p>}
-          <Button type="submit" size="lg" className="h-14 w-full rounded-[10px] text-base">Entrer</Button>
-        </form>
-      </div>
-    );
-  }
-
-  if (pick && !voter) {
-    return shell(
-      <div className="flex min-h-screen items-center justify-center p-4">
-        <form onSubmit={submitPin} className="w-full max-w-md space-y-4 rounded-[10px] border border-border bg-card p-6">
-          <h1 className="font-editorial text-2xl">Qui êtes-vous ?</h1>
+        <form onSubmit={login} className="w-full max-w-md space-y-4 rounded-[10px] border border-border bg-card p-6">
+          <h1 className="font-editorial text-2xl">Connexion</h1>
           <label className="block space-y-2 font-ui text-sm text-muted-foreground">
-            <span>Choisissez votre nom</span>
+            <span>Votre nom</span>
             <select className="h-12 w-full rounded-[10px] border border-input bg-background px-3 text-base text-foreground"
-              value={picked} onChange={(e) => { setPicked(e.target.value); setPin(''); setPin2(''); setPinError(null); }} required>
+              value={picked} onChange={(e) => { setPicked(e.target.value); setLoginError(null); }} required>
               <option value="">—</option>
-              {pick.map((i) => <option key={i.id} value={i.id}>{i.nom}</option>)}
+              {names.map((i) => <option key={i.id} value={i.id}>{i.nom}</option>)}
             </select>
           </label>
-          {pickedInv && (
-            <>
-              <p className="font-ui text-sm text-muted-foreground">
-                {pickedInv.has_pin ? 'Entrez votre PIN à 4 chiffres.' : 'Première visite : créez un PIN à 4 chiffres. Il protège vos votes.'}
-              </p>
-              <Input className="h-12 text-base tracking-[0.5em]" type="password" inputMode="numeric" pattern="\\d{4}" maxLength={4}
-            placeholder="PIN" value={pin} onChange={(e) => setPin(e.target.value.replace(/\\D/g, ''))} autoComplete="off" required autoFocus />
-              {!pickedInv.has_pin && <Input className="h-12 text-base tracking-[0.5em]" type="password" inputMode="numeric" pattern="\\d{4}" maxLength={4}
-            placeholder="Confirmer le PIN" value={pin2} onChange={(e) => setPin2(e.target.value.replace(/\\D/g, ''))} autoComplete="off" required />}
-            </>
-          )}
-          {pinError && <p role="alert" className="font-ui text-sm text-destructive">{pinError}</p>}
-          <Button type="submit" size="lg" className="h-14 w-full rounded-[10px] text-base" disabled={!pickedInv || pinBusy}>
-            {pinBusy ? 'Vérification…' : 'Continuer'}
+          <label className="block space-y-2 font-ui text-sm text-muted-foreground">
+            <span>Code à 4 chiffres</span>
+            <Input className="h-12 text-center text-xl tracking-[0.6em]" type="password" inputMode="numeric" maxLength={4}
+            placeholder="••••" value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))} autoComplete="off" required />
+          </label>
+          {loginError && <p role="alert" className="font-ui text-sm text-destructive">{loginError}</p>}
+          <Button type="submit" size="lg" className="h-14 w-full rounded-[10px] text-base" disabled={busy}>
+            {busy ? 'Vérification…' : 'Se connecter'}
           </Button>
         </form>
       </div>
     );
   }
 
-  if (!voter && !loadError) {
-    return shell(<p className="p-10 text-center font-ui text-muted-foreground">Chargement…</p>);
-  }
-
   return shell(
     <div className="mx-auto max-w-2xl px-4 py-10 md:py-16">
-      <p className="font-ui text-xs uppercase tracking-[0.3em] text-muted-foreground">Streambox Records</p>
+      <div className="flex items-center justify-between gap-4">
+        <p className="font-ui text-xs uppercase tracking-[0.3em] text-muted-foreground">Streambox Records</p>
+        {isAdmin && (
+          <Button asChild size="sm" variant="outline" className="rounded-[10px]"><Link to="/selection/admin">Admin</Link></Button>
+        )}
+      </div>
       {winner && (
-        <p className="mb-6 rounded-[10px] border border-primary/40 bg-primary/10 px-4 py-3 font-ui text-sm">
+        <p className="mt-6 rounded-[10px] border border-primary/40 bg-primary/10 px-4 py-3 font-ui text-sm">
           Gagnant de la semaine {winner.semaine} : <span className="font-semibold text-primary">{winner.artiste}</span> ({winner.votes} vote{winner.votes > 1 ? 's' : ''})
         </p>
       )}
-      <h1 className="mt-3 font-editorial text-3xl md:text-5xl leading-tight">SBR · Sélection de la semaine {semaine}</h1>
-      <p className="mt-4 font-ui text-sm text-muted-foreground">
-        Connecté en tant que <span className="text-foreground">{voter}</span>
-      </p>
+      <h1 className="mt-6 font-editorial text-3xl md:text-5xl leading-tight">SBR · Sélection de la semaine {semaine}</h1>
+      <p className="mt-4 font-ui text-sm text-muted-foreground">Connecté en tant que <span className="text-foreground">{investor}</span></p>
       {loadError && (
-        <p className="mt-10 rounded-[10px] border border-destructive/50 p-4 font-ui text-sm">
-          Impossible de charger la sélection pour le moment.
-        </p>
+        <p className="mt-10 rounded-[10px] border border-destructive/50 p-4 font-ui text-sm">Impossible de charger la sélection pour le moment.</p>
       )}
       {voteError && <p role="alert" className="mt-6 font-ui text-sm text-destructive">{voteError}</p>}
       {rows && (
@@ -287,40 +236,34 @@ const SelectionPage = () => {
           )}
         </>
       )}
-      {investor && (
-        <div className="mt-20 space-y-4 text-center">
-          {pinMsg && !changing && <p className="font-ui text-sm text-primary">{pinMsg}</p>}
-          {changing ? (
-            <form onSubmit={submitChangePin} className="mx-auto max-w-sm space-y-3 rounded-[10px] border border-border bg-card p-5 text-left">
-              <h2 className="font-editorial text-xl">{hasPin ? 'Changer mon PIN' : 'Créer mon PIN'}</h2>
-              {hasPin && <Input className="h-12 text-base tracking-[0.5em]" type="password" inputMode="numeric" pattern="\\d{4}" maxLength={4}
-            placeholder="PIN actuel" value={curPin} onChange={(e) => setCurPin(e.target.value.replace(/\\D/g, ''))} autoComplete="off" required autoFocus />}
-              <Input className="h-12 text-base tracking-[0.5em]" type="password" inputMode="numeric" pattern="\\d{4}" maxLength={4}
-            placeholder="Nouveau PIN" value={pin} onChange={(e) => setPin(e.target.value.replace(/\\D/g, ''))} autoComplete="off" required />
-              <Input className="h-12 text-base tracking-[0.5em]" type="password" inputMode="numeric" pattern="\\d{4}" maxLength={4}
-            placeholder="Confirmer" value={pin2} onChange={(e) => setPin2(e.target.value.replace(/\\D/g, ''))} autoComplete="off" required />
-              {pinMsg && <p role="alert" className="font-ui text-sm text-destructive">{pinMsg}</p>}
-              <div className="flex gap-2">
-                <Button type="button" variant="outline" className="h-12 flex-1 rounded-[10px]" onClick={() => { setChanging(false); setPinMsg(null); }}>Annuler</Button>
-                <Button type="submit" className="h-12 flex-1 rounded-[10px]" disabled={pinBusy}>Enregistrer</Button>
-              </div>
-            </form>
-          ) : (
-            <Button variant="outline" className="h-12 rounded-[10px]" onClick={() => { setChanging(true); setPinMsg(null); setPin(''); setPin2(''); }}>
-              {hasPin ? 'Changer mon PIN' : 'Créer mon PIN'}
-            </Button>
-          )}
+      <div className="mt-20 space-y-4 text-center">
+        {pinMsg && !changing && <p className={`font-ui text-sm ${pinMsg.ok ? 'text-primary' : 'text-destructive'}`}>{pinMsg.text}</p>}
+        {changing ? (
+          <form onSubmit={changePin} className="mx-auto max-w-sm space-y-3 rounded-[10px] border border-border bg-card p-5 text-left">
+            <h2 className="font-editorial text-xl">Changer mon code</h2>
+            <Input className="h-12 text-center text-xl tracking-[0.6em]" type="password" inputMode="numeric" maxLength={4}
+            placeholder="Ancien code" value={current} onChange={(e) => setCurrent(e.target.value.replace(/\D/g, ''))} autoComplete="off" required autoFocus />
+            <Input className="h-12 text-center text-xl tracking-[0.6em]" type="password" inputMode="numeric" maxLength={4}
+            placeholder="Nouveau code" value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))} autoComplete="off" required />
+            <Input className="h-12 text-center text-xl tracking-[0.6em]" type="password" inputMode="numeric" maxLength={4}
+            placeholder="Confirmer" value={pin2} onChange={(e) => setPin2(e.target.value.replace(/\D/g, ''))} autoComplete="off" required />
+            {pinMsg && <p role="alert" className="font-ui text-sm text-destructive">{pinMsg.text}</p>}
+            <div className="flex gap-2">
+              <Button type="button" variant="outline" className="h-12 flex-1 rounded-[10px]" onClick={() => { setChanging(false); setPinMsg(null); }}>Annuler</Button>
+              <Button type="submit" className="h-12 flex-1 rounded-[10px]" disabled={busy}>Enregistrer</Button>
+            </div>
+          </form>
+        ) : (
+          <Button variant="outline" className="h-12 rounded-[10px]" onClick={() => { setChanging(true); setPinMsg(null); setCurrent(''); setPin(''); setPin2(''); }}>
+            Changer mon code
+          </Button>
+        )}
         <p>
-          <button
-            className="font-ui text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground"
-            onClick={() => {
-              localStorage.removeItem(TOKEN_KEY); localStorage.removeItem(KEY_KEY);
-              setToken(''); setKey(''); setInvestor(null); setAuthorized(false); setRows(null);
-            }}
-          >Ce n'est pas moi</button>
+          <button className="font-ui text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground" onClick={logout}>
+            Se déconnecter
+          </button>
         </p>
-        </div>
-      )}
+      </div>
     </div>
   );
 };
