@@ -387,6 +387,7 @@ Deno.serve(async (req) => {
             redirect: 'follow',
             body: JSON.stringify({
               secret: 'sbrVote-7Qm2x9',
+              type: 'vote',
               semaine: row.semaine,
               id: row.id,
               artiste: row.artiste,
