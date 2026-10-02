@@ -466,6 +466,44 @@ export type Database = {
         }
         Relationships: []
       }
+      suivis: {
+        Row: {
+          artist_id: string
+          artiste: string | null
+          created_at: string
+          id: string
+          investisseur: string
+          investor_id: string
+          semaine: string
+        }
+        Insert: {
+          artist_id: string
+          artiste?: string | null
+          created_at?: string
+          id?: string
+          investisseur: string
+          investor_id: string
+          semaine: string
+        }
+        Update: {
+          artist_id?: string
+          artiste?: string | null
+          created_at?: string
+          id?: string
+          investisseur?: string
+          investor_id?: string
+          semaine?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "suivis_investor_id_fkey"
+            columns: ["investor_id"]
+            isOneToOne: false
+            referencedRelation: "investors"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       suppressed_emails: {
         Row: {
           created_at: string
