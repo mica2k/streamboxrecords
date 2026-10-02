@@ -1,131 +1,125 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
+import { useSearchParams } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 
-const CSV_URL =
-  'https://docs.google.com/spreadsheets/d/1uTCKfoB-AsF4tK4C27fMBwjeSa-EratBvV8v6156RMg/export?format=csv';
-const INVESTOR_KEY = 'sbr_investor_name';
-const VOTES_KEY = 'sbr_votes';
+const NAME_KEY = 'sbr_investor_name';
+const CODE_KEY = 'sbr_selection_code';
+const KEY_KEY = 'sbr_selection_key';
 
-type Row = {
-  semaine: string; rang: string; type: string; id: string; artiste: string; genre: string;
-  ville: string; score: string; angle: string; lien_ecoute: string; embed_url: string;
-};
-
-function parseCsv(text: string): string[][] {
-  const rows: string[][] = [];
-  let row: string[] = [], field = '', q = false;
-  for (let i = 0; i < text.length; i++) {
-    const c = text[i];
-    if (q) {
-      if (c === '"' && text[i + 1] === '"') { field += '"'; i++; }
-      else if (c === '"') q = false;
-      else field += c;
-    } else if (c === '"') q = true;
-    else if (c === ',') { row.push(field); field = ''; }
-    else if (c === '\n' || c === '\r') {
-      if (c === '\r' && text[i + 1] === '\n') i++;
-      row.push(field); rows.push(row); row = []; field = '';
-    } else field += c;
-  }
-  if (field || row.length) { row.push(field); rows.push(row); }
-  return rows.filter((r) => r.some((v) => v.trim()));
-}
-
-const voteKey = (r: Row) => `${r.semaine}|${r.id}`;
+type Row = Record<string, string>;
 
 const Player = ({ url }: { url: string }) => {
-  if (!url) return null;
-  const isYoutube = /youtube\.com|youtu\.be/.test(url);
-  if (isYoutube) {
+  if (!url || !/^https:\/\//.test(url)) return null;
+  const allow = 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';
+  if (/youtube\.com|youtu\.be/.test(url)) {
     return (
       <div className="relative w-full overflow-hidden rounded-[10px]" style={{ aspectRatio: '16 / 9' }}>
-        <iframe src={url} title="Lecteur" className="absolute inset-0 h-full w-full" loading="lazy"
-          allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" allowFullScreen />
+        <iframe src={url} title="Lecteur" className="absolute inset-0 h-full w-full" loading="lazy" allow={allow} allowFullScreen />
       </div>
     );
   }
-  return (
-    <iframe src={url} title="Lecteur" height={152} className="block w-full rounded-[10px] border-0" loading="lazy"
-      allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" />
-  );
+  return <iframe src={url} title="Lecteur" height={152} className="block w-full rounded-[10px] border-0" loading="lazy" allow={allow} />;
 };
 
+async function call(payload: Record<string, unknown>) {
+  const { data, error } = await supabase.functions.invoke('selection', { body: payload });
+  if (error) {
+    let status = 500;
+    try { status = (error as any).context?.status ?? 500; } catch { /* noop */ }
+    return { ok: false as const, status, data: null };
+  }
+  return { ok: true as const, status: 200, data };
+}
+
 const SelectionPage = () => {
-  const [rows, setRows] = useState<Row[] | null>(null);
-  const [error, setError] = useState(false);
-  const [investor, setInvestor] = useState(() => localStorage.getItem(INVESTOR_KEY) || '');
+  const [params, setParams] = useSearchParams();
+  const [key] = useState(() => {
+    const fromUrl = params.get('k')?.trim() || '';
+    if (fromUrl) localStorage.setItem(KEY_KEY, fromUrl);
+    return fromUrl || localStorage.getItem(KEY_KEY) || '';
+  });
+  const [code, setCode] = useState(() => (key ? '' : sessionStorage.getItem(CODE_KEY) || ''));
+  const [codeInput, setCodeInput] = useState('');
+  const [codeError, setCodeError] = useState(false);
+  const [name, setName] = useState(() => localStorage.getItem(NAME_KEY) || '');
   const [first, setFirst] = useState('');
   const [last, setLast] = useState('');
-  const [voted, setVoted] = useState<Record<string, boolean>>(() => {
-    try { return JSON.parse(localStorage.getItem(VOTES_KEY) || '{}'); } catch { return {}; }
-  });
+  const [authorized, setAuthorized] = useState(false);
+  const [checking, setChecking] = useState(!!(key || code));
+  const [rows, setRows] = useState<Row[] | null>(null);
+  const [investor, setInvestor] = useState<string | null>(null);
+  const [voted, setVoted] = useState<Record<string, boolean>>({});
+  const [loadError, setLoadError] = useState(false);
   const [pending, setPending] = useState<string | null>(null);
   const [voteError, setVoteError] = useState<string | null>(null);
 
+  // Remove the key from the address bar once stored
   useEffect(() => {
-    fetch(CSV_URL)
-      .then((r) => { if (!r.ok) throw new Error(); return r.text(); })
-      .then((t) => {
-        if (t.trim().startsWith('<')) throw new Error();
-        const [head, ...data] = parseCsv(t);
-        const keys = head.map((h) => h.trim().toLowerCase());
-        setRows(data.map((d) => Object.fromEntries(keys.map((k, i) => [k, (d[i] || '').trim()])) as Row));
-      })
-      .catch(() => setError(true));
-  }, []);
+    if (params.get('k')) { params.delete('k'); setParams(params, { replace: true }); }
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const auth = key ? { k: key } : { code };
+
+  const load = useCallback(async () => {
+    if (!key && !code) { setChecking(false); return; }
+    setChecking(true);
+    const res = await call({ action: 'load', ...auth, name });
+    setChecking(false);
+    if (!res.ok && res.status === 401) {
+      if (key) localStorage.removeItem(KEY_KEY);
+      sessionStorage.removeItem(CODE_KEY);
+      setAuthorized(false);
+      if (!key) { setCode(''); setCodeError(true); }
+      return;
+    }
+    setAuthorized(true);
+    if (!res.ok) { setLoadError(true); return; }
+    setInvestor(res.data.investor);
+    setRows(res.data.rows);
+    setVoted(Object.fromEntries((res.data.voted as string[]).map((id) => [id, true])));
+  }, [key, code, name]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => { load(); }, [load]);
+
+  const submitCode = (e: React.FormEvent) => {
+    e.preventDefault();
+    const c = codeInput.trim();
+    if (!c) return;
+    setCodeError(false);
+    sessionStorage.setItem(CODE_KEY, c);
+    setCode(c);
+  };
+
+  const submitName = (e: React.FormEvent) => {
+    e.preventDefault();
+    const n = `${first.trim()} ${last.trim()}`.trim();
+    if (!first.trim() || !last.trim() || n.length > 120) return;
+    localStorage.setItem(NAME_KEY, n);
+    setName(n);
+  };
+
+  const voter = investor || name;
   const semaine = rows?.find((r) => r.semaine)?.semaine || '';
   const byRank = (a: Row, b: Row) => Number(a.rang) - Number(b.rang);
-  const selection = useMemo(() => (rows || []).filter((r) => r.type.toLowerCase() === 'selection').sort(byRank), [rows]);
-  const signed = useMemo(() => (rows || []).filter((r) => r.type.toLowerCase() === 'signe_sbr').sort(byRank), [rows]);
-
-  const saveInvestor = (e: React.FormEvent) => {
-    e.preventDefault();
-    const name = `${first.trim()} ${last.trim()}`.trim();
-    if (first.trim().length < 1 || last.trim().length < 1 || name.length > 120) return;
-    localStorage.setItem(INVESTOR_KEY, name);
-    setInvestor(name);
-  };
-
-  const markVoted = (k: string) => {
-    const next = { ...voted, [`${investor.toLowerCase()}|${k}`]: true };
-    setVoted(next);
-    localStorage.setItem(VOTES_KEY, JSON.stringify(next));
-  };
+  const selection = useMemo(() => (rows || []).filter((r) => (r.type || '').toLowerCase() === 'selection').sort(byRank), [rows]);
+  const signed = useMemo(() => (rows || []).filter((r) => (r.type || '').toLowerCase() === 'signe_sbr').sort(byRank), [rows]);
 
   const vote = async (r: Row) => {
     setVoteError(null);
-    const k = voteKey(r);
-    setPending(k);
-    const { error: insErr } = await supabase.from('votes').insert({
-      semaine: r.semaine, artist_id: r.id, artiste: r.artiste, investisseur: investor,
-    });
-    if (insErr && insErr.code !== '23505') {
-      setVoteError("Le vote n'a pas pu être enregistré. Réessayez.");
-      setPending(null);
-      return;
-    }
-    if (!insErr) {
-      await supabase.functions.invoke('send-transactional-email', {
-        body: {
-          templateName: 'vote-notification',
-          idempotencyKey: `vote-${r.semaine}-${r.id}-${investor.toLowerCase()}`,
-          templateData: { semaine: r.semaine, id: r.id, investisseur: investor },
-        },
-      });
-    }
-    markVoted(k);
+    setPending(r.id);
+    const res = await call({ action: 'vote', ...auth, name, id: r.id });
     setPending(null);
+    if (!res.ok) { setVoteError("Le vote n'a pas pu être enregistré. Réessayez."); return; }
+    setVoted((v) => ({ ...v, [r.id]: true }));
   };
 
-  const Card = ({ r, canVote }: { r: Row; canVote: boolean }) => {
-    const k = voteKey(r);
-    const done = voted[`${investor.toLowerCase()}|${k}`];
+  const renderCard = (r: Row, canVote: boolean) => {
+    const done = voted[r.id];
     return (
-      <article className="rounded-[10px] border border-border bg-card p-5 md:p-6 space-y-4">
+      <article key={`${r.semaine}-${r.id}`} className="rounded-[10px] border border-border bg-card p-5 md:p-6 space-y-4">
         <header className="flex items-start justify-between gap-4">
           <div className="min-w-0">
             <h3 className="font-editorial text-2xl text-foreground break-words">{r.artiste}</h3>
@@ -139,79 +133,96 @@ const SelectionPage = () => {
         </header>
         {r.angle && <p className="font-ui text-base leading-relaxed text-foreground/85">{r.angle}</p>}
         <Player url={r.embed_url} />
-        {r.lien_ecoute && (
+        {r.lien_ecoute && /^https?:\/\//.test(r.lien_ecoute) && (
           <a href={r.lien_ecoute} target="_blank" rel="noopener noreferrer"
             className="inline-block font-ui text-sm text-muted-foreground underline underline-offset-4 hover:text-primary">
             Écouter ailleurs ↗
           </a>
         )}
         {canVote && (
-          <Button size="lg" className="h-14 w-full rounded-[10px] text-base" disabled={!!done || pending === k}
+          <Button size="lg" className="h-14 w-full rounded-[10px] text-base" disabled={!!done || pending === r.id}
             variant={done ? 'outline' : 'default'} onClick={() => vote(r)}>
-            {done ? 'Vote enregistré ✓' : pending === k ? 'Enregistrement…' : 'Je signerais'}
+            {done ? 'Vote enregistré ✓' : pending === r.id ? 'Enregistrement…' : 'Je signerais'}
           </Button>
         )}
       </article>
     );
   };
 
-  return (
+  const shell = (children: React.ReactNode) => (
     <main id="main-content" className="min-h-screen bg-background text-foreground">
       <Helmet>
-        <title>Sélection SBR</title>
+        <title>Streambox Records</title>
         <meta name="robots" content="noindex, nofollow" />
       </Helmet>
-      <div className="mx-auto max-w-2xl px-4 py-10 md:py-16">
-        <p className="font-ui text-xs uppercase tracking-[0.3em] text-muted-foreground">Streambox Records</p>
-        <h1 className="mt-3 font-editorial text-3xl md:text-5xl leading-tight">
-          SBR · Sélection de la semaine {semaine}
-        </h1>
-        {investor && (
-          <p className="mt-4 font-ui text-sm text-muted-foreground">
-            Connecté en tant que <span className="text-foreground">{investor}</span> ·{' '}
-            <button className="underline underline-offset-4 hover:text-primary"
-              onClick={() => { localStorage.removeItem(INVESTOR_KEY); setInvestor(''); }}>changer</button>
-          </p>
-        )}
-
-        {error && (
-          <p className="mt-10 rounded-[10px] border border-destructive/50 p-4 font-ui text-sm">
-            Impossible de charger la sélection pour le moment.
-          </p>
-        )}
-        {!rows && !error && <p className="mt-10 font-ui text-muted-foreground">Chargement…</p>}
-        {voteError && <p role="alert" className="mt-6 font-ui text-sm text-destructive">{voteError}</p>}
-
-        {rows && (
-          <>
-            <section className="mt-10 space-y-6">
-              {selection.map((r) => <div key={voteKey(r)}>{Card({ r, canVote: true })}</div>)}
-            </section>
-            {signed.length > 0 && (
-              <section className="mt-16 space-y-6">
-                <h2 className="font-editorial text-2xl md:text-3xl">Signé SBR</h2>
-                {signed.map((r) => <div key={voteKey(r)}>{Card({ r, canVote: false })}</div>)}
-              </section>
-            )}
-          </>
-        )}
-      </div>
-
-      {!investor && (
-        <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-background/90 p-4 backdrop-blur-sm"
-          role="dialog" aria-modal="true" aria-labelledby="investor-title">
-          <form onSubmit={saveInvestor} className="w-full max-w-md space-y-4 rounded-[10px] border border-border bg-card p-6">
-            <h2 id="investor-title" className="font-editorial text-2xl">Bienvenue</h2>
-            <p className="font-ui text-sm text-muted-foreground">Indiquez votre prénom et votre nom pour voter.</p>
-            <Input className="h-12 text-base" placeholder="Prénom" value={first} maxLength={60}
-              onChange={(e) => setFirst(e.target.value)} autoComplete="given-name" required autoFocus />
-            <Input className="h-12 text-base" placeholder="Nom" value={last} maxLength={60}
-              onChange={(e) => setLast(e.target.value)} autoComplete="family-name" required />
-            <Button type="submit" size="lg" className="h-14 w-full rounded-[10px] text-base">Continuer</Button>
-          </form>
-        </div>
-      )}
+      {children}
     </main>
+  );
+
+  if (checking && !authorized) {
+    return shell(<p className="p-10 text-center font-ui text-muted-foreground">Chargement…</p>);
+  }
+
+  if (!authorized) {
+    return shell(
+      <div className="flex min-h-screen items-center justify-center p-4">
+        <form onSubmit={submitCode} className="w-full max-w-md space-y-4 rounded-[10px] border border-border bg-card p-6">
+          <h1 className="font-editorial text-2xl">Accès réservé</h1>
+          <p className="font-ui text-sm text-muted-foreground">Entrez le code d'accès qui vous a été communiqué.</p>
+          <Input className="h-12 text-base" type="password" placeholder="Code d'accès" value={codeInput} maxLength={200}
+            onChange={(e) => setCodeInput(e.target.value)} autoComplete="off" required autoFocus aria-invalid={codeError} />
+          {codeError && <p role="alert" className="font-ui text-sm text-destructive">Code invalide.</p>}
+          <Button type="submit" size="lg" className="h-14 w-full rounded-[10px] text-base">Entrer</Button>
+        </form>
+      </div>
+    );
+  }
+
+  if (!voter) {
+    return shell(
+      <div className="flex min-h-screen items-center justify-center p-4">
+        <form onSubmit={submitName} className="w-full max-w-md space-y-4 rounded-[10px] border border-border bg-card p-6">
+          <h1 className="font-editorial text-2xl">Bienvenue</h1>
+          <p className="font-ui text-sm text-muted-foreground">Indiquez votre prénom et votre nom pour voter.</p>
+          <Input className="h-12 text-base" placeholder="Prénom" value={first} maxLength={60}
+            onChange={(e) => setFirst(e.target.value)} autoComplete="given-name" required autoFocus />
+          <Input className="h-12 text-base" placeholder="Nom" value={last} maxLength={60}
+            onChange={(e) => setLast(e.target.value)} autoComplete="family-name" required />
+          <Button type="submit" size="lg" className="h-14 w-full rounded-[10px] text-base">Continuer</Button>
+        </form>
+      </div>
+    );
+  }
+
+  return shell(
+    <div className="mx-auto max-w-2xl px-4 py-10 md:py-16">
+      <p className="font-ui text-xs uppercase tracking-[0.3em] text-muted-foreground">Streambox Records</p>
+      <h1 className="mt-3 font-editorial text-3xl md:text-5xl leading-tight">SBR · Sélection de la semaine {semaine}</h1>
+      <p className="mt-4 font-ui text-sm text-muted-foreground">
+        Connecté en tant que <span className="text-foreground">{voter}</span>
+        {!investor && (
+          <> · <button className="underline underline-offset-4 hover:text-primary"
+            onClick={() => { localStorage.removeItem(NAME_KEY); setName(''); }}>changer</button></>
+        )}
+      </p>
+      {loadError && (
+        <p className="mt-10 rounded-[10px] border border-destructive/50 p-4 font-ui text-sm">
+          Impossible de charger la sélection pour le moment.
+        </p>
+      )}
+      {voteError && <p role="alert" className="mt-6 font-ui text-sm text-destructive">{voteError}</p>}
+      {rows && (
+        <>
+          <section className="mt-10 space-y-6">{selection.map((r) => renderCard(r, true))}</section>
+          {signed.length > 0 && (
+            <section className="mt-16 space-y-6">
+              <h2 className="font-editorial text-2xl md:text-3xl">Signé SBR</h2>
+              {signed.map((r) => renderCard(r, false))}
+            </section>
+          )}
+        </>
+      )}
+    </div>
   );
 };
 
