@@ -235,14 +235,14 @@ const SelectionAdminPage = () => {
         <section className="space-y-3">
           <h2 className="font-editorial text-2xl md:text-3xl">Historique</h2>
           {history.length === 0 && <p className="font-ui text-sm text-muted-foreground">Aucune semaine passée.</p>}
-          <ul className={`${card} divide-y divide-border p-0 md:p-0`}>
+          {history.length > 0 && <ul className={`${card} divide-y divide-border p-0 md:p-0`}>
             {history.map((h) => (
               <li key={h.semaine} className="flex justify-between gap-3 px-4 py-3">
                 <span className="text-muted-foreground">Semaine {h.semaine}</span>
                 <span><span className="font-semibold text-primary">{h.best.artiste}</span> · {h.best.n} vote{h.best.n > 1 ? 's' : ''}</span>
               </li>
             ))}
-          </ul>
+          </ul>}
         </section>
       </div>
     </main>
