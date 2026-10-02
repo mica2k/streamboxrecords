@@ -99,10 +99,13 @@ const SelectionAdminPage = () => {
     (data?.votes || []).filter((v) => v.investor_id === inv.id || v.investisseur.toLowerCase() === inv.nom.toLowerCase()).length;
   const investors = useMemo(() => {
     if (!data) return [];
-    return [...data.investors].sort((a, b) => Number(votesOf(a).length > 0) - Number(votesOf(b).length > 0) || a.nom.localeCompare(b.nom));
+    const statusRank = (inv: Investor) => !inv.last_seen ? 0 : votesOf(inv).length === 0 ? 1 : 2;
+    return [...data.investors].sort((a, b) => statusRank(a) - statusRank(b) || a.nom.localeCompare(b.nom));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data, week]);
   const voters = investors.filter((i) => votesOf(i).length > 0).length;
+  const connectedWithoutVote = investors.filter((i) => i.last_seen && votesOf(i).length === 0).length;
+  const neverConnected = investors.filter((i) => !i.last_seen).length;
 
   const history = useMemo(() => {
     const map = new Map<string, Map<string, { artiste: string; n: number }>>();
@@ -231,6 +234,9 @@ const SelectionAdminPage = () => {
             <h2 className="font-editorial text-2xl md:text-3xl">Investisseurs</h2>
             {!adding && <Button variant="outline" className="h-11 rounded-[10px]" onClick={() => { setAdding(true); setAddErr(null); }}>Ajouter un investisseur</Button>}
           </div>
+          <p className="font-ui text-sm text-muted-foreground">
+            <span className="text-primary">{voters} ont voté</span> · {connectedWithoutVote} connecté{connectedWithoutVote > 1 ? 's' : ''} · <span className="text-[hsl(var(--status-never))]">{neverConnected} jamais connecté{neverConnected > 1 ? 's' : ''}</span>
+          </p>
           {adding && (
             <form onSubmit={addInvestor} className={`${card} space-y-3`}>
               <Input className="h-11 rounded-[10px]" placeholder="Nom" aria-label="Nom" maxLength={80} value={newNom} onChange={(e) => setNewNom(e.target.value)} autoFocus required />
@@ -257,20 +263,31 @@ const SelectionAdminPage = () => {
           {investors.map((inv) => {
             const wv = votesOf(inv);
             const has = wv.length > 0;
+            const never = !inv.last_seen;
             const locked = inv.pin_locked_until && new Date(inv.pin_locked_until) > new Date();
+            const statusStyle = has
+              ? 'border-primary bg-primary/5'
+              : never
+                ? 'border-[hsl(var(--status-never))] bg-[hsl(var(--status-never)/0.06)]'
+                : 'border-primary bg-transparent';
+            const badgeStyle = has
+              ? 'border-primary bg-primary text-primary-foreground'
+              : never
+                ? 'border-[hsl(var(--status-never))] bg-[hsl(var(--status-never)/0.14)] text-[hsl(var(--status-never))]'
+                : 'border-primary bg-transparent text-primary';
             return (
-              <article key={inv.id} className={`rounded-[10px] border p-4 md:p-5 font-ui text-sm ${has ? 'border-border bg-card' : 'border-destructive/50 bg-destructive/5'}`}>
+              <article key={inv.id} className={`rounded-[10px] border p-4 font-ui text-sm md:p-5 ${statusStyle}`}>
                 <div className="flex items-start justify-between gap-3">
                   <p className="text-base font-semibold">{inv.nom}</p>
-                  <span className={`shrink-0 rounded-[10px] px-2 py-0.5 text-xs ${has ? 'bg-primary/15 text-primary' : 'bg-destructive/15 text-destructive'}`}>
-                    {has ? 'A voté' : 'Pas encore voté'}
+                  <span className={`shrink-0 rounded-[10px] border px-2 py-1 text-xs ${badgeStyle}`}>
+                    {has ? 'A voté' : never ? 'Jamais connecté' : 'Connecté, pas voté'}
                   </span>
                 </div>
                 <p className="mt-1 text-muted-foreground">
                   Pour : <span className="text-foreground">{has ? wv.map((v) => v.artiste || v.artist_id).join(', ') : '—'}</span>
                 </p>
                 <p className="text-muted-foreground">
-                  Dernière connexion : {inv.last_seen ? fmt(inv.last_seen) : <span className="text-destructive">jamais connecté</span>}
+                  Dernière connexion : {inv.last_seen ? fmt(inv.last_seen) : <span className="text-[hsl(var(--status-never))]">jamais connecté</span>}
                   {' · '}{totalVotes(inv)} vote{totalVotes(inv) > 1 ? 's' : ''} au total
                   {locked && <span className="text-destructive"> · bloqué</span>}
                 </p>
