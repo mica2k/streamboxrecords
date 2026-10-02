@@ -342,7 +342,8 @@ Deno.serve(async (req) => {
         for (const v of data || []) { counts[v.artist_id] = (counts[v.artist_id] || 0) + 1; if (v.investor_id === me.id) voted.push(v.artist_id) }
         for (const a of av || []) myAvis[a.artist_id] = a.texte
       }
-      if (!voted.length) for (const k of Object.keys(counts)) delete counts[k]
+      // Live totals stay private to the admin. Investors receive them only once voting is closed.
+      if (Date.now() <= new Date(closes).getTime()) for (const k of Object.keys(counts)) delete counts[k]
       return json({ investor: me.nom, isAdmin, rows, voted, counts, avis: myAvis, winner: await loadWinner(admin, semaine), closesAt: closes })
     } catch {
       return json({ error: 'sheet_unavailable', investor: me.nom, isAdmin }, 502)
