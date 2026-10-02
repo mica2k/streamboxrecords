@@ -71,8 +71,8 @@ const sha256 = async (s: string) => b64url(await crypto.subtle.digest('SHA-256',
 const newCle = () => b64url(crypto.getRandomValues(new Uint8Array(24)).buffer)
 const isPin = (p: unknown): p is string => typeof p === 'string' && /^\d{4}$/.test(p)
 
-type Inv = { id: string; nom: string; email: string | null; cle: string; visits: number | null; pin_hash: string | null; pin_attempts: number; pin_locked_until: string | null }
-const COLS = 'id, nom, email, cle, visits, pin_hash, pin_attempts, pin_locked_until'
+type Inv = { id: string; nom: string; email: string | null; cle: string; visits: number | null; pin_hash: string | null; pin_attempts: number; pin_locked_until: string | null; active: boolean }
+const COLS = 'id, nom, email, cle, visits, pin_hash, pin_attempts, pin_locked_until, active'
 
 async function loadWinner(admin: any, semaine: string) {
   const m = semaine.match(/^(.*?)(\d+)$/)
@@ -125,7 +125,8 @@ Deno.serve(async (req) => {
   if (action === 'forgot' || action === 'recover') {
     const investorId = typeof body?.investorId === 'string' ? body.investorId : ''
     if (!/^[0-9a-f-]{36}$/.test(investorId)) return json({ error: 'invalid' }, 400)
-    const { data: inv } = await admin.from('investors').select('id, nom, email').eq('id', investorId).maybeSingle()
+    const { data: inv } = await admin.from('investors').select('id, nom, email, active').eq('id', investorId).maybeSingle()
+    if (inv && !inv.active) return json({ error: 'no_email' }, 404)
     const email = (inv?.email || '').trim()
     if (!inv || !email) return json({ error: 'no_email' }, 404)
 
@@ -182,7 +183,7 @@ Deno.serve(async (req) => {
   }
 
   if (action === 'names') {
-    const { data } = await admin.from('investors').select('id, nom').order('nom')
+    const { data } = await admin.from('investors').select('id, nom').eq('active', true).order('nom')
     return json({ names: data || [] })
   }
 
@@ -190,7 +191,7 @@ Deno.serve(async (req) => {
     const investorId = typeof body?.investorId === 'string' ? body.investorId : ''
     if (!/^[0-9a-f-]{36}$/.test(investorId) || !isPin(body?.pin)) return json({ error: 'invalid' }, 400)
     const { data: inv } = await admin.from('investors').select(COLS).eq('id', investorId).maybeSingle() as { data: Inv | null }
-    if (!inv || !inv.pin_hash) return json({ error: 'wrong_pin' }, 403)
+    if (!inv || !inv.pin_hash || !inv.active) return json({ error: 'wrong_pin' }, 403)
     if (inv.pin_locked_until && new Date(inv.pin_locked_until) > new Date()) return json({ error: 'locked' }, 429)
     if (!(await verifyPin(body.pin, inv.pin_hash))) {
       const attempts = (inv.pin_attempts || 0) + 1
@@ -208,7 +209,7 @@ Deno.serve(async (req) => {
   const parts = t.split('.')
   if (parts.length !== 3 || !/^[0-9a-f-]{36}$/.test(parts[0]) || !(Number(parts[1]) > Date.now())) return json({ error: 'unauthorized' }, 401)
   const { data: me } = await admin.from('investors').select(COLS).eq('id', parts[0]).maybeSingle() as { data: Inv | null }
-  if (!me || !safeEqual(parts[2], await hmac(`${me.id}:${parts[1]}:${me.cle}`))) return json({ error: 'unauthorized' }, 401)
+  if (!me || !me.active || !safeEqual(parts[2], await hmac(`${me.id}:${parts[1]}:${me.cle}`))) return json({ error: 'unauthorized' }, 401)
   const { data: adm } = await admin.from('investor_admins').select('investor_id').eq('investor_id', me.id).maybeSingle()
   const isAdmin = !!adm
 
@@ -229,8 +230,31 @@ Deno.serve(async (req) => {
     return json({ ok: true, token: await sign(me.id, cle) })
   }
 
-  if (action === 'admin' || action === 'admin_reset' || action === 'admin_refresh' || action === 'admin_phone') {
+  if (action === 'admin' || action === 'admin_reset' || action === 'admin_refresh' || action === 'admin_phone' || action === 'admin_add' || action === 'admin_revoke') {
     if (!isAdmin) return json({ error: 'forbidden' }, 403)
+    if (action === 'admin_add') {
+      const nom = typeof body?.nom === 'string' ? body.nom.trim().replace(/\s+/g, ' ').slice(0, 80) : ''
+      const email = typeof body?.email === 'string' ? body.email.trim().toLowerCase().slice(0, 255) : ''
+      if (nom.length < 2) return json({ error: 'invalid_name' }, 400)
+      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ error: 'invalid_email' }, 400)
+      const { data: dup } = await admin.from('investors').select('id').ilike('nom', nom).eq('active', true).limit(1)
+      if (dup?.length) return json({ error: 'duplicate' }, 409)
+      const pin = String(crypto.getRandomValues(new Uint32Array(1))[0] % 10000).padStart(4, '0')
+      // Never inserted into investor_admins: new investors are voters only.
+      const { data: created, error } = await admin.from('investors')
+        .insert({ nom, email: email || null, cle: newCle(), pin_hash: await hashPin(pin) }).select('id, nom').single()
+      if (error) { console.error('add investor failed', error); return json({ error: 'failed' }, 500) }
+      return json({ id: created.id, nom: created.nom, pin })
+    }
+    if (action === 'admin_revoke') {
+      const investorId = typeof body?.investorId === 'string' ? body.investorId : ''
+      if (investorId === me.id) return json({ error: 'self' }, 400)
+      const { data: isAdm } = await admin.from('investor_admins').select('investor_id').eq('investor_id', investorId).maybeSingle()
+      if (isAdm) return json({ error: 'admin' }, 400)
+      // Rotating cle invalidates every existing session; votes are kept.
+      const { error } = await admin.from('investors').update({ active: false, cle: newCle(), pin_hash: null }).eq('id', investorId)
+      return json({ ok: !error }, error ? 500 : 200)
+    }
     if (action === 'admin_phone') {
       const investorId = typeof body?.investorId === 'string' ? body.investorId : ''
       const phone = typeof body?.phone === 'string' ? body.phone.replace(/[^\d+]/g, '').slice(0, 20) : ''
@@ -251,7 +275,7 @@ Deno.serve(async (req) => {
       return json({ pin })
     }
     const [{ data: investors }, { data: votes }] = await Promise.all([
-      admin.from('investors').select('id, nom, last_seen, visits, pin_locked_until, phone').order('nom'),
+      admin.from('investors').select('id, nom, last_seen, visits, pin_locked_until, phone').eq('active', true).order('nom'),
       admin.from('votes').select('semaine, artist_id, artiste, investisseur, investor_id, voted_at').order('voted_at', { ascending: false }).limit(5000),
     ])
     const rows = await loadRows(admin)

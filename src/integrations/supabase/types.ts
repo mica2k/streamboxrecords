@@ -236,6 +236,7 @@ export type Database = {
       }
       investors: {
         Row: {
+          active: boolean
           cle: string
           created_at: string
           email: string | null
@@ -249,6 +250,7 @@ export type Database = {
           visits: number
         }
         Insert: {
+          active?: boolean
           cle: string
           created_at?: string
           email?: string | null
@@ -262,6 +264,7 @@ export type Database = {
           visits?: number
         }
         Update: {
+          active?: boolean
           cle?: string
           created_at?: string
           email?: string | null

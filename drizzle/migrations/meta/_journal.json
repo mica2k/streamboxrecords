@@ -64,6 +64,13 @@
       "when": 1790954038619,
       "tag": "0008_recovery_code_attempts",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1790954143870,
+      "tag": "0009_investors_active",
+      "breakpoints": true
     }
   ]
 }
