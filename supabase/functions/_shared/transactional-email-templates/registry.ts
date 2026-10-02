@@ -3,6 +3,7 @@ import { template as demoConfirmation } from './demo-confirmation.tsx'
 import { template as demoNotification } from './demo-notification.tsx'
 import { template as newsletterWelcome } from './newsletter-welcome.tsx'
 import { template as contactMessage } from './contact-message.tsx'
+import { template as voteNotification } from './vote-notification.tsx'
 
 export interface TemplateEntry {
   component: ComponentType<any>
@@ -17,4 +18,5 @@ export const TEMPLATES: Record<string, TemplateEntry> = {
   'demo-notification': demoNotification,
   'newsletter-welcome': newsletterWelcome,
   'contact-message': contactMessage,
+  'vote-notification': voteNotification,
 }
