@@ -1,8 +1,7 @@
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors'
 import { createClient } from 'npm:@supabase/supabase-js@2'
 
-const CSV_URL =
-  'https://docs.google.com/spreadsheets/d/1uTCKfoB-AsF4tK4C27fMBwjeSa-EratBvV8v6156RMg/export?format=csv'
+const SHEET_SECRET = 'sbrVote-7Qm2x9'
 
 const json = (data: unknown, status = 200) =>
   new Response(JSON.stringify(data), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
@@ -28,7 +27,10 @@ function parseCsv(text: string): string[][] {
 }
 
 async function loadRows() {
-  const res = await fetch(CSV_URL)
+  const sheetUrl = Deno.env.get('VOTES_SHEET_URL')
+  if (!sheetUrl) throw new Error('sheet_unavailable')
+  const url = `${sheetUrl}${sheetUrl.includes('?') ? '&' : '?'}secret=${SHEET_SECRET}`
+  const res = await fetch(url, { redirect: 'follow' })
   const text = await res.text()
   if (!res.ok || text.trim().startsWith('<')) throw new Error('sheet_unavailable')
   const [head, ...data] = parseCsv(text)
