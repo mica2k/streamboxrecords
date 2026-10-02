@@ -306,6 +306,7 @@ const SelectionPage = () => {
       ['Score SBR', r.score ? `${r.score}/100` : ''],
     ].filter(([, value]) => value);
     const facts = (r.faits_marquants || '').split('·').map((fact) => fact.trim()).filter(Boolean);
+    const sbrHelp = (r.sbr_aide || '').split('·').map((item) => item.trim()).filter(Boolean);
     return (
       <article key={`${r.semaine}-${r.id}`} className="h-[700px] [perspective:1200px] md:h-[760px]">
         <div className={`grid h-full transition-transform duration-500 [transform-style:preserve-3d] motion-reduce:transition-opacity motion-reduce:duration-200 ${isFlipped ? '[transform:rotateY(180deg)]' : ''}`}>
@@ -395,6 +396,14 @@ const SelectionPage = () => {
               </div>
             )}
             {r.angle && <div className="mt-5"><p className="font-ui text-xs uppercase tracking-[0.15em] text-muted-foreground">Pourquoi SBR</p><p className="mt-2 font-ui text-sm leading-relaxed text-foreground/90">{r.angle}</p></div>}
+            {sbrHelp.length > 0 && (
+              <div className="mt-5">
+                <p className="font-ui text-xs uppercase tracking-[0.15em] text-muted-foreground">Comment SBR peut aider</p>
+                <ul className="mt-2 space-y-2 font-ui text-sm text-foreground/90">
+                  {sbrHelp.map((item) => <li key={item} className="flex gap-2 before:mt-[0.55em] before:h-1 before:w-1 before:shrink-0 before:rounded-full before:bg-primary">{item}</li>)}
+                </ul>
+              </div>
+            )}
             {r.detecte_via && <p className="mt-4 font-ui text-xs text-muted-foreground">Détecté via {r.detecte_via}</p>}
             {links.length > 0 && (
               <div className="mt-5 flex flex-wrap gap-2 border-t border-border pt-5">
