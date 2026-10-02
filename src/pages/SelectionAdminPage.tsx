@@ -4,7 +4,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 
-type Investor = { id: string; nom: string; email: string | null; cle: string; last_seen: string | null; visits: number };
+type Investor = { id: string; nom: string; email: string | null; cle: string; phone: string | null; has_pin?: boolean; last_seen: string | null; visits: number };
 type Vote = { semaine: string; artist_id: string; artiste: string | null; investisseur: string; investor_id: string | null; voted_at: string };
 
 const STORE = 'sbr_admin_code';
@@ -48,8 +48,38 @@ const SelectionAdminPage = () => {
   const weekVotes = (inv: Investor) =>
     (data?.votes || []).filter((v) => v.semaine === latestWeek && (v.investor_id === inv.id || v.investisseur.toLowerCase() === inv.nom.toLowerCase()));
 
+  const [phones, setPhones] = useState<Record<string, string>>({});
+  const [busy, setBusy] = useState<string | null>(null);
+  const link = (inv: Investor) => `https://streambox-records.com/selection?k=${inv.cle}`;
+  const patch = (id: string, p: Partial<Investor>) =>
+    setData((d) => d && { ...d, investors: d.investors.map((i) => (i.id === id ? { ...i, ...p } : i)) });
+
+  const rotate = async (inv: Investor) => {
+    if (!confirm(`Générer un nouveau lien pour ${inv.nom} ? L'ancien lien ne fonctionnera plus.`)) return;
+    setBusy(inv.id);
+    const { data: d, error: e } = await supabase.functions.invoke('selection', { body: { action: 'admin_rotate', adminCode: code, investorId: inv.id } });
+    setBusy(null);
+    if (e || !d?.cle) { alert('Échec de la génération.'); return; }
+    patch(inv.id, { cle: d.cle });
+  };
+
+  const phoneOf = (inv: Investor) => phones[inv.id] ?? inv.phone ?? '';
+  const waNumber = (p: string) => p.replace(/[^\d+]/g, '').replace(/^\+/, '').replace(/^00/, '').replace(/^0(?=4)/, '32');
+
+  const sendWa = async (inv: Investor) => {
+    const p = phoneOf(inv);
+    const num = waNumber(p);
+    if (num.length < 8) { alert('Numéro de téléphone invalide.'); return; }
+    const text = `Bonjour ${inv.nom}, voici ton lien personnel pour la sélection SBR de la semaine : ${link(inv)}`;
+    window.open(`https://wa.me/${num}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+    if (p !== (inv.phone ?? '')) {
+      const { data: d } = await supabase.functions.invoke('selection', { body: { action: 'admin_phone', adminCode: code, investorId: inv.id, phone: p } });
+      if (d && !d.error) patch(inv.id, { phone: d.phone || null });
+    }
+  };
+
   const copy = async (inv: Investor) => {
-    await navigator.clipboard.writeText(`https://streambox-records.com/selection?k=${inv.cle}`);
+    await navigator.clipboard.writeText(link(inv));
     setCopied(inv.id);
     setTimeout(() => setCopied(null), 1500);
   };
@@ -112,9 +142,21 @@ const SelectionAdminPage = () => {
                     https://streambox-records.com/selection?k={inv.cle}
                   </code>
                   <Button size="sm" variant="outline" className="rounded-[10px]" onClick={() => copy(inv)}>
-                    {copied === inv.id ? 'Copié' : 'Copier'}
+                    {copied === inv.id ? 'Copié ✓' : 'Copier le lien'}
+                  </Button>
+                  <Button size="sm" variant="outline" className="rounded-[10px]" disabled={busy === inv.id} onClick={() => rotate(inv)}>
+                    {busy === inv.id ? '…' : 'Nouveau lien'}
                   </Button>
                 </div>
+                <div className="mt-2 flex flex-wrap items-center gap-2">
+                  <Input type="tel" inputMode="tel" placeholder="Téléphone (ex. 0475 20 22 05)" className="h-9 min-w-0 flex-1 rounded-[10px] text-sm"
+                    value={phoneOf(inv)} maxLength={25} aria-label={`Téléphone de ${inv.nom}`}
+                    onChange={(e) => setPhones((p) => ({ ...p, [inv.id]: e.target.value }))} />
+                  <Button size="sm" className="rounded-[10px]" onClick={() => sendWa(inv)} disabled={!phoneOf(inv).trim()}>
+                    Envoyer sur WhatsApp
+                  </Button>
+                </div>
+                <p className="mt-2 text-xs text-muted-foreground">PIN : {inv.has_pin ? 'créé' : 'pas encore créé'}</p>
                 <p className="mt-3 text-muted-foreground">
                   Votes ({wv.length}) : <span className="text-foreground">{wv.length ? wv.map((v) => v.artiste || v.artist_id).join(', ') : '—'}</span>
                 </p>

@@ -53,6 +53,19 @@ async function sign(id: string, cle: string) {
   return `${id}.${b64url(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(`${id}:${cle}`)))}`
 }
 
+async function hashPin(pin: string, saltB64?: string) {
+  const salt = saltB64 ? Uint8Array.from(atob(saltB64), (c) => c.charCodeAt(0)) : crypto.getRandomValues(new Uint8Array(16))
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveBits'])
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: 100000, hash: 'SHA-256' }, key, 256)
+  return `${btoa(String.fromCharCode(...salt))}:${btoa(String.fromCharCode(...new Uint8Array(bits)))}`
+}
+async function verifyPin(pin: string, stored: string) {
+  const [salt] = stored.split(':')
+  return safeEqual(await hashPin(pin, salt), stored)
+}
+const newKey = () => b64url(crypto.getRandomValues(new Uint8Array(16)).buffer)
+const isPin = (p: unknown): p is string => typeof p === 'string' && /^\d{4}$/.test(p)
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders })
   if (req.method !== 'POST') return json({ error: 'method_not_allowed' }, 405)
@@ -67,30 +80,44 @@ Deno.serve(async (req) => {
 
   const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!)
 
-  if (action === 'admin') {
+  if (action === 'admin' || action === 'admin_rotate' || action === 'admin_phone') {
     const adminCode = typeof body?.adminCode === 'string' ? body.adminCode.slice(0, 200) : ''
     const expected = Deno.env.get('ADMIN_CODE') || ''
     if (!expected || !safeEqual(adminCode, expected)) return json({ error: 'unauthorized' }, 401)
+    const invId = typeof body?.investorId === 'string' ? body.investorId : ''
+    if (action === 'admin_rotate') {
+      const cle = newKey()
+      const { error } = await admin.from('investors').update({ cle }).eq('id', invId)
+      if (error) return json({ error: 'failed' }, 500)
+      return json({ cle })
+    }
+    if (action === 'admin_phone') {
+      const phone = typeof body?.phone === 'string' ? body.phone.replace(/[^\d+]/g, '').slice(0, 20) : ''
+      const { error } = await admin.from('investors').update({ phone: phone || null }).eq('id', invId)
+      if (error) return json({ error: 'failed' }, 500)
+      return json({ phone })
+    }
     const [{ data: investors }, { data: votes }] = await Promise.all([
-      admin.from('investors').select('id, nom, email, cle, last_seen, visits, created_at').order('nom'),
+      admin.from('investors').select('id, nom, email, cle, phone, last_seen, visits, created_at, pin_hash').order('nom'),
       admin.from('votes').select('semaine, artist_id, artiste, investisseur, investor_id, voted_at').order('voted_at', { ascending: false }).limit(5000),
     ])
     let current = ''
     try { current = (await loadRows()).find((r) => r.semaine)?.semaine || '' } catch { /* sheet private */ }
-    return json({ investors: investors || [], votes: votes || [], current })
+    const list = (investors || []).map(({ pin_hash, ...i }) => ({ ...i, has_pin: !!pin_hash }))
+    return json({ investors: list, votes: votes || [], current })
   }
 
   // Authorization: personal key, or shared code
   let investor: { id: string | null; nom: string; email?: string | null } | null = null
   let mode: 'key' | 'code' | null = null
   let token: string | null = null
-  let found: { id: string; nom: string; email: string | null; cle: string; visits: number | null } | null = null
+  let found: { id: string; nom: string; email: string | null; cle: string; visits: number | null; pin_hash: string | null } | null = null
   if (k) {
-    const { data } = await admin.from('investors').select('id, nom, email, cle, visits').eq('cle', k).maybeSingle()
+    const { data } = await admin.from('investors').select('id, nom, email, cle, visits, pin_hash').eq('cle', k).maybeSingle()
     found = data
     if (data) token = await sign(data.id, data.cle)
   } else if (t && /^[0-9a-f-]{36}\./.test(t)) {
-    const { data } = await admin.from('investors').select('id, nom, email, cle, visits').eq('id', t.slice(0, 36)).maybeSingle()
+    const { data } = await admin.from('investors').select('id, nom, email, cle, visits, pin_hash').eq('id', t.slice(0, 36)).maybeSingle()
     if (data && safeEqual(t, await sign(data.id, data.cle))) found = data
   }
   if (found) {
@@ -107,12 +134,53 @@ Deno.serve(async (req) => {
   }
   if (!mode) return json({ error: 'unauthorized' }, 401)
 
+  // Shared-code entry: pick an investor, then create/confirm a 4-digit PIN
+  if (action === 'pin') {
+    if (mode !== 'code') return json({ error: 'invalid_action' }, 400)
+    const invId = typeof body?.investorId === 'string' ? body.investorId : ''
+    const pin = body?.pin
+    if (!isPin(pin)) return json({ error: 'invalid_pin' }, 400)
+    const { data: inv } = await admin.from('investors').select('id, cle, pin_hash, pin_attempts, pin_locked_until').eq('id', invId).maybeSingle()
+    if (!inv) return json({ error: 'unknown_investor' }, 404)
+    if (inv.pin_locked_until && new Date(inv.pin_locked_until) > new Date()) return json({ error: 'locked' }, 429)
+    if (!inv.pin_hash) {
+      await admin.from('investors').update({ pin_hash: await hashPin(pin), pin_attempts: 0 }).eq('id', inv.id)
+      return json({ token: await sign(inv.id, inv.cle), created: true })
+    }
+    if (!(await verifyPin(pin, inv.pin_hash))) {
+      const attempts = (inv.pin_attempts || 0) + 1
+      await admin.from('investors').update(attempts >= 5
+        ? { pin_attempts: 0, pin_locked_until: new Date(Date.now() + 15 * 60000).toISOString() }
+        : { pin_attempts: attempts }).eq('id', inv.id)
+      return json({ error: attempts >= 5 ? 'locked' : 'wrong_pin' }, attempts >= 5 ? 429 : 403)
+    }
+    await admin.from('investors').update({ pin_attempts: 0, pin_locked_until: null }).eq('id', inv.id)
+    return json({ token: await sign(inv.id, inv.cle) })
+  }
+
+  if (action === 'change_pin') {
+    if (!found) return json({ error: 'unauthorized' }, 401)
+    const { current, pin } = body || {}
+    if (!isPin(pin)) return json({ error: 'invalid_pin' }, 400)
+    if (found.pin_hash && !(isPin(current) && await verifyPin(current, found.pin_hash))) return json({ error: 'wrong_pin' }, 403)
+    await admin.from('investors').update({ pin_hash: await hashPin(pin), pin_attempts: 0, pin_locked_until: null }).eq('id', found.id)
+    return json({ ok: true })
+  }
+
+  if (mode === 'code' && !investor) {
+    if (action === 'load') {
+      const { data } = await admin.from('investors').select('id, nom, pin_hash').order('nom')
+      return json({ pick: (data || []).map((i) => ({ id: i.id, nom: i.nom, has_pin: !!i.pin_hash })) })
+    }
+    return json({ error: 'investor_required' }, 401)
+  }
+
   if (action === 'load') {
     try {
       const rows = await loadRows()
       const semaine = rows.find((r) => r.semaine)?.semaine || ''
       let voted: string[] = []
-      const voter = investor?.nom || (name.length >= 2 ? name : '')
+      const voter = investor?.nom || ''
       if (voter && semaine) {
         const { data } = await admin.from('votes').select('artist_id').eq('semaine', semaine).ilike('investisseur', voter.replace(/[%_\\]/g, '\\$&'))
         voted = (data || []).map((v) => v.artist_id)
@@ -131,14 +199,14 @@ Deno.serve(async (req) => {
         for (const c of counts.values()) if (!best || c.n > best.n) best = c
         if (best) winner = { semaine: prev, artiste: best.artiste, votes: best.n }
       }
-      return json({ investor: investor?.nom || null, token, rows, voted, winner })
+      return json({ investor: investor?.nom || null, hasPin: !!found?.pin_hash, token, rows, voted, winner })
     } catch {
       return json({ error: 'sheet_unavailable', investor: investor?.nom || null, token }, 502)
     }
   }
 
   if (action === 'vote') {
-    const voter = investor?.nom || name
+    const voter = investor?.nom || ''
     if (voter.length < 2 || voter.length > 120) return json({ error: 'name_required' }, 400)
     const artistId = typeof body?.id === 'string' ? body.id.trim() : ''
     if (!artistId) return json({ error: 'invalid_artist' }, 400)
