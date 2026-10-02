@@ -36,6 +36,13 @@
       "when": 1790952275591,
       "tag": "0004_investor_admins",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1790953257708,
+      "tag": "0005_selection_cache",
+      "breakpoints": true
     }
   ]
 }

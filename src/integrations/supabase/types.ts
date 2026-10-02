@@ -250,6 +250,66 @@ export type Database = {
         }
         Relationships: []
       }
+      selection: {
+        Row: {
+          angle: string | null
+          artiste: string | null
+          embed_url: string | null
+          genre: string | null
+          id: string | null
+          lien_ecoute: string | null
+          rang: string | null
+          row_id: number
+          score: string | null
+          semaine: string
+          type: string | null
+          ville: string | null
+        }
+        Insert: {
+          angle?: string | null
+          artiste?: string | null
+          embed_url?: string | null
+          genre?: string | null
+          id?: string | null
+          lien_ecoute?: string | null
+          rang?: string | null
+          row_id?: number
+          score?: string | null
+          semaine?: string
+          type?: string | null
+          ville?: string | null
+        }
+        Update: {
+          angle?: string | null
+          artiste?: string | null
+          embed_url?: string | null
+          genre?: string | null
+          id?: string | null
+          lien_ecoute?: string | null
+          rang?: string | null
+          row_id?: number
+          score?: string | null
+          semaine?: string
+          type?: string | null
+          ville?: string | null
+        }
+        Relationships: []
+      }
+      selection_meta: {
+        Row: {
+          derniere_maj: string | null
+          id: number
+        }
+        Insert: {
+          derniere_maj?: string | null
+          id?: number
+        }
+        Update: {
+          derniere_maj?: string | null
+          id?: number
+        }
+        Relationships: []
+      }
       suppressed_emails: {
         Row: {
           created_at: string
@@ -343,6 +403,7 @@ export type Database = {
           read_ct: number
         }[]
       }
+      replace_selection: { Args: { _rows: Json }; Returns: undefined }
     }
     Enums: {
       [_ in never]: never
