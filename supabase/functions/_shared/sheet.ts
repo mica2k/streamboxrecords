@@ -1,0 +1,66 @@
+const SHEET_SECRET = 'sbrVote-7Qm2x9'
+const COLS = ['semaine', 'rang', 'type', 'id', 'artiste', 'genre', 'ville', 'score', 'angle', 'lien_ecoute', 'embed_url']
+
+export function parseCsv(text: string): string[][] {
+  const rows: string[][] = []
+  let row: string[] = [], field = '', q = false
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i]
+    if (q) {
+      if (c === '"' && text[i + 1] === '"') { field += '"'; i++ }
+      else if (c === '"') q = false
+      else field += c
+    } else if (c === '"') q = true
+    else if (c === ',') { row.push(field); field = '' }
+    else if (c === '\n' || c === '\r') {
+      if (c === '\r' && text[i + 1] === '\n') i++
+      row.push(field); rows.push(row); row = []; field = ''
+    } else field += c
+  }
+  if (field || row.length) { row.push(field); rows.push(row) }
+  return rows.filter((r) => r.some((v) => v.trim()))
+}
+
+async function fetchSheet(): Promise<Record<string, string>[]> {
+  const sheetUrl = Deno.env.get('VOTES_SHEET_URL')
+  if (!sheetUrl) throw new Error('no_sheet_url')
+  const url = `${sheetUrl}${sheetUrl.includes('?') ? '&' : '?'}secret=${SHEET_SECRET}`
+  let lastErr: unknown
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      const res = await fetch(url, { redirect: 'follow', signal: AbortSignal.timeout(15000) })
+      const text = await res.text()
+      const t = text.trim()
+      if (!res.ok || t.startsWith('<') || t.startsWith('{') || !t.includes(',')) {
+        console.error('sheet: not a CSV', { attempt, status: res.status, body: t.slice(0, 200) })
+        throw new Error('not_csv')
+      }
+      const [head, ...data] = parseCsv(text)
+      const keys = head.map((h) => h.trim().toLowerCase())
+      const rows = data.map((d) => Object.fromEntries(COLS.map((k) => [k, (d[keys.indexOf(k)] || '').trim()])))
+      const num = (s: string) => { const m = s.match(/(\d+)\s*$/); return m ? Number(m[1]) : -1 }
+      const sems = [...new Set(rows.map((r) => r.semaine).filter(Boolean))]
+      if (!sems.length) throw new Error('empty')
+      let latest = sems[0]
+      for (const s of sems) if (num(s) > num(latest) || (num(s) === num(latest) && s > latest)) latest = s
+      return rows.filter((r) => r.semaine === latest)
+    } catch (e) {
+      lastErr = e
+      console.error('sheet fetch failed', { attempt, error: String(e) })
+      if (attempt < 3) await new Promise((r) => setTimeout(r, 2000))
+    }
+  }
+  throw lastErr
+}
+
+/** Fetch the sheet and replace the selection table. Keeps old data on failure. */
+export async function refreshSelection(admin: any): Promise<{ ok: boolean; count?: number; error?: string }> {
+  try {
+    const rows = await fetchSheet()
+    const { error } = await admin.rpc('replace_selection', { _rows: rows })
+    if (error) { console.error('replace_selection failed', error); return { ok: false, error: 'db' } }
+    return { ok: true, count: rows.length }
+  } catch (e) {
+    return { ok: false, error: String(e) }
+  }
+}
