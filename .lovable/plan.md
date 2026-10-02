@@ -1,21 +1,18 @@
-# Harmonisation des pages Contact et Envoi de musique
+# Ajuster les cartes de `/selection`
 
-## Résultat attendu
+## Objectif
+Présenter une carte volontairement minimale avant le vote, puis permettre de consulter les informations détaillées après le vote sans révéler prématurément les résultats.
 
-Les deux pages reprendront la même identité que l’accueil : composition asymétrique sur 12 colonnes, Sora et Manrope, grands espaces, noir argentique, or discret et images abstraites en noir et blanc.
+## Modifications prévues
+- Avant le vote, limiter chaque artiste de la sélection à son nom, son genre, sa ville, son lecteur et le bouton de vote.
+- Après le vote de l’investisseur, ajouter « Voir la fiche » et une animation de retournement par carte.
+- Au verso, afficher uniquement les informations disponibles : score SBR, auditeurs Spotify, abonnés Instagram, dernier titre, angle SBR et liens sociaux/musicaux présents.
+- Ajouter « Retour » pour revenir au recto, avec une transition réduite pour les personnes ayant désactivé les animations.
+- Ne jamais afficher les nombres de votes aux investisseurs pendant l’ouverture du vote ; les rendre visibles sur cette page uniquement après la clôture. L’admin conserve ses résultats en direct.
+- Rafraîchir le cache de sélection depuis le Sheet afin de relire les nouvelles colonnes.
 
-## Modifications
-
-- Recomposer la page Contact autour d’une grande introduction, des coordonnées clairement accessibles et d’un récit visuel plus éditorial.
-- Ajouter à cette page un formulaire traduit et validé qui transmet les demandes à pascal@streambox.be, avec confirmation et gestion d’erreur claires.
-- Ajouter depuis l’accueil un accès visible à la page Contact.
-- Remplacer la galerie actuelle par les images abstraites cohérentes avec l’accueil, tout en conservant légendes et crédits traduits.
-- Recomposer la page d’envoi de musique avec un en-tête architectural, un formulaire 2/5 et une présence visuelle 3/5.
-- Conserver intégralement les quatre étapes, validations, aperçu audio, progression d’envoi, confirmation et traductions.
-- Appliquer des apparitions très discrètes et respecter la réduction des animations.
-
-## Vérification
-
-- Contrôler les deux pages sur ordinateur et mobile.
-- Vérifier les parcours des deux formulaires sans soumettre de candidature réelle.
-- Vérifier l’absence d’erreurs visibles dans le navigateur.
+## Détails techniques
+- Gérer séparément l’état recto/verso de chaque carte dans la page.
+- Ajuster la réponse serveur de chargement pour ne retourner les décomptes qu’après un vote personnel ou après clôture, puis contrôler leur affichage côté page.
+- Conserver le chargement différé et la hauteur réservée des lecteurs.
+- Déployer la fonction serveur modifiée, déclencher le rafraîchissement du cache, puis vérifier la page et les erreurs de compilation.
