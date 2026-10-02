@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input';
 const NAME_KEY = 'sbr_investor_name';
 const CODE_KEY = 'sbr_selection_code';
 const KEY_KEY = 'sbr_selection_key';
+const TOKEN_KEY = 'sbr_selection_token';
 
 type Row = Record<string, string>;
 
@@ -36,19 +37,20 @@ async function call(payload: Record<string, unknown>) {
 
 const SelectionPage = () => {
   const [params, setParams] = useSearchParams();
-  const [key] = useState(() => {
+  const [key, setKey] = useState(() => {
     const fromUrl = params.get('k')?.trim() || '';
-    if (fromUrl) localStorage.setItem(KEY_KEY, fromUrl);
-    return fromUrl || localStorage.getItem(KEY_KEY) || '';
+    // Legacy: a raw key stored by older versions is exchanged once for a token
+    return fromUrl || (localStorage.getItem(TOKEN_KEY) ? '' : localStorage.getItem(KEY_KEY) || '');
   });
-  const [code, setCode] = useState(() => (key ? '' : sessionStorage.getItem(CODE_KEY) || ''));
+  const [token, setToken] = useState(() => localStorage.getItem(TOKEN_KEY) || '');
+  const [code, setCode] = useState(() => (key || token ? '' : sessionStorage.getItem(CODE_KEY) || ''));
   const [codeInput, setCodeInput] = useState('');
   const [codeError, setCodeError] = useState(false);
   const [name, setName] = useState(() => localStorage.getItem(NAME_KEY) || '');
   const [first, setFirst] = useState('');
   const [last, setLast] = useState('');
   const [authorized, setAuthorized] = useState(false);
-  const [checking, setChecking] = useState(!!(key || code));
+  const [checking, setChecking] = useState(!!(key || token || code));
   const [rows, setRows] = useState<Row[] | null>(null);
   const [investor, setInvestor] = useState<string | null>(null);
   const [voted, setVoted] = useState<Record<string, boolean>>({});
@@ -62,27 +64,33 @@ const SelectionPage = () => {
     if (params.get('k')) { params.delete('k'); setParams(params, { replace: true }); }
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const auth = key ? { k: key } : { code };
+  const auth = key ? { k: key } : token ? { t: token } : { code };
 
   const load = useCallback(async () => {
-    if (!key && !code) { setChecking(false); return; }
+    if (!key && !token && !code) { setChecking(false); return; }
     setChecking(true);
     const res = await call({ action: 'load', ...auth, name });
     setChecking(false);
     if (!res.ok && res.status === 401) {
-      if (key) localStorage.removeItem(KEY_KEY);
-      sessionStorage.removeItem(CODE_KEY);
+      if (key || token) {
+        localStorage.removeItem(KEY_KEY); localStorage.removeItem(TOKEN_KEY);
+        setKey(''); setToken('');
+      } else { sessionStorage.removeItem(CODE_KEY); setCode(''); setCodeError(true); }
       setAuthorized(false);
-      if (!key) { setCode(''); setCodeError(true); }
       return;
     }
     setAuthorized(true);
+    if (res.data?.token) {
+      localStorage.setItem(TOKEN_KEY, res.data.token);
+      localStorage.removeItem(KEY_KEY);
+      setToken(res.data.token); setKey('');
+    }
     if (!res.ok) { setLoadError(true); return; }
     setInvestor(res.data.investor);
     setRows(res.data.rows);
     setWinner(res.data.winner || null);
     setVoted(Object.fromEntries((res.data.voted as string[]).map((id) => [id, true])));
-  }, [key, code, name]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [key, token, code, name]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => { load(); }, [load]);
 
@@ -228,6 +236,17 @@ const SelectionPage = () => {
             </section>
           )}
         </>
+      )}
+      {investor && (
+        <p className="mt-20 text-center">
+          <button
+            className="font-ui text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground"
+            onClick={() => {
+              localStorage.removeItem(TOKEN_KEY); localStorage.removeItem(KEY_KEY);
+              setToken(''); setKey(''); setInvestor(null); setAuthorized(false); setRows(null);
+            }}
+          >Ce n'est pas moi</button>
+        </p>
       )}
     </div>
   );
