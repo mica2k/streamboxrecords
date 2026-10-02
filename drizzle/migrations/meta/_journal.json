@@ -50,6 +50,13 @@
       "when": 1790953581535,
       "tag": "0006_selection_opened_at",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1790953926303,
+      "tag": "0007_admin_magic_links",
+      "breakpoints": true
     }
   ]
 }
