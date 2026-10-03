@@ -332,6 +332,9 @@ export const SwipeFlow = ({ call, token, selection, bonus, votedId, initialSwipe
   const [editing, setEditing] = useState<Row | null>(null);
   const [showFiche, setShowFiche] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [avisDraft, setAvisDraft] = useState('');
+  const [avisSavedText, setAvisSavedText] = useState('');
+  const [avisMsg, setAvisMsg] = useState('');
   const introKey = 'sbr_swipe_intro_seen';
   const [showIntro, setShowIntro] = useState(() => !localStorage.getItem(introKey));
   useEffect(() => { if (helpSignal) setShowIntro(true); }, [helpSignal]);
@@ -544,6 +547,27 @@ export const SwipeFlow = ({ call, token, selection, bonus, votedId, initialSwipe
     { title: 'Pas encore vus', items: unseen },
   ].filter((g) => g.items.length);
   const editDir = editing ? swipes[editing.id]?.direction : undefined;
+  const openSheet = (r: Row) => {
+    setEditing(r);
+    setShowFiche(false);
+    const existing = initialAvis[r.id] || '';
+    setAvisDraft(existing);
+    setAvisSavedText(existing);
+    setAvisMsg('');
+  };
+  const saveAvis = async () => {
+    if (!editing || busy) return;
+    setBusy(true);
+    setAvisMsg('Enregistrement…');
+    const texte = avisDraft.slice(0, 2000);
+    const res = await call({ action: 'avis', t: token, id: editing.id, texte });
+    setBusy(false);
+    if (res.status === 401) { onUnauthorized(); return; }
+    if (res.data?.error === 'closed') { onClosed(); setAvisMsg('Votes clos, avis verrouillé.'); return; }
+    if (!res.ok) { setAvisMsg("L'avis n'a pas pu être enregistré. Réessaie."); return; }
+    setAvisSavedText(texte);
+    setAvisMsg('Avis enregistré');
+  };
 
   return (
     <section className="mt-2 animate-fade-in">
@@ -559,7 +583,7 @@ export const SwipeFlow = ({ call, token, selection, bonus, votedId, initialSwipe
       <div className="mt-6">
         <p className="font-ui text-xs uppercase tracking-[0.2em] text-muted-foreground">Ton choix</p>
         {starRow ? (
-          <button type="button" disabled={closed} onClick={() => { setEditing(starRow); setShowFiche(false); }}
+          <button type="button" disabled={closed} onClick={() => openSheet(starRow)}
             className="relative mt-3 block aspect-[16/10] w-full overflow-hidden rounded-[14px] border border-primary text-left shadow-[0_0_30px_-10px_hsl(var(--primary)/0.8)] active:scale-[0.99]">
             <Cover r={starRow} className="h-full w-full" />
             <span className="absolute inset-x-0 bottom-0 p-4">
@@ -577,7 +601,7 @@ export const SwipeFlow = ({ call, token, selection, bonus, votedId, initialSwipe
           <p className="font-ui text-xs uppercase tracking-[0.2em] text-muted-foreground">{g.title}</p>
           <div className="mt-3 grid grid-cols-3 gap-3">
             {g.items.map((r) => (
-              <button key={r.id} type="button" disabled={closed} onClick={() => { setEditing(r); setShowFiche(false); }}
+              <button key={r.id} type="button" disabled={closed} onClick={() => openSheet(r)}
                 className="relative aspect-[3/4] overflow-hidden rounded-[12px] border border-border text-left transition-transform active:scale-95 disabled:active:scale-100">
                 <Cover r={r} className="h-full w-full" />
                 <span className="absolute inset-x-0 bottom-0 p-2">
@@ -621,6 +645,20 @@ export const SwipeFlow = ({ call, token, selection, bonus, votedId, initialSwipe
                 </div>
               </div>
               <p className="text-center font-ui text-xs text-muted-foreground">Modifiable jusqu'à dimanche 23:59.</p>
+              <div className="space-y-2 border-t border-border pt-4">
+                <label htmlFor="recap-avis" className="font-ui text-sm font-semibold text-foreground">Ton avis sur {editing.artiste}</label>
+                <textarea id="recap-avis" rows={3} maxLength={2000} disabled={closed || busy}
+                  className="w-full rounded-[10px] border border-border bg-background p-3 font-ui text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50"
+                  placeholder="Ce que tu en penses, en quelques mots…"
+                  value={avisDraft}
+                  onChange={(e) => { setAvisDraft(e.target.value); setAvisMsg(''); }} />
+                <div className="flex items-center gap-3">
+                  <Button size="sm" variant="outline" className="rounded-[10px]" disabled={closed || busy || avisDraft === avisSavedText} onClick={saveAvis}>
+                    Enregistrer
+                  </Button>
+                  {avisMsg && <p role="status" className="font-ui text-xs text-muted-foreground">{avisMsg}</p>}
+                </div>
+              </div>
               <button type="button" className="w-full font-ui text-sm text-primary underline underline-offset-4" onClick={() => setShowFiche((v) => !v)}>
                 {showFiche ? 'Masquer la fiche' : 'Voir la fiche'}
               </button>
