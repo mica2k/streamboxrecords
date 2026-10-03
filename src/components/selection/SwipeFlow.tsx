@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Heart, HelpCircle, MessageCircle, Play, RotateCcw, X, Check, Star } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { LINKS, Player, formatCompact, statusClass, statusLabel, type Row } from './ArtistProfile';
@@ -131,7 +132,7 @@ const SwipeCard = ({ row, next, disabled, canUndo, initialComment, allowStar, on
   const stats = [
     ['Auditeurs Spotify', formatCompact(row.auditeurs_spotify || '')],
     ['Abonnés Instagram', formatCompact(row.abonnes_instagram || '')],
-    ['Score SBR', row.score ? `${row.score}/100` : ''],
+    ['Score SBR', row.score ? `${row.score}/100 · potentiel selon notre radar` : ''],
   ].filter(([, v]) => v);
   const facts = (row.faits_marquants || '').split('·').map((f) => f.trim()).filter(Boolean);
   const help = (row.sbr_aide || '').split('·').map((f) => f.trim()).filter(Boolean);
@@ -191,7 +192,7 @@ const SwipeCard = ({ row, next, disabled, canUndo, initialComment, allowStar, on
                 {stats.map(([k, v]) => (
                   <div key={k} className="min-w-0 rounded-[10px] border border-border bg-muted/30 px-2 py-3 text-center">
                     <dd className="break-words font-editorial text-xl text-foreground">{v}</dd>
-                    <dt className="mt-1 font-ui text-[10px] uppercase tracking-[0.1em] text-muted-foreground">{k === 'Score SBR' ? 'potentiel selon notre radar' : k}</dt>
+                    <dt className="mt-1 font-ui text-[10px] uppercase tracking-[0.1em] text-muted-foreground">{k}</dt>
                   </div>
                 ))}
               </dl>
@@ -433,14 +434,14 @@ export const SwipeFlow = ({ call, token, selection, bonus, votedId, initialSwipe
     </>
   );
 
-  const intro = showIntro && <div className="fixed inset-0 z-[60] flex items-end justify-center bg-background/85 p-4 backdrop-blur-sm sm:items-center">
+  const intro = showIntro && createPortal(<div className="fixed inset-0 z-[60] flex items-center justify-center bg-background/85 p-4 backdrop-blur-sm">
     <div className="w-full max-w-md rounded-[18px] border border-primary/35 bg-card p-6 shadow-2xl">
       <p className="font-ui text-xs uppercase tracking-[0.2em] text-primary">Mode Swipe</p>
       <h2 className="mt-3 font-editorial text-3xl">Écoute. Ressens. Choisis.</h2>
       <p className="mt-5 font-ui text-base leading-8 text-foreground">Écoute 20 s · ♥ s'il te plaît · ✕ sinon · ⭐ celui que tu signerais <span className="text-muted-foreground">(1 par semaine)</span></p>
       <Button className="mt-6 h-14 w-full rounded-[10px]" onClick={() => { localStorage.setItem(introKey, '1'); setShowIntro(false); }}>C'est parti</Button>
     </div>
-  </div>;
+  </div>, document.body);
 
   if (phase === 'results' && results) {
     const flair = results.myStar && results.winner && results.myStar === results.winner.artist_id;
