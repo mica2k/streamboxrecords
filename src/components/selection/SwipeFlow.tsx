@@ -213,6 +213,7 @@ export const SwipeFlow = ({ call, token, selection, bonus, votedId, initialSwipe
     const res = await call({ action: 'swipe', t: token, id: r.id, direction: dir, secondes: secs, commentaire: comment });
     if (res.status === 401) { onUnauthorized(); return; }
     if (!res.ok) {
+      console.error('swipe save failed', { status: res.status, error: res.data });
       if (res.data?.error === 'closed') onClosed();
       setError(res.data?.error === 'closed' ? 'Vote clôturé, résultats lundi.' : "Ton swipe n'a pas pu être enregistré. Réessaie.");
       setSwipes((s) => { const n = { ...s }; if (prev) n[r.id] = prev; else delete n[r.id]; return n; });
