@@ -7,7 +7,7 @@ import { ArtistProfile, LINKS, Player, formatCompact, statusClass, statusLabel, 
 export type Swipe = { artist_id: string; artiste?: string; direction: 'droite' | 'gauche'; secondes_ecoutees: number; commentaire?: string | null };
 type CallFn = (payload: Record<string, unknown>) => Promise<{ ok: boolean; status: number; data: any }>;
 
-const LOCK_SECONDS = 15;
+const LOCK_SECONDS = 10;
 const HINT_KEY = 'sbr_swipe_hint_seen';
 const THRESHOLD = 110;
 
@@ -444,7 +444,7 @@ export const SwipeFlow = ({ call, token, selection, bonus, votedId, initialSwipe
     <div className="w-full max-w-md rounded-[18px] border border-primary/35 bg-card p-6 shadow-2xl">
       <h2 className="font-editorial text-3xl">Comment ça marche</h2>
       <ol className="mt-5 space-y-3 font-ui text-base leading-6 text-foreground">
-        <li>1. Écoute chaque artiste au moins 15 secondes.</li>
+        <li>1. Écoute chaque artiste au moins 10 secondes.</li>
         <li>2. Bouton cœur ou glisser à droite : il te plaît.</li>
         <li>3. Bouton croix ou glisser à gauche : pas pour toi.</li>
         <li>4. Bouton étoile : celui que tu signerais. Une seule étoile par semaine.</li>
