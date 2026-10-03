@@ -89,13 +89,19 @@ async function loadWinner(admin: any, semaine: string) {
   return best ? { semaine: prev, artiste: best.artiste, votes: best.n } : null
 }
 
-async function postSheet(payload: Record<string, unknown>) {
+// Sheet sync runs in the background so a slow or failing Apps Script never blocks or fails the user's action.
+function postSheet(payload: Record<string, unknown>) {
+  const task = postSheetNow(payload)
+  try { (globalThis as any).EdgeRuntime?.waitUntil(task) } catch { /* noop */ }
+  return Promise.resolve()
+}
+async function postSheetNow(payload: Record<string, unknown>) {
   const sheetUrl = Deno.env.get('VOTES_SHEET_URL')
   if (!sheetUrl) return
   try {
     const r = await fetch(sheetUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, redirect: 'follow',
       body: JSON.stringify({ secret: 'sbrVote-7Qm2x9', ...payload }) })
-    if (!r.ok) console.error('sheet post failed', payload.type, r.status)
+    if (!r.ok) console.error('sheet post failed', payload.type, r.status, (await r.text()).slice(0, 200))
   } catch (e) { console.error('sheet post error', payload.type, e) }
 }
 const str = (v: unknown, max: number) => typeof v === 'string' ? v.trim().slice(0, max) : ''
