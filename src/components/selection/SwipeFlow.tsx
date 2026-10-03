@@ -645,6 +645,20 @@ export const SwipeFlow = ({ call, token, selection, bonus, votedId, initialSwipe
                 </div>
               </div>
               <p className="text-center font-ui text-xs text-muted-foreground">Modifiable jusqu'à dimanche 23:59.</p>
+              <div className="space-y-2 border-t border-border pt-4">
+                <label htmlFor="recap-avis" className="font-ui text-sm font-semibold text-foreground">Ton avis sur {editing.artiste}</label>
+                <textarea id="recap-avis" rows={3} maxLength={2000} disabled={closed || busy}
+                  className="w-full rounded-[10px] border border-border bg-background p-3 font-ui text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50"
+                  placeholder="Ce que tu en penses, en quelques mots…"
+                  value={avisDraft}
+                  onChange={(e) => { setAvisDraft(e.target.value); setAvisMsg(''); }} />
+                <div className="flex items-center gap-3">
+                  <Button size="sm" variant="outline" className="rounded-[10px]" disabled={closed || busy || avisDraft === avisSavedText} onClick={saveAvis}>
+                    Enregistrer
+                  </Button>
+                  {avisMsg && <p role="status" className="font-ui text-xs text-muted-foreground">{avisMsg}</p>}
+                </div>
+              </div>
               <button type="button" className="w-full font-ui text-sm text-primary underline underline-offset-4" onClick={() => setShowFiche((v) => !v)}>
                 {showFiche ? 'Masquer la fiche' : 'Voir la fiche'}
               </button>
