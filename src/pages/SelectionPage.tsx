@@ -461,7 +461,7 @@ const SelectionPage = () => {
         <SwipeFlow key={semaine} call={callSelection} token={token} selection={selection} bonus={bonus}
           votedId={Object.keys(voted)[0] || null} initialSwipes={swipes} initialAvis={avisSaved} closed={closed} streak={game.streak} matches={game.matches} results={game.results}
           remainingLabel={remaining === null ? '' : fmtRemaining(remaining)} helpSignal={helpSignal} view={view}
-          onVoted={(id) => setVoted({ [id]: true })} onClosed={() => setClosesAt(new Date(0).toISOString())} onUnauthorized={logout} />
+          onVoted={(id) => setVoted(id ? { [id]: true } : {})} onClosed={() => setClosesAt(new Date(0).toISOString())} onUnauthorized={logout} />
       )}
       {rows && listMode && (
         <>

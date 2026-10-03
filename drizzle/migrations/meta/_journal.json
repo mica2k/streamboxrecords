@@ -127,6 +127,13 @@
       "when": 1791021126152,
       "tag": "0017_cache_selection_thumbnails",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1791026304772,
+      "tag": "0018_reset_investor_week",
+      "breakpoints": true
     }
   ]
 }
