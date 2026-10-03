@@ -204,10 +204,15 @@ const SelectionPage = () => {
   };
 
   const semaine = rows?.find((r) => r.semaine)?.semaine || '';
-  const byRank = (a: Row, b: Row) => Number(a.rang) - Number(b.rang);
-  const selection = useMemo(() => (rows || []).filter((r) => (r.type || '').toLowerCase() === 'selection').sort(byRank), [rows]);
-  const signed = useMemo(() => (rows || []).filter((r) => (r.type || '').toLowerCase() === 'signe_sbr').sort(byRank), [rows]);
-  const bonus = useMemo(() => (rows || []).filter((r) => (r.type || '').toLowerCase() === 'bonus').sort(byRank), [rows]);
+  const byRank = (a: Row, b: Row) => {
+    const ar = Number.parseInt(a.rang, 10), br = Number.parseInt(b.rang, 10);
+    return (Number.isFinite(ar) ? ar : Number.MAX_SAFE_INTEGER) - (Number.isFinite(br) ? br : Number.MAX_SAFE_INTEGER);
+  };
+  const rowType = (r: Row) => (r.type || '').trim().toLowerCase();
+  const rank = (r: Row) => Number.parseInt(r.rang, 10);
+  const selection = useMemo(() => (rows || []).filter((r) => rowType(r) === 'selection' && rank(r) >= 1 && rank(r) <= 3).sort(byRank), [rows]);
+  const signed = useMemo(() => (rows || []).filter((r) => rowType(r) === 'signe_sbr').sort(byRank), [rows]);
+  const bonus = useMemo(() => (rows || []).filter((r) => rowType(r) === 'bonus' && rank(r) >= 4 && rank(r) <= 8).sort(byRank), [rows]);
   const listMode = isAdmin && new URLSearchParams(window.location.search).get('liste') === '1';
 
   const vote = async (r: Row) => {
