@@ -154,7 +154,7 @@ const SwipeCard = ({ row, next, disabled, canUndo, initialComment, allowStar, st
               {row.statut && <span className={`mb-2 inline-block rounded-[10px] border px-2 py-1 font-ui text-xs backdrop-blur-sm ${statusClass(row.statut)}`}>{statusLabel(row.statut)}</span>}
               <h2 className="break-words font-editorial text-4xl leading-none text-foreground">{row.artiste}</h2>
               <p className="mt-2 font-ui text-sm text-foreground/80">{[row.genre, row.ville].filter(Boolean).join(' · ')}</p>
-              {distance && <p className="mt-1 font-ui text-xs text-foreground/70">{distance}</p>}
+              {distance && km !== 0 && <p className="mt-1 font-ui text-xs text-foreground/70">{distance}</p>}
             </div>
           </div>
 
@@ -561,7 +561,7 @@ export const SwipeFlow = ({ call, token, selection, bonus, votedId, initialSwipe
         {starRow ? (
           <button type="button" disabled={closed} onClick={() => { setEditing(starRow); setShowFiche(false); }}
             className="relative mt-3 block aspect-[16/10] w-full overflow-hidden rounded-[14px] border border-primary text-left shadow-[0_0_30px_-10px_hsl(var(--primary)/0.8)] active:scale-[0.99]">
-            <Cover r={starRow} className="absolute inset-0" />
+            <Cover r={starRow} className="h-full w-full" />
             <span className="absolute inset-x-0 bottom-0 p-4">
               <span className="block font-editorial text-2xl text-foreground">{starRow.artiste}</span>
               <span className="block font-ui text-xs text-foreground/75">{[starRow.genre, starRow.ville].filter(Boolean).join(' · ')}</span>
@@ -579,7 +579,7 @@ export const SwipeFlow = ({ call, token, selection, bonus, votedId, initialSwipe
             {g.items.map((r) => (
               <button key={r.id} type="button" disabled={closed} onClick={() => { setEditing(r); setShowFiche(false); }}
                 className="relative aspect-[3/4] overflow-hidden rounded-[12px] border border-border text-left transition-transform active:scale-95 disabled:active:scale-100">
-                <Cover r={r} className="absolute inset-0" />
+                <Cover r={r} className="h-full w-full" />
                 <span className="absolute inset-x-0 bottom-0 p-2">
                   <span className="block truncate font-ui text-xs font-semibold text-foreground">{r.artiste}</span>
                   {!isSel(r.id) && <span className="block font-ui text-[10px] text-muted-foreground">Bonus</span>}
