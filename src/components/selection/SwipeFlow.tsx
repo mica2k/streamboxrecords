@@ -491,29 +491,51 @@ export const SwipeFlow = ({ call, token, selection, bonus, votedId, initialSwipe
 
   // Recap: "Ta semaine"
   const all = [...selection, ...bonus];
-  const groups: { title: string; items: Row[] }[] = [
-    { title: '⭐ Ton choix', items: all.filter((r) => r.id === votedId) },
-    { title: '♥ Aimés', items: all.filter((r) => r.id !== votedId && swipes[r.id]?.direction === 'droite') },
-    { title: '✕ Passés', items: all.filter((r) => r.id !== votedId && swipes[r.id]?.direction === 'gauche') },
-    { title: 'Pas encore vus', items: all.filter((r) => r.id !== votedId && !swipes[r.id]) },
+  const starRow = all.find((r) => r.id === votedId);
+  const liked = all.filter((r) => r.id !== votedId && swipes[r.id]?.direction === 'droite');
+  const passed = all.filter((r) => r.id !== votedId && swipes[r.id]?.direction === 'gauche');
+  const unseen = all.filter((r) => r.id !== votedId && !swipes[r.id]);
+  const groups = [
+    { title: '♥ Aimés', items: liked },
+    { title: '✕ Passés', items: passed },
+    { title: 'Pas encore vus', items: unseen },
   ].filter((g) => g.items.length);
+  const editDir = editing ? swipes[editing.id]?.direction : undefined;
 
   return (
     <section className="mt-2 animate-fade-in">
       {intro}
       <StarRain burst={burst} />
       {top}
-      <h2 className="font-editorial text-4xl">Tu as tout vu !</h2>
-      <p className="mt-2 font-ui text-sm text-primary">Prochaine sélection lundi</p>
-      {remainingLabel && <p className="mt-2 font-ui text-xs tabular-nums text-muted-foreground">{remainingLabel}</p>}
-      {!votedId && !closed && <p className="mt-4 rounded-[10px] border border-primary/40 bg-primary/10 px-4 py-3 font-ui text-sm">Tu n'as pas encore donné ton ⭐ de la semaine. Touche un artiste pour le choisir.</p>}
+      <h2 className="font-editorial text-3xl">Ta semaine</h2>
+      <p className="mt-2 font-ui text-sm text-foreground/85">
+        Ta ⭐ : <span className="text-primary">{starRow?.artiste || '—'}</span> · {liked.length} aimé{liked.length > 1 ? 's' : ''} · {passed.length} passé{passed.length > 1 ? 's' : ''}
+      </p>
+      {unseen.length === 0 && <p className="mt-1 font-ui text-xs text-muted-foreground">Tu as tout vu ! Prochaine sélection lundi{remainingLabel ? ` · ${remainingLabel}` : ''}</p>}
+
+      <div className="mt-6">
+        <p className="font-ui text-xs uppercase tracking-[0.2em] text-muted-foreground">⭐ Ton choix</p>
+        {starRow ? (
+          <button type="button" disabled={closed} onClick={() => { setEditing(starRow); setShowFiche(false); }}
+            className="relative mt-3 block aspect-[16/10] w-full overflow-hidden rounded-[14px] border border-primary text-left shadow-[0_0_30px_-10px_hsl(var(--primary)/0.8)] active:scale-[0.99]">
+            <Cover r={starRow} className="absolute inset-0" />
+            <span className="absolute inset-x-0 bottom-0 p-4">
+              <span className="block font-editorial text-2xl text-foreground">{starRow.artiste}</span>
+              <span className="block font-ui text-xs text-foreground/75">{[starRow.genre, starRow.ville].filter(Boolean).join(' · ')}</span>
+            </span>
+          </button>
+        ) : (
+          <p className="mt-3 rounded-[10px] border border-primary/40 bg-primary/10 px-4 py-3 font-ui text-sm">{closed ? "Pas de ⭐ cette semaine." : "Pas encore de ⭐. Touche un artiste pour la poser."}</p>
+        )}
+      </div>
+
       {groups.map((g) => (
         <div key={g.title} className="mt-6">
           <p className="font-ui text-xs uppercase tracking-[0.2em] text-muted-foreground">{g.title}</p>
           <div className="mt-3 grid grid-cols-3 gap-3">
             {g.items.map((r) => (
-              <button key={r.id} type="button" disabled={closed} onClick={() => setEditing(r)}
-                className={`group relative aspect-[3/4] overflow-hidden rounded-[12px] border text-left transition-transform active:scale-95 disabled:active:scale-100 ${r.id === votedId ? 'border-primary shadow-[0_0_24px_-8px_hsl(var(--primary)/0.8)]' : 'border-border'}`}>
+              <button key={r.id} type="button" disabled={closed} onClick={() => { setEditing(r); setShowFiche(false); }}
+                className="relative aspect-[3/4] overflow-hidden rounded-[12px] border border-border text-left transition-transform active:scale-95 disabled:active:scale-100">
                 <Cover r={r} className="absolute inset-0" />
                 <span className="absolute inset-x-0 bottom-0 p-2">
                   <span className="block truncate font-ui text-xs font-semibold text-foreground">{r.artiste}</span>
@@ -527,27 +549,43 @@ export const SwipeFlow = ({ call, token, selection, bonus, votedId, initialSwipe
       {errorEl}
       <Button variant="outline" className="mt-8 h-12 w-full rounded-[10px]" onClick={restart}><RotateCcw aria-hidden="true" /> Recommencer</Button>
 
-      {editing && (
-        <div className="fixed inset-0 z-40 flex flex-col justify-end bg-background/70 backdrop-blur-sm" onClick={() => setEditing(null)}>
-          <div className="animate-slide-up mx-auto w-full max-w-2xl rounded-t-[18px] border-t border-border bg-card p-5" onClick={(e) => e.stopPropagation()}>
-            <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-muted-foreground/40" />
-            <p className="font-editorial text-2xl">{editing.artiste}</p>
-            <p className="font-ui text-sm text-muted-foreground">Change ton choix jusqu'à dimanche 23:59.</p>
-            <div className="mt-5 flex items-center justify-center gap-4">
-              <button type="button" disabled={busy} onClick={() => change(editing, 'gauche')} aria-label="Passer"
-                className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-muted-foreground/60 text-muted-foreground active:scale-90 disabled:opacity-40"><X className="h-8 w-8" /></button>
-              {isSel(editing.id) && (
-                <button type="button" disabled={busy || votedId === editing.id} onClick={() => change(editing, 'star')} aria-label="Je le signerais"
-                  className="flex h-20 w-20 items-center justify-center rounded-full border-2 border-primary text-primary shadow-[0_0_30px_-6px_hsl(var(--primary)/0.7)] active:scale-90 disabled:opacity-40"><Star className="h-10 w-10 fill-current" /></button>
-              )}
-              <button type="button" disabled={busy || (swipes[editing.id]?.direction === 'droite' && votedId !== editing.id)} onClick={() => change(editing, 'droite')} aria-label="J'aime"
-                className="flex h-16 w-16 items-center justify-center rounded-full bg-primary text-primary-foreground active:scale-90 disabled:opacity-40"><Heart className="h-8 w-8 fill-current" /></button>
+      {editing && createPortal(
+        <div className="fixed inset-0 z-[55] flex flex-col justify-end bg-background/70 backdrop-blur-sm" onClick={() => setEditing(null)}>
+          <div className="animate-slide-up mx-auto max-h-[92svh] w-full max-w-[452px] overflow-y-auto rounded-t-[18px] border-t border-border bg-card" onClick={(e) => e.stopPropagation()}>
+            <div className="relative">
+              <Cover r={editing} interactive className="aspect-[16/10] w-full" />
+              <div className="absolute left-1/2 top-2 h-1 w-10 -translate-x-1/2 rounded-full bg-foreground/50" />
+              <div className="absolute inset-x-0 bottom-0 p-4">
+                <p className="font-editorial text-2xl">{editing.artiste}</p>
+                <p className="font-ui text-xs text-foreground/75">{[editing.genre, editing.ville].filter(Boolean).join(' · ')}</p>
+              </div>
             </div>
-            {votedId === editing.id && <p className="mt-4 text-center font-ui text-xs text-muted-foreground">C'est ton ⭐. Donne-le à un autre artiste pour le déplacer.</p>}
-            {errorEl}
+            <div className="space-y-4 p-4">
+              <Player url={editing.embed_url} />
+              <div className="grid gap-2">
+                {isSel(editing.id) && (
+                  <Button disabled={busy || votedId === editing.id} onClick={() => change(editing, 'star')} className="h-12 rounded-[10px]">
+                    <Star className="fill-current" aria-hidden="true" /> {votedId === editing.id ? 'Ta ⭐ est ici' : 'Mettre ma ⭐ ici'}
+                  </Button>
+                )}
+                <div className="grid grid-cols-2 gap-2">
+                  <Button variant="outline" disabled={busy || (editDir === 'droite' && votedId !== editing.id)} onClick={() => change(editing, 'droite')} className="h-12 rounded-[10px]">
+                    <Heart className="fill-current" aria-hidden="true" /> J'aime
+                  </Button>
+                  <Button variant="outline" disabled={busy || editDir === 'gauche'} onClick={() => change(editing, 'gauche')} className="h-12 rounded-[10px]">
+                    <X aria-hidden="true" /> Passer
+                  </Button>
+                </div>
+              </div>
+              <p className="text-center font-ui text-xs text-muted-foreground">Modifiable jusqu'à dimanche 23:59.</p>
+              <button type="button" className="w-full font-ui text-sm text-primary underline underline-offset-4" onClick={() => setShowFiche((v) => !v)}>
+                {showFiche ? 'Masquer la fiche' : 'Voir la fiche'}
+              </button>
+              {showFiche && <div className="border-t border-border pt-4"><ArtistProfile r={editing} /></div>}
+              {errorEl}
+            </div>
           </div>
-        </div>
-      )}
+        </div>, document.body)}
     </section>
   );
 };
