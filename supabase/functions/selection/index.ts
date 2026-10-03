@@ -301,6 +301,18 @@ Deno.serve(async (req) => {
     return json({ ok: true })
   }
 
+  if (action === 'reset_week') {
+    const [rows, meta] = await Promise.all([loadRows(admin), getMetaFull(admin)])
+    const semaine = rows.find((row) => row.semaine)?.semaine || ''
+    if (!semaine) return json({ error: 'selection_unavailable' }, 503)
+    if (Date.now() > new Date(closesAt(meta.ouverte_le)).getTime()) return json({ error: 'closed' }, 403)
+    const { error } = await admin.rpc('reset_investor_week', { _semaine: semaine, _investor_id: me.id })
+    if (error) { console.error('reset week failed', error); return json({ error: 'failed' }, 500) }
+    await postSheet({ type: 'swipe', semaine, id: '*', artiste: '*', investisseur: me.nom, email: me.email,
+      direction: 'reset', secondes: 0, secondes_ecoutees: 0, commentaire: '' })
+    return json({ ok: true })
+  }
+
   if (action === 'admin' || action === 'admin_reset' || action === 'admin_refresh' || action === 'admin_phone' || action === 'admin_add' || action === 'admin_revoke') {
     if (!isAdmin) return json({ error: 'forbidden' }, 403)
     if (action === 'admin_add') {

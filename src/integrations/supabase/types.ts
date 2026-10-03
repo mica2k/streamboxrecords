@@ -688,6 +688,10 @@ export type Database = {
           previous_artist_id: string
         }[]
       }
+      reset_investor_week: {
+        Args: { _investor_id: string; _semaine: string }
+        Returns: undefined
+      }
     }
     Enums: {
       [_ in never]: never

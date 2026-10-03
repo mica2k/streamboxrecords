@@ -45,6 +45,7 @@ const distanceFromStudio = (city: string) => CITY_DISTANCE[city.trim().toLocaleL
 type CardProps = {
   row: Row;
   next?: Row;
+  progress: boolean[];
   disabled: boolean;
   canUndo: boolean;
   initialComment: string;
@@ -57,7 +58,7 @@ export type Dir = 'droite' | 'gauche' | 'star';
 
 const label = 'font-ui text-xs uppercase tracking-[0.15em] text-muted-foreground';
 
-const SwipeCard = ({ row, next, disabled, canUndo, initialComment, allowStar, starred, onDecide, onUndo }: CardProps) => {
+const SwipeCard = ({ row, next, progress: deckProgress, disabled, canUndo, initialComment, allowStar, starred, onDecide, onUndo }: CardProps) => {
   const [elapsed, setElapsed] = useState(0);
   const [drag, setDrag] = useState({ x: 0, active: false });
   const [exit, setExit] = useState<Dir | null>(null);
@@ -131,7 +132,7 @@ const SwipeCard = ({ row, next, disabled, canUndo, initialComment, allowStar, st
   const km = row.ville ? distanceFromStudio(row.ville) : undefined;
   const distance = km === undefined ? null : km >= 2 ? `À environ ${km} km du studio` : 'Bruxelles';
   const [showHint] = useState(() => !localStorage.getItem(HINT_KEY));
-  const cardH = 'h-[calc(100svh-198px)] min-h-[510px] max-h-[760px]';
+  const cardH = 'h-[calc(100svh-170px)] min-h-[538px] max-h-[788px]';
 
   return (
     <div className="relative">
@@ -150,6 +151,11 @@ const SwipeCard = ({ row, next, disabled, canUndo, initialComment, allowStar, st
         <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
           <div className="relative h-[45%] shrink-0">
             <Cover r={row} interactive className="h-full w-full" />
+            <div className="pointer-events-none absolute inset-x-3 top-3 z-20 flex gap-1" aria-label="Progression des artistes">
+              {deckProgress.map((seen, progressIndex) => (
+                <span key={progressIndex} className={`h-0.5 flex-1 rounded-full ${seen ? 'bg-primary' : 'bg-foreground/35'}`} />
+              ))}
+            </div>
             <div className="pointer-events-none absolute inset-x-0 bottom-0 p-5">
               {row.statut && <span className={`mb-2 inline-block rounded-[10px] border px-2 py-1 font-ui text-xs backdrop-blur-sm ${statusClass(row.statut)}`}>{statusLabel(row.statut)}</span>}
               <h2 className="break-words font-editorial text-4xl leading-none text-foreground">{row.artiste}</h2>
@@ -312,7 +318,7 @@ type FlowProps = {
   remainingLabel: string;
   helpSignal?: number;
   view?: { to: 'deck' | 'recap'; n: number };
-  onVoted: (id: string) => void;
+  onVoted: (id: string | null) => void;
   onClosed: () => void;
   onUnauthorized: () => void;
 };
@@ -335,6 +341,7 @@ export const SwipeFlow = ({ call, token, selection, bonus, votedId, initialSwipe
   const [avisDraft, setAvisDraft] = useState('');
   const [avisSavedText, setAvisSavedText] = useState('');
   const [avisMsg, setAvisMsg] = useState('');
+  const [avisByArtist, setAvisByArtist] = useState<Record<string, string>>(initialAvis);
   const introKey = 'sbr_swipe_intro_seen';
   const [showIntro, setShowIntro] = useState(() => !localStorage.getItem(introKey));
   useEffect(() => { if (helpSignal) setShowIntro(true); }, [helpSignal]);
@@ -429,7 +436,24 @@ export const SwipeFlow = ({ call, token, selection, bonus, votedId, initialSwipe
     setEditing(null);
   };
 
-  const restart = () => { setHistory([]); setIndex(0); setPhase('main'); setError(null); };
+  const restart = async () => {
+    if (busy || !window.confirm('Tout recommencer ? Ton étoile et tes choix de la semaine seront effacés')) return;
+    setBusy(true);
+    setError(null);
+    const res = await call({ action: 'reset_week', t: token });
+    setBusy(false);
+    if (!res.ok) { fail(res, "La semaine n'a pas pu être réinitialisée. Réessaie."); return; }
+    setSwipes({});
+    setAvisByArtist({});
+    setAvisDraft('');
+    setAvisSavedText('');
+    setAvisMsg('');
+    setEditing(null);
+    setHistory([]);
+    setIndex(0);
+    setPhase('main');
+    onVoted(null);
+  };
   const errorEl = error && <p role="alert" className="mt-4 text-center font-ui text-sm text-destructive">{error}</p>;
 
   const top = (
@@ -489,16 +513,15 @@ export const SwipeFlow = ({ call, token, selection, bonus, votedId, initialSwipe
         {intro}
         <StarRain burst={burst} />
         {top}
-        <div className="relative mb-3 flex items-center justify-center">
-          <p className="font-ui text-xs uppercase tracking-[0.25em] text-muted-foreground">{phase === 'bonus' ? `Bonus ${index + 1}/${deck.length}` : `${index + 1}/${deck.length}`}</p>
-          {phase === 'bonus' && (
-            <button type="button" onClick={() => setPhase('recap')} className="absolute right-0 font-ui text-xs text-muted-foreground underline underline-offset-4 hover:text-primary">
-              Passer les bonus
-            </button>
-          )}
-        </div>
-        <SwipeCard key={`${phase}-${row.id}`} row={row} next={deck[index + 1]} allowStar={phase === 'main'} starred={votedId === row.id}
-          disabled={closed} canUndo={history.length > 0} initialComment={swipes[row.id]?.commentaire || initialAvis[row.id] || ''}
+        {phase === 'bonus' && (
+          <button type="button" onClick={() => setPhase('recap')} className="absolute right-0 z-30 mt-3 mr-3 rounded-[10px] bg-background/75 px-2 py-1 font-ui text-xs text-foreground underline underline-offset-4 backdrop-blur-sm hover:text-primary">
+            Passer les bonus
+          </button>
+        )}
+        <SwipeCard key={`${phase}-${row.id}`} row={row} next={deck[index + 1]}
+          progress={deck.map((artist, progressIndex) => Boolean(swipes[artist.id]) || progressIndex < index)}
+          allowStar={phase === 'main'} starred={votedId === row.id}
+          disabled={closed} canUndo={history.length > 0} initialComment={swipes[row.id]?.commentaire || avisByArtist[row.id] || ''}
           onDecide={(d, s, c) => onDecide(row, d, s, c)} onUndo={undo} />
         {errorEl}
       </section>
@@ -550,7 +573,7 @@ export const SwipeFlow = ({ call, token, selection, bonus, votedId, initialSwipe
   const openSheet = (r: Row) => {
     setEditing(r);
     setShowFiche(false);
-    const existing = initialAvis[r.id] || '';
+    const existing = avisByArtist[r.id] || '';
     setAvisDraft(existing);
     setAvisSavedText(existing);
     setAvisMsg('');
@@ -566,6 +589,7 @@ export const SwipeFlow = ({ call, token, selection, bonus, votedId, initialSwipe
     if (res.data?.error === 'closed') { onClosed(); setAvisMsg('Votes clos, avis verrouillé.'); return; }
     if (!res.ok) { setAvisMsg("L'avis n'a pas pu être enregistré. Réessaie."); return; }
     setAvisSavedText(texte);
+    setAvisByArtist((current) => ({ ...current, [editing.id]: texte }));
     setAvisMsg('Avis enregistré');
   };
 
@@ -614,7 +638,7 @@ export const SwipeFlow = ({ call, token, selection, bonus, votedId, initialSwipe
         </div>
       ))}
       {errorEl}
-      <Button variant="outline" className="mt-8 h-12 w-full rounded-[10px]" onClick={restart}><RotateCcw aria-hidden="true" /> Recommencer</Button>
+      <Button variant="outline" disabled={busy || closed} className="mt-8 h-12 w-full rounded-[10px]" onClick={restart}><RotateCcw aria-hidden="true" /> Recommencer</Button>
 
       {editing && createPortal(
         <div className="fixed inset-0 z-[55] flex flex-col justify-end bg-background/70 backdrop-blur-sm" onClick={() => setEditing(null)}>
