@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Heart, HelpCircle, MessageCircle, Play, RotateCcw, X, Check, Star } from 'lucide-react';
+import { Heart, MessageCircle, RotateCcw, X, Star } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { LINKS, Player, formatCompact, statusClass, statusLabel, type Row } from './ArtistProfile';
+import { ArtistProfile, LINKS, Player, formatCompact, statusClass, statusLabel, type Row } from './ArtistProfile';
 
 export type Swipe = { artist_id: string; artiste?: string; direction: 'droite' | 'gauche'; secondes_ecoutees: number; commentaire?: string | null };
 type CallFn = (payload: Record<string, unknown>) => Promise<{ ok: boolean; status: number; data: any }>;
@@ -309,12 +309,14 @@ type FlowProps = {
   matches: Match[];
   results: Results | null;
   remainingLabel: string;
+  helpSignal?: number;
+  view?: { to: 'deck' | 'recap'; n: number };
   onVoted: (id: string) => void;
   onClosed: () => void;
   onUnauthorized: () => void;
 };
 
-export const SwipeFlow = ({ call, token, selection, bonus, votedId, initialSwipes, initialAvis, closed, streak, matches, results, remainingLabel, onVoted, onClosed, onUnauthorized }: FlowProps) => {
+export const SwipeFlow = ({ call, token, selection, bonus, votedId, initialSwipes, initialAvis, closed, matches, results, remainingLabel, helpSignal = 0, view, onVoted, onClosed, onUnauthorized }: FlowProps) => {
   const [swipes, setSwipes] = useState<Record<string, Swipe>>(() => Object.fromEntries(initialSwipes.map((s) => [s.artist_id, s])));
   const resultsKey = results ? `sbr_results_seen_${results.semaine}` : '';
   const allMainDone = selection.every((r) => swipes[r.id]);
@@ -327,9 +329,19 @@ export const SwipeFlow = ({ call, token, selection, bonus, votedId, initialSwipe
   const [error, setError] = useState<string | null>(null);
   const [burst, setBurst] = useState(0);
   const [editing, setEditing] = useState<Row | null>(null);
+  const [showFiche, setShowFiche] = useState(false);
   const [busy, setBusy] = useState(false);
   const introKey = 'sbr_swipe_intro_seen';
   const [showIntro, setShowIntro] = useState(() => !localStorage.getItem(introKey));
+  useEffect(() => { if (helpSignal) setShowIntro(true); }, [helpSignal]);
+  useEffect(() => {
+    if (!view?.n) return;
+    setError(null);
+    if (view.to === 'recap') { setPhase('recap'); return; }
+    const i = selection.findIndex((r) => !swipes[r.id]);
+    setPhase('main'); setIndex(i >= 0 ? i : 0);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [view?.n]);
 
   const deck = phase === 'bonus' ? bonus : selection;
   const row = deck[index];
@@ -411,10 +423,6 @@ export const SwipeFlow = ({ call, token, selection, bonus, votedId, initialSwipe
 
   const top = (
     <>
-      <div className="mb-3 flex items-center justify-center gap-3">
-        {streak > 0 && <p className="font-ui text-xs text-muted-foreground">🔥 {streak} semaine{streak > 1 ? 's' : ''} d'affilée</p>}
-        <Button type="button" variant="ghost" size="icon" className="h-8 w-8 rounded-full text-muted-foreground" onClick={() => setShowIntro(true)} aria-label="Comment ça marche ?"><HelpCircle className="h-4 w-4" /></Button>
-      </div>
       {closed && matches.length > 0 && phase !== 'results' && (
         <div className="mb-5 space-y-2">
           <p className="font-ui text-xs uppercase tracking-[0.2em] text-primary">🔥 Match du groupe</p>
