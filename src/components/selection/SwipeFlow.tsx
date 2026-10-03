@@ -583,7 +583,7 @@ export const SwipeFlow = ({ call, token, selection, bonus, votedId, initialSwipe
       <div className="mt-6">
         <p className="font-ui text-xs uppercase tracking-[0.2em] text-muted-foreground">Ton choix</p>
         {starRow ? (
-          <button type="button" disabled={closed} onClick={() => { setEditing(starRow); setShowFiche(false); }}
+          <button type="button" disabled={closed} onClick={() => openSheet(starRow)}
             className="relative mt-3 block aspect-[16/10] w-full overflow-hidden rounded-[14px] border border-primary text-left shadow-[0_0_30px_-10px_hsl(var(--primary)/0.8)] active:scale-[0.99]">
             <Cover r={starRow} className="h-full w-full" />
             <span className="absolute inset-x-0 bottom-0 p-4">
@@ -601,7 +601,7 @@ export const SwipeFlow = ({ call, token, selection, bonus, votedId, initialSwipe
           <p className="font-ui text-xs uppercase tracking-[0.2em] text-muted-foreground">{g.title}</p>
           <div className="mt-3 grid grid-cols-3 gap-3">
             {g.items.map((r) => (
-              <button key={r.id} type="button" disabled={closed} onClick={() => { setEditing(r); setShowFiche(false); }}
+              <button key={r.id} type="button" disabled={closed} onClick={() => openSheet(r)}
                 className="relative aspect-[3/4] overflow-hidden rounded-[12px] border border-border text-left transition-transform active:scale-95 disabled:active:scale-100">
                 <Cover r={r} className="h-full w-full" />
                 <span className="absolute inset-x-0 bottom-0 p-2">
