@@ -593,52 +593,64 @@ export const SwipeFlow = ({ call, token, selection, bonus, votedId, initialSwipe
     setAvisMsg('Avis enregistré');
   };
 
+  const badgeFor = (r: Row) => {
+    if (r.id === votedId) return { label: 'Ton étoile', cls: 'bg-primary text-primary-foreground' };
+    const d = swipes[r.id]?.direction;
+    if (d === 'droite') return { label: 'Aimé', cls: 'border border-primary text-primary bg-background/80' };
+    if (d === 'gauche') return { label: 'Passé', cls: 'border border-border text-foreground/80 bg-background/80' };
+    return { label: 'Pas vu', cls: 'border border-border text-muted-foreground bg-background/80' };
+  };
+  const card = (r: Row) => {
+    const b = badgeFor(r);
+    return (
+      <button key={r.id} type="button" onClick={() => openSheet(r)}
+        className={`relative aspect-[3/4] overflow-hidden rounded-[12px] border text-left transition-transform active:scale-95 ${r.id === votedId ? 'border-primary' : 'border-border'}`}>
+        <Cover r={r} className="h-full w-full" />
+        <span className={`absolute left-2 top-2 rounded-[8px] px-2 py-0.5 font-ui text-[11px] font-semibold ${b.cls}`}>{b.label}</span>
+        <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-background/90 to-transparent p-2 pt-6">
+          <span className="block truncate font-ui text-sm font-semibold text-foreground">{r.artiste}</span>
+          {r.genre && <span className="block truncate font-ui text-xs text-foreground/75">{r.genre}</span>}
+        </span>
+      </button>
+    );
+  };
+
   return (
     <section className="mt-2 animate-fade-in">
       {intro}
       <StarRain burst={burst} />
       {top}
-      <h2 className="font-editorial text-3xl">Ta semaine</h2>
-      <p className="mt-2 font-ui text-sm text-foreground/85">
-        Ton choix : <span className="text-primary">{starRow?.artiste || '—'}</span> · {liked.length} aimé{liked.length > 1 ? 's' : ''} · {passed.length} passé{passed.length > 1 ? 's' : ''}
-      </p>
-      {unseen.length === 0 && <p className="mt-1 font-ui text-xs text-muted-foreground">Tu as tout vu ! Prochaine sélection lundi{remainingLabel ? ` · ${remainingLabel}` : ''}</p>}
-
-      <div className="mt-6">
-        <p className="font-ui text-xs uppercase tracking-[0.2em] text-muted-foreground">Ton choix</p>
-        {starRow ? (
-          <button type="button" disabled={closed} onClick={() => openSheet(starRow)}
-            className="relative mt-3 block aspect-[16/10] w-full overflow-hidden rounded-[14px] border border-primary text-left shadow-[0_0_30px_-10px_hsl(var(--primary)/0.8)] active:scale-[0.99]">
-            <Cover r={starRow} className="h-full w-full" />
-            <span className="absolute inset-x-0 bottom-0 p-4">
-              <span className="block font-editorial text-2xl text-foreground">{starRow.artiste}</span>
-              <span className="block font-ui text-xs text-foreground/75">{[starRow.genre, starRow.ville].filter(Boolean).join(' · ')}</span>
-            </span>
-          </button>
+      <div className={`rounded-[12px] border px-4 py-3 ${closed ? 'border-border bg-muted/30' : 'border-primary/50 bg-primary/10'}`}>
+        {closed ? (
+          <p className="font-ui text-base font-semibold text-foreground">Vote clôturé, résultats lundi</p>
+        ) : starRow ? (
+          <p className="font-ui text-base text-foreground">Tu as voté pour <span className="font-semibold text-primary">{starRow.artiste}</span> · Modifiable jusqu'à dimanche 23:59</p>
         ) : (
-          <p className="mt-3 rounded-[10px] border border-primary/40 bg-primary/10 px-4 py-3 font-ui text-sm">{closed ? "Pas de choix cette semaine." : "Pas encore de choix. Touche un artiste pour le sélectionner."}</p>
+          <p className="font-ui text-base text-foreground">Pas encore d'étoile. Touche un artiste pour faire ton choix.</p>
         )}
+        {closed && starRow && <p className="mt-1 font-ui text-sm text-foreground/80">Ton étoile : <span className="text-primary">{starRow.artiste}</span></p>}
+        {!closed && remainingLabel && <p className="mt-1 font-ui text-sm text-muted-foreground">Clôture dans {remainingLabel}</p>}
       </div>
 
-      {groups.map((g) => (
-        <div key={g.title} className="mt-6">
-          <p className="font-ui text-xs uppercase tracking-[0.2em] text-muted-foreground">{g.title}</p>
-          <div className="mt-3 grid grid-cols-3 gap-3">
-            {g.items.map((r) => (
-              <button key={r.id} type="button" disabled={closed} onClick={() => openSheet(r)}
-                className="relative aspect-[3/4] overflow-hidden rounded-[12px] border border-border text-left transition-transform active:scale-95 disabled:active:scale-100">
-                <Cover r={r} className="h-full w-full" />
-                <span className="absolute inset-x-0 bottom-0 p-2">
-                  <span className="block truncate font-ui text-xs font-semibold text-foreground">{r.artiste}</span>
-                  {!isSel(r.id) && <span className="block font-ui text-[10px] text-muted-foreground">Bonus</span>}
-                </span>
-              </button>
-            ))}
-          </div>
+      <h2 className="mt-6 font-editorial text-3xl">Ta semaine</h2>
+      <p className="mt-1 font-ui text-sm text-muted-foreground">{liked.length} aimé{liked.length > 1 ? 's' : ''} · {passed.length} passé{passed.length > 1 ? 's' : ''}</p>
+
+      <div className="mt-5">
+        <p className="font-ui text-xs uppercase tracking-[0.2em] text-muted-foreground">Sélection</p>
+        <div className="mt-3 grid grid-cols-3 gap-3">{selection.map(card)}</div>
+      </div>
+      {bonus.length > 0 && (
+        <div className="mt-6">
+          <p className="font-ui text-xs uppercase tracking-[0.2em] text-muted-foreground">Bonus</p>
+          <div className="mt-3 grid grid-cols-3 gap-3">{bonus.map(card)}</div>
         </div>
-      ))}
+      )}
       {errorEl}
-      <Button variant="outline" disabled={busy || closed} className="mt-8 h-12 w-full rounded-[10px]" onClick={restart}><RotateCcw aria-hidden="true" /> Recommencer</Button>
+      {!closed && (
+        <div className="mt-10 text-center">
+          <button type="button" disabled={busy} onClick={restart} className="font-ui text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground disabled:opacity-50">Tout recommencer</button>
+        </div>
+      )}
 
       {editing && createPortal(
         <div className="fixed inset-0 z-[55] flex flex-col justify-end bg-background/70 backdrop-blur-sm" onClick={() => setEditing(null)}>
