@@ -43,8 +43,25 @@ const withAutoplay = (url: string) => {
   } catch { return url; }
 };
 
-export const Player = ({ url, autoplay = false }: { url: string; autoplay?: boolean }) => {
-  if (!url || !/^https:\/\//.test(url)) return null;
+/** Convert public Spotify / Apple Music / YouTube page links to embeddable URLs (pages refuse to load in iframes). */
+export const toEmbed = (raw: string): string => {
+  try {
+    const u = new URL(raw);
+    const h = u.hostname;
+    if (h === 'open.spotify.com') {
+      const parts = u.pathname.split('/').filter((p) => p && !/^intl-/.test(p) && p !== 'embed');
+      return `https://open.spotify.com/embed/${parts.join('/')}`;
+    }
+    if (h === 'music.apple.com') return `https://embed.music.apple.com${u.pathname}${u.search}`;
+    if (/(^|\.)youtube\.com$/.test(h) && u.pathname === '/watch' && u.searchParams.get('v')) return `https://www.youtube.com/embed/${u.searchParams.get('v')}`;
+    if (h === 'youtu.be') return `https://www.youtube.com/embed${u.pathname}`;
+    return raw;
+  } catch { return raw; }
+};
+
+export const Player = ({ url: rawUrl, autoplay = false }: { url: string; autoplay?: boolean }) => {
+  if (!rawUrl || !/^https:\/\//.test(rawUrl)) return null;
+  const url = toEmbed(rawUrl);
   const allow = 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';
   const src = autoplay ? withAutoplay(url) : url;
   if (/youtube\.com|youtu\.be/.test(url)) {
