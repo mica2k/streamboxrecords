@@ -332,6 +332,9 @@ export const SwipeFlow = ({ call, token, selection, bonus, votedId, initialSwipe
   const [editing, setEditing] = useState<Row | null>(null);
   const [showFiche, setShowFiche] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [avisDraft, setAvisDraft] = useState('');
+  const [avisSavedText, setAvisSavedText] = useState('');
+  const [avisMsg, setAvisMsg] = useState('');
   const introKey = 'sbr_swipe_intro_seen';
   const [showIntro, setShowIntro] = useState(() => !localStorage.getItem(introKey));
   useEffect(() => { if (helpSignal) setShowIntro(true); }, [helpSignal]);
