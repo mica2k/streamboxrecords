@@ -3,3 +3,4 @@
 - Keep the weekly signing vote and artist follows in separate database tables because only signing votes determine rankings.
 - Route all investor selection reads and writes through the `selection` Edge Function because the selection is private and session-validated server-side.
 - Resolve and persist artist cover thumbnails during server-side selection refresh so private clients never call third-party oEmbed endpoints.
+- Reset an investor's weekly swipes, reviews, and signing vote through one service-role-only database function so partial resets cannot occur.
