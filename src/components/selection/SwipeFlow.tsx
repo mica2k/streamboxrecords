@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Heart, MessageCircle, Play, RotateCcw, X, Check, Star } from 'lucide-react';
+import { createPortal } from 'react-dom';
+import { Heart, HelpCircle, MessageCircle, Play, RotateCcw, X, Check, Star } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { LINKS, Player, formatCompact, statusClass, type Row } from './ArtistProfile';
+import { LINKS, Player, formatCompact, statusClass, statusLabel, type Row } from './ArtistProfile';
 
 export type Swipe = { artist_id: string; artiste?: string; direction: 'droite' | 'gauche'; secondes_ecoutees: number; commentaire?: string | null };
 type CallFn = (payload: Record<string, unknown>) => Promise<{ ok: boolean; status: number; data: any }>;
@@ -9,34 +10,47 @@ type CallFn = (payload: Record<string, unknown>) => Promise<{ ok: boolean; statu
 const LOCK_SECONDS = 20;
 const THRESHOLD = 110;
 
-/** Artist visual: explicit image column, else YouTube thumbnail, else Spotify oEmbed cover. */
+/** Artist visuals: cover first, followed by optional Sheet photos/video. */
 const imageCache: Record<string, string> = {};
-const useArtistImage = (r: Row) => {
-  const direct = r.image || r.photo || '';
+const useArtistImages = (r: Row) => {
   const url = r.embed_url || r.lien_ecoute || '';
   const yt = url.match(/(?:youtube\.com\/(?:embed\/|watch\?v=)|youtu\.be\/)([\w-]{11})/)?.[1];
-  const [img, setImg] = useState<string>(direct || (yt ? `https://i.ytimg.com/vi/${yt}/hqdefault.jpg` : imageCache[url] || ''));
+  const [cover, setCover] = useState<string>(yt ? `https://i.ytimg.com/vi/${yt}/hqdefault.jpg` : imageCache[url] || '');
   useEffect(() => {
-    if (img || !/open\.spotify\.com/.test(url)) return;
+    if (cover || !/open\.spotify\.com/.test(url)) return;
     const open = url.replace('/embed/', '/').split('?')[0];
     fetch(`https://open.spotify.com/oembed?url=${encodeURIComponent(open)}`)
       .then((res) => (res.ok ? res.json() : null))
-      .then((d) => { if (d?.thumbnail_url) { imageCache[url] = d.thumbnail_url; setImg(d.thumbnail_url); } })
+      .then((d) => { if (d?.thumbnail_url) { imageCache[url] = d.thumbnail_url; setCover(d.thumbnail_url); } })
       .catch(() => { /* fallback visual stays */ });
-  }, [url, img]);
-  return img;
+  }, [url, cover]);
+  return [cover, r.image, r.photo, r.video].filter((v, i, a) => /^https?:\/\//.test(v || '') && a.indexOf(v) === i);
 };
 
-export const Cover = ({ r, className = '' }: { r: Row; className?: string }) => {
-  const img = useArtistImage(r);
+export const Cover = ({ r, className = '', interactive = false }: { r: Row; className?: string; interactive?: boolean }) => {
+  const visuals = useArtistImages(r);
+  const [active, setActive] = useState(0);
+  const current = visuals[active];
+  const isVideo = /\.(mp4|webm|mov)(\?|$)/i.test(current || '');
+  const step = (delta: number) => setActive((n) => Math.max(0, Math.min(visuals.length - 1, n + delta)));
   return (
     <div className={`relative overflow-hidden bg-muted ${className}`}>
-      {img ? <img src={img} alt="" className="absolute inset-0 h-full w-full object-cover" draggable={false} />
+      {current ? (isVideo ? <video src={current} className="absolute inset-0 h-full w-full object-cover" muted loop autoPlay playsInline /> : <img src={current} alt="" className="absolute inset-0 h-full w-full object-cover" draggable={false} />)
         : <span className="absolute inset-0 flex items-center justify-center font-editorial text-7xl text-muted-foreground/40">{(r.artiste || '?').slice(0, 1)}</span>}
       <div className="absolute inset-0 bg-gradient-to-t from-background via-background/40 to-transparent" />
+      {interactive && visuals.length > 1 && <>
+        <div className="absolute inset-x-3 top-3 z-10 flex gap-1" aria-label={`Visuel ${active + 1} sur ${visuals.length}`}>
+          {visuals.map((_, i) => <span key={i} className={`h-1 flex-1 rounded-full ${i === active ? 'bg-foreground' : 'bg-foreground/35'}`} />)}
+        </div>
+        <button type="button" className="absolute inset-y-0 left-0 z-10 w-1/2 rounded-none" onClick={() => step(-1)} aria-label="Visuel précédent" />
+        <button type="button" className="absolute inset-y-0 right-0 z-10 w-1/2 rounded-none" onClick={() => step(1)} aria-label="Visuel suivant" />
+      </>}
     </div>
   );
 };
+
+const CITY_DISTANCE: Record<string, number> = { bruxelles: 0, brussels: 0, anderlecht: 7, ixelles: 4, schaerbeek: 5, uccle: 7, waterloo: 18, wavre: 29, leuven: 29, louvain: 29, mechelen: 31, malines: 31, anvers: 45, antwerpen: 45, gand: 56, gent: 56, charleroi: 61, namur: 66, mons: 67, liege: 98, liège: 98, bruges: 97, brugge: 97 };
+const distanceFromStudio = (city: string) => CITY_DISTANCE[city.trim().toLocaleLowerCase('fr')];
 
 type CardProps = {
   row: Row;
@@ -118,7 +132,7 @@ const SwipeCard = ({ row, next, disabled, canUndo, initialComment, allowStar, on
   const stats = [
     ['Auditeurs Spotify', formatCompact(row.auditeurs_spotify || '')],
     ['Abonnés Instagram', formatCompact(row.abonnes_instagram || '')],
-    ['Score SBR', row.score ? `${row.score}/100` : ''],
+    ['Score SBR', row.score ? `${row.score}/100 · potentiel selon notre radar` : ''],
   ].filter(([, v]) => v);
   const facts = (row.faits_marquants || '').split('·').map((f) => f.trim()).filter(Boolean);
   const help = (row.sbr_aide || '').split('·').map((f) => f.trim()).filter(Boolean);
@@ -140,11 +154,12 @@ const SwipeCard = ({ row, next, disabled, canUndo, initialComment, allowStar, on
       >
         <div className="flex-1 overflow-y-auto overscroll-contain pb-28">
           <div className="relative">
-            <Cover r={row} className="aspect-[4/5] max-h-[52svh] w-full" />
+            <Cover r={row} interactive className="aspect-[4/5] max-h-[52svh] w-full" />
             <div className="absolute inset-x-0 bottom-0 p-5">
-              {row.statut && <span className={`mb-2 inline-block rounded-[10px] border px-2 py-1 font-ui text-xs backdrop-blur-sm ${statusClass(row.statut)}`}>{row.statut}</span>}
+              {row.statut && <span className={`mb-2 inline-block rounded-[10px] border px-2 py-1 font-ui text-xs backdrop-blur-sm ${statusClass(row.statut)}`}>{statusLabel(row.statut)}</span>}
               <h2 className="break-words font-editorial text-4xl leading-none text-foreground">{row.artiste}</h2>
               <p className="mt-2 font-ui text-sm text-foreground/80">{[row.genre, row.ville].filter(Boolean).join(' · ')}</p>
+              {row.ville && distanceFromStudio(row.ville) !== undefined && <p className="mt-2 font-ui text-xs text-foreground/70">📍 à environ {distanceFromStudio(row.ville)} km du studio</p>}
             </div>
           </div>
 
@@ -167,6 +182,11 @@ const SwipeCard = ({ row, next, disabled, canUndo, initialComment, allowStar, on
           {comment && <p className="px-4 pt-2 font-ui text-xs text-primary">💬 {comment}</p>}
 
           <div className="space-y-6 px-4 pt-6">
+            {(row.dernier_titre || facts.length > 0 || help.length > 0) && <div className="space-y-3">
+              {row.dernier_titre && <div className="rounded-[10px] border border-border bg-muted/25 p-4"><p className={label}>À écouter en premier</p><p className="mt-2 font-editorial text-lg">{row.dernier_titre}</p></div>}
+              {facts.length > 0 && <div className="rounded-[10px] border border-border bg-muted/25 p-4"><p className={label}>Pourquoi maintenant</p><p className="mt-2 font-ui text-sm leading-relaxed">{facts.join(' · ')}</p></div>}
+              {help.length > 0 && <div className="rounded-[10px] border border-border bg-muted/25 p-4"><p className={label}>Ce que SBR peut lui apporter</p><p className="mt-2 font-ui text-sm leading-relaxed">{help.join(' · ')}</p></div>}
+            </div>}
             {stats.length > 0 && (
               <dl className="grid grid-cols-3 gap-2">
                 {stats.map(([k, v]) => (
@@ -209,7 +229,7 @@ const SwipeCard = ({ row, next, disabled, canUndo, initialComment, allowStar, on
         </div>
 
         {/* Gesture badges */}
-        <span className="pointer-events-none absolute left-5 top-8 -rotate-12 rounded-[10px] border-[3px] border-primary px-3 py-1 font-ui text-2xl font-bold tracking-[0.2em] text-primary" style={{ opacity: likeOpacity }}>SUIVRE</span>
+        <span className="pointer-events-none absolute left-5 top-8 -rotate-12 rounded-[10px] border-[3px] border-primary px-3 py-1 font-ui text-2xl font-bold tracking-[0.2em] text-primary" style={{ opacity: likeOpacity }}>J'AIME</span>
         <span className="pointer-events-none absolute right-5 top-8 rotate-12 rounded-[10px] border-[3px] border-muted-foreground px-3 py-1 font-ui text-2xl font-bold tracking-[0.2em] text-muted-foreground" style={{ opacity: passOpacity }}>PASSER</span>
 
         {/* Fixed action bar */}
@@ -225,7 +245,7 @@ const SwipeCard = ({ row, next, disabled, canUndo, initialComment, allowStar, on
             className="flex h-20 w-20 items-center justify-center rounded-full border-2 border-primary bg-background text-primary shadow-[0_0_30px_-6px_hsl(var(--primary)/0.7)] transition-transform active:scale-90 disabled:opacity-35">
             <Star className="h-10 w-10 fill-current" aria-hidden="true" />
           </button>
-          <button type="button" disabled={disabled || !unlocked} onClick={() => decide('droite')} aria-label="Je suivrais"
+          <button type="button" disabled={disabled || !unlocked} onClick={() => decide('droite')} aria-label="J'aime"
             className="flex h-16 w-16 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition-transform active:scale-90 disabled:opacity-35">
             <Heart className="h-8 w-8 fill-current" aria-hidden="true" />
           </button>
@@ -298,12 +318,13 @@ type FlowProps = {
   streak: number;
   matches: Match[];
   results: Results | null;
+  remainingLabel: string;
   onVoted: (id: string) => void;
   onClosed: () => void;
   onUnauthorized: () => void;
 };
 
-export const SwipeFlow = ({ call, token, selection, bonus, votedId, initialSwipes, initialAvis, closed, streak, matches, results, onVoted, onClosed, onUnauthorized }: FlowProps) => {
+export const SwipeFlow = ({ call, token, selection, bonus, votedId, initialSwipes, initialAvis, closed, streak, matches, results, remainingLabel, onVoted, onClosed, onUnauthorized }: FlowProps) => {
   const [swipes, setSwipes] = useState<Record<string, Swipe>>(() => Object.fromEntries(initialSwipes.map((s) => [s.artist_id, s])));
   const resultsKey = results ? `sbr_results_seen_${results.semaine}` : '';
   const allMainDone = selection.every((r) => swipes[r.id]);
@@ -317,6 +338,8 @@ export const SwipeFlow = ({ call, token, selection, bonus, votedId, initialSwipe
   const [burst, setBurst] = useState(0);
   const [editing, setEditing] = useState<Row | null>(null);
   const [busy, setBusy] = useState(false);
+  const introKey = 'sbr_swipe_intro_seen';
+  const [showIntro, setShowIntro] = useState(() => !localStorage.getItem(introKey));
 
   const deck = phase === 'bonus' ? bonus : selection;
   const row = deck[index];
@@ -398,7 +421,10 @@ export const SwipeFlow = ({ call, token, selection, bonus, votedId, initialSwipe
 
   const top = (
     <>
-      {streak > 0 && <p className="mb-3 text-center font-ui text-xs text-muted-foreground">🔥 {streak} semaine{streak > 1 ? 's' : ''} d'affilée</p>}
+      <div className="mb-3 flex items-center justify-center gap-3">
+        {streak > 0 && <p className="font-ui text-xs text-muted-foreground">🔥 {streak} semaine{streak > 1 ? 's' : ''} d'affilée</p>}
+        <Button type="button" variant="ghost" size="icon" className="h-8 w-8 rounded-full text-muted-foreground" onClick={() => setShowIntro(true)} aria-label="Comment ça marche ?"><HelpCircle className="h-4 w-4" /></Button>
+      </div>
       {closed && matches.length > 0 && phase !== 'results' && (
         <div className="mb-5 space-y-2">
           <p className="font-ui text-xs uppercase tracking-[0.2em] text-primary">🔥 Match du groupe</p>
@@ -408,11 +434,22 @@ export const SwipeFlow = ({ call, token, selection, bonus, votedId, initialSwipe
     </>
   );
 
+  const intro = showIntro && createPortal(<div className="fixed inset-0 z-[60] flex items-center justify-center bg-background/85 p-4 backdrop-blur-sm">
+    <div className="w-full max-w-md rounded-[18px] border border-primary/35 bg-card p-6 shadow-2xl">
+      <p className="font-ui text-xs uppercase tracking-[0.2em] text-primary">Mode Swipe</p>
+      <h2 className="mt-3 font-editorial text-3xl">Écoute. Ressens. Choisis.</h2>
+      <p className="mt-5 font-ui text-base leading-8 text-foreground">Écoute 20 s · ♥ s'il te plaît · ✕ sinon · ⭐ celui que tu signerais <span className="text-muted-foreground">(1 par semaine)</span></p>
+      <Button className="mt-6 h-14 w-full rounded-[10px]" onClick={() => { localStorage.setItem(introKey, '1'); setShowIntro(false); }}>C'est parti</Button>
+    </div>
+  </div>, document.body);
+
   if (phase === 'results' && results) {
     const flair = results.myStar && results.winner && results.myStar === results.winner.artist_id;
     return (
       <section className="mt-4 animate-fade-in">
+        {intro}
         {top}
+        {flair && <div className="mb-6 rounded-[18px] border border-primary bg-primary/10 p-7 text-center shadow-[0_0_44px_-10px_hsl(var(--primary)/0.7)]"><p className="text-5xl">🔥</p><h2 className="mt-3 font-editorial text-4xl text-primary">C'est un match !</h2><p className="mt-2 font-ui text-sm text-foreground/80">Ta ⭐ est aussi le choix du groupe.</p></div>}
         <p className="font-ui text-xs uppercase tracking-[0.25em] text-muted-foreground">Résultats S{results.semaine}</p>
         {results.winner && (
           <div className="mt-4 rounded-[18px] border border-primary bg-primary/10 p-6 text-center shadow-[0_0_40px_-12px_hsl(var(--primary)/0.6)]">
@@ -436,6 +473,7 @@ export const SwipeFlow = ({ call, token, selection, bonus, votedId, initialSwipe
   if ((phase === 'main' || phase === 'bonus') && row) {
     return (
       <section className="mt-2">
+        {intro}
         <StarRain burst={burst} />
         {top}
         <p className="mb-3 text-center font-ui text-xs uppercase tracking-[0.25em] text-muted-foreground">{phase === 'bonus' ? `Bonus ${index + 1}/${deck.length}` : `${index + 1}/${deck.length}`}</p>
@@ -472,10 +510,12 @@ export const SwipeFlow = ({ call, token, selection, bonus, votedId, initialSwipe
 
   return (
     <section className="mt-2 animate-fade-in">
+      {intro}
       <StarRain burst={burst} />
       {top}
-      <h2 className="font-editorial text-4xl">Ta semaine</h2>
-      <p className="mt-2 font-ui text-sm text-primary">Merci ! Résultats lundi.</p>
+      <h2 className="font-editorial text-4xl">Tu as tout vu !</h2>
+      <p className="mt-2 font-ui text-sm text-primary">Prochaine sélection lundi</p>
+      {remainingLabel && <p className="mt-2 font-ui text-xs tabular-nums text-muted-foreground">{remainingLabel}</p>}
       {!votedId && !closed && <p className="mt-4 rounded-[10px] border border-primary/40 bg-primary/10 px-4 py-3 font-ui text-sm">Tu n'as pas encore donné ton ⭐ de la semaine. Touche un artiste pour le choisir.</p>}
       {groups.map((g) => (
         <div key={g.title} className="mt-6">
@@ -510,7 +550,7 @@ export const SwipeFlow = ({ call, token, selection, bonus, votedId, initialSwipe
                 <button type="button" disabled={busy || votedId === editing.id} onClick={() => change(editing, 'star')} aria-label="Je le signerais"
                   className="flex h-20 w-20 items-center justify-center rounded-full border-2 border-primary text-primary shadow-[0_0_30px_-6px_hsl(var(--primary)/0.7)] active:scale-90 disabled:opacity-40"><Star className="h-10 w-10 fill-current" /></button>
               )}
-              <button type="button" disabled={busy || (swipes[editing.id]?.direction === 'droite' && votedId !== editing.id)} onClick={() => change(editing, 'droite')} aria-label="Je suivrais"
+              <button type="button" disabled={busy || (swipes[editing.id]?.direction === 'droite' && votedId !== editing.id)} onClick={() => change(editing, 'droite')} aria-label="J'aime"
                 className="flex h-16 w-16 items-center justify-center rounded-full bg-primary text-primary-foreground active:scale-90 disabled:opacity-40"><Heart className="h-8 w-8 fill-current" /></button>
             </div>
             {votedId === editing.id && <p className="mt-4 text-center font-ui text-xs text-muted-foreground">C'est ton ⭐. Donne-le à un autre artiste pour le déplacer.</p>}

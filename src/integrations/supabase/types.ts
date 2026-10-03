@@ -389,8 +389,10 @@ export type Database = {
           faits_marquants: string | null
           genre: string | null
           id: string | null
+          image: string | null
           instagram: string | null
           lien_ecoute: string | null
+          photo: string | null
           rang: string | null
           row_id: number
           sbr_aide: string | null
@@ -401,6 +403,7 @@ export type Database = {
           style: string | null
           tiktok: string | null
           type: string | null
+          video: string | null
           ville: string | null
           youtube: string | null
         }
@@ -416,8 +419,10 @@ export type Database = {
           faits_marquants?: string | null
           genre?: string | null
           id?: string | null
+          image?: string | null
           instagram?: string | null
           lien_ecoute?: string | null
+          photo?: string | null
           rang?: string | null
           row_id?: number
           sbr_aide?: string | null
@@ -428,6 +433,7 @@ export type Database = {
           style?: string | null
           tiktok?: string | null
           type?: string | null
+          video?: string | null
           ville?: string | null
           youtube?: string | null
         }
@@ -443,8 +449,10 @@ export type Database = {
           faits_marquants?: string | null
           genre?: string | null
           id?: string | null
+          image?: string | null
           instagram?: string | null
           lien_ecoute?: string | null
+          photo?: string | null
           rang?: string | null
           row_id?: number
           sbr_aide?: string | null
@@ -455,6 +463,7 @@ export type Database = {
           style?: string | null
           tiktok?: string | null
           type?: string | null
+          video?: string | null
           ville?: string | null
           youtube?: string | null
         }

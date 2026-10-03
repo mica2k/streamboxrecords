@@ -7,7 +7,7 @@ const json = (data: unknown, status = 200) =>
 
 const SIX_H = 6 * 3600 * 1000
 async function loadRows(admin: any) {
-  const { data } = await admin.from('selection').select('semaine, rang, type, id, artiste, genre, ville, score, angle, lien_ecoute, embed_url, spotify, apple_music, instagram, youtube, tiktok, auditeurs_spotify, abonnes_instagram, dernier_titre, style, statut, faits_marquants, detecte_via, sbr_aide').order('row_id')
+  const { data } = await admin.from('selection').select('semaine, rang, type, id, artiste, genre, ville, score, angle, lien_ecoute, embed_url, spotify, apple_music, instagram, youtube, tiktok, auditeurs_spotify, abonnes_instagram, dernier_titre, style, statut, faits_marquants, detecte_via, sbr_aide, image, photo, video').order('row_id')
   return ((data || []) as Record<string, string | null>[]).map((r) =>
     Object.fromEntries(Object.entries(r).map(([k, v]) => [k, v ?? '']))) as Record<string, string>[]
 }
