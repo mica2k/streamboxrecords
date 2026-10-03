@@ -279,7 +279,7 @@ const StarRain = ({ burst }: { burst: number }) => {
     <div key={burst} className="pointer-events-none fixed inset-0 z-50 overflow-hidden motion-reduce:hidden" aria-hidden="true">
       {pieces.map((p, i) => (
         <span key={i} className="sbr-rain absolute -top-8 text-primary" style={{ left: `${p.left}%`, animationDelay: `${p.delay}s`, animationDuration: `${p.dur}s`, fontSize: p.size, rotate: `${p.rot}deg` }}>
-          {p.star ? '★' : <span className="block h-2 w-1 rounded-[1px] bg-primary" />}
+          <span className={`block bg-primary ${p.star ? 'h-2 w-2 rounded-full' : 'h-2 w-1 rounded-[1px]'}`} />
         </span>
       ))}
     </div>
@@ -345,7 +345,7 @@ export const SwipeFlow = ({ call, token, selection, bonus, votedId, initialSwipe
   }, [view?.n]);
   useEffect(() => {
     if (phase !== 'recap') return;
-    [...selection, ...bonus].flatMap(artistImages).forEach((src) => {
+    [...selection, ...bonus].map((artist) => artistImages(artist)[0]).filter(Boolean).forEach((src) => {
       const image = new Image();
       image.src = src;
     });

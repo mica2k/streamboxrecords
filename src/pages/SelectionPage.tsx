@@ -202,7 +202,7 @@ const SelectionPage = () => {
     }
     localStorage.setItem(TOKEN_KEY, res.data.token);
     setCurrent(''); setPin(''); setPin2(''); setChanging(false); setResetTicket(null);
-    setPinMsg({ ok: true, text: 'Code modifié ✓' });
+    setPinMsg({ ok: true, text: 'Code modifié' });
     setToken(res.data.token);
   };
 
@@ -248,7 +248,7 @@ const SelectionPage = () => {
     if (res.data?.error === 'closed') { setClosesAt(new Date(0).toISOString()); }
     if (!res.ok) { setAvisMsg((m) => ({ ...m, [r.id]: res.data?.error === 'closed' ? 'Vote clôturé.' : 'Échec, réessayez.' })); return; }
     setAvisSaved((a) => ({ ...a, [r.id]: avis[r.id] || '' }));
-    setAvisMsg((m) => ({ ...m, [r.id]: 'Avis enregistré ✓' }));
+    setAvisMsg((m) => ({ ...m, [r.id]: 'Avis enregistré' }));
   };
 
   const propose = async (e: React.FormEvent) => {
@@ -290,13 +290,13 @@ const SelectionPage = () => {
               {canVote && (
                 <Button size="lg" className="h-14 w-full rounded-[10px] text-base" disabled={!!done || closed || pending === r.id}
                   variant={done || closed ? 'outline' : 'default'} onClick={() => vote(r)}>
-                  {done ? 'Mon choix ✓' : closed ? 'Vote clôturé' : pending === r.id ? 'Enregistrement…' : hasVoted ? 'Changer mon vote' : 'Je signerais'}
+                  {done ? 'Mon choix' : closed ? 'Vote clôturé' : pending === r.id ? 'Enregistrement…' : hasVoted ? 'Changer mon vote' : 'Je signerais'}
                 </Button>
               )}
               {canVote && (
                 <Button type="button" size="sm" variant="outline" className="h-11 w-full rounded-[10px]"
                   disabled={closed || !!isFollowed || followPending === r.id} onClick={() => follow(r)}>
-                  {followPending === r.id ? 'Enregistrement…' : isFollowed ? 'Suivi ✓' : 'Je suivrais'}
+                  {followPending === r.id ? 'Enregistrement…' : isFollowed ? 'Suivi' : 'Je suivrais'}
                 </Button>
               )}
               {canVote && closed && (
