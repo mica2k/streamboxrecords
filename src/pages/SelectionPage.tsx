@@ -409,7 +409,7 @@ const SelectionPage = () => {
   }
 
   return shell(
-    <div className="mx-auto max-w-2xl px-4 py-10 md:py-16">
+    <div className={`mx-auto max-w-2xl px-4 ${listMode ? "py-10 md:py-16" : "py-4"}`}>
       <div className="flex items-center justify-between gap-4">
         <p className="font-ui text-xs uppercase tracking-[0.3em] text-muted-foreground">Streambox Records</p>
         {isAdmin && (
@@ -426,8 +426,8 @@ const SelectionPage = () => {
           Gagnant de la semaine {winner.semaine} : <span className="font-semibold text-primary">{winner.artiste}</span> ({winner.votes} vote{winner.votes > 1 ? 's' : ''})
         </p>
       )}
-      <h1 className="mt-6 font-editorial text-3xl md:text-5xl leading-tight">SBR · Sélection de la semaine {semaine}</h1>
-      <p className="mt-4 font-ui text-sm text-muted-foreground">Connecté en tant que <span className="text-foreground">{investor}</span></p>
+      <h1 className={listMode ? "mt-6 font-editorial text-3xl md:text-5xl leading-tight" : "sr-only"}>SBR · Sélection de la semaine {semaine}</h1>
+      <p className={listMode ? "mt-4 font-ui text-sm text-muted-foreground" : "sr-only"}>Connecté en tant que <span className="text-foreground">{investor}</span></p>
       {loadError && (
         <p className="mt-10 rounded-[10px] border border-destructive/50 p-4 font-ui text-sm">Impossible de charger la sélection pour le moment.</p>
       )}
