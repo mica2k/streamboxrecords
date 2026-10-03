@@ -333,24 +333,59 @@ Deno.serve(async (req) => {
       const semaine = rows.find((r) => r.semaine)?.semaine || ''
       let voted: string[] = []
       let followed: string[] = []
+      let swipes: unknown[] = []
       const counts: Record<string, number> = {}
       const myAvis: Record<string, string> = {}
       if (semaine) {
-        const [{ data }, { data: av }, { data: sf }] = await Promise.all([
+        const [{ data }, { data: av }, { data: sf }, { data: sw }] = await Promise.all([
           admin.from('votes').select('artist_id, investor_id').eq('semaine', semaine),
           admin.from('avis').select('artist_id, texte').eq('semaine', semaine).eq('investor_id', me.id),
           admin.from('suivis').select('artist_id').eq('semaine', semaine).eq('investor_id', me.id),
+          admin.from('swipes').select('artist_id, artiste, direction, secondes_ecoutees, commentaire').eq('semaine', semaine).eq('investor_id', me.id),
         ])
         for (const v of data || []) { counts[v.artist_id] = (counts[v.artist_id] || 0) + 1; if (v.investor_id === me.id) voted.push(v.artist_id) }
         for (const a of av || []) myAvis[a.artist_id] = a.texte
         followed = (sf || []).map((s: { artist_id: string }) => s.artist_id)
+        swipes = sw || []
       }
       // Live totals stay private to the admin. Investors receive them only once voting is closed.
       if (Date.now() <= new Date(closes).getTime()) for (const k of Object.keys(counts)) delete counts[k]
-      return json({ investor: me.nom, isAdmin, rows, voted, followed, counts, avis: myAvis, winner: await loadWinner(admin, semaine), closesAt: closes })
+      return json({ investor: me.nom, isAdmin, rows, voted, followed, swipes, counts, avis: myAvis, winner: await loadWinner(admin, semaine), closesAt: closes })
     } catch {
       return json({ error: 'sheet_unavailable', investor: me.nom, isAdmin }, 502)
     }
+  }
+
+  if (action === 'swipe' || action === 'unswipe') {
+    const artistId = str(body?.id, 100)
+    const rows = await loadRows(admin)
+    const row = rows.find((r) => r.id === artistId && ['selection', 'bonus'].includes((r.type || '').toLowerCase()))
+    if (!row) return json({ error: 'invalid_artist' }, 400)
+    if (Date.now() > new Date(closesAt((await getMetaFull(admin)).ouverte_le)).getTime()) return json({ error: 'closed' }, 403)
+    if (action === 'unswipe') {
+      await admin.from('swipes').delete().eq('semaine', row.semaine).eq('investor_id', me.id).eq('artist_id', row.id)
+      return json({ ok: true })
+    }
+    const direction = body?.direction === 'droite' ? 'droite' : body?.direction === 'gauche' ? 'gauche' : ''
+    if (!direction) return json({ error: 'invalid_direction' }, 400)
+    const secondes = Math.max(0, Math.min(3600, Math.round(Number(body?.secondes) || 0)))
+    const commentaire = str(body?.commentaire, 2000)
+    const { error } = await admin.from('swipes').upsert({
+      semaine: row.semaine, investor_id: me.id, investisseur: me.nom, artist_id: row.id, artiste: row.artiste,
+      direction, secondes_ecoutees: secondes, commentaire: commentaire || null, updated_at: new Date().toISOString(),
+    }, { onConflict: 'semaine,investor_id,artist_id' })
+    if (error) { console.error('swipe failed', error); return json({ error: 'failed' }, 500) }
+    const isSel = (row.type || '').toLowerCase() === 'selection'
+    if (isSel && direction === 'droite') {
+      await admin.from('suivis').upsert({ semaine: row.semaine, investor_id: me.id, investisseur: me.nom, artist_id: row.id, artiste: row.artiste },
+        { onConflict: 'semaine,investor_id,artist_id', ignoreDuplicates: true }).then(({ error: e }: any) => e && console.error('suivi from swipe', e))
+    }
+    if (isSel && commentaire) {
+      await admin.from('avis').upsert({ semaine: row.semaine, investor_id: me.id, investisseur: me.nom, artist_id: row.id, artiste: row.artiste, texte: commentaire, updated_at: new Date().toISOString() }, { onConflict: 'semaine,investor_id,artist_id' })
+    }
+    await postSheet({ type: 'swipe', semaine: row.semaine, id: row.id, artiste: row.artiste, investisseur: me.nom, email: me.email,
+      direction, secondes_ecoutees: secondes, commentaire, categorie: row.type })
+    return json({ ok: true })
   }
 
   if (action === 'follow') {

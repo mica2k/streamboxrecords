@@ -5,55 +5,12 @@ import { Link } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { ArrowLeft, Info, Instagram, Youtube, Music2, Apple, Disc3 } from 'lucide-react';
-
-const LINKS: { key: string; label: string; Icon: typeof Music2 }[] = [
-  { key: 'spotify', label: 'Spotify', Icon: Disc3 },
-  { key: 'apple_music', label: 'Apple Music', Icon: Apple },
-  { key: 'instagram', label: 'Instagram', Icon: Instagram },
-  { key: 'youtube', label: 'YouTube', Icon: Youtube },
-  { key: 'tiktok', label: 'TikTok', Icon: Music2 },
-];
+import { ArrowLeft, Info } from 'lucide-react';
+import { ArtistProfile, Player, type Row } from '@/components/selection/ArtistProfile';
+import { SwipeFlow, type Swipe } from '@/components/selection/SwipeFlow';
 
 export const TOKEN_KEY = 'sbr_session';
 const LEGACY = ['sbr_selection_token', 'sbr_selection_key', 'sbr_investor_name'];
-
-type Row = Record<string, string>;
-
-const formatCompact = (value: string) => {
-  const cleaned = value.trim();
-  if (!cleaned) return '';
-  if (/[a-zA-Z]/.test(cleaned)) return cleaned;
-  const numeric = Number(cleaned.replace(/[\s.]/g, '').replace(',', '.'));
-  if (!Number.isFinite(numeric)) return cleaned;
-  return new Intl.NumberFormat('fr-BE', { notation: 'compact', maximumFractionDigits: 1 }).format(numeric);
-};
-
-const statusClass = (status: string) => {
-  const normalized = status.trim().toLocaleLowerCase('fr');
-  if (normalized.includes('libre')) return 'border-[hsl(var(--status-free)/0.55)] bg-[hsl(var(--status-free)/0.12)] text-[hsl(var(--status-free))]';
-  if (normalized.includes('à vérifier') || normalized.includes('a verifier')) return 'border-[hsl(var(--status-check)/0.55)] bg-[hsl(var(--status-check)/0.12)] text-[hsl(var(--status-check))]';
-  if (normalized.includes('signé sbr') || normalized.includes('signe sbr')) return 'border-[hsl(var(--status-signed)/0.55)] bg-[hsl(var(--status-signed)/0.12)] text-[hsl(var(--status-signed))]';
-  return 'border-border bg-muted/40 text-muted-foreground';
-};
-
-const Player = ({ url }: { url: string }) => {
-  if (!url || !/^https:\/\//.test(url)) return null;
-  const allow = 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';
-  if (/youtube\.com|youtu\.be/.test(url)) {
-    return (
-      <div className="relative w-full overflow-hidden rounded-[10px] bg-muted/30" style={{ aspectRatio: '16 / 9' }}>
-        <iframe src={url} title="Lecteur" className="absolute inset-0 h-full w-full" loading="lazy" allow={allow} allowFullScreen />
-      </div>
-    );
-  }
-  const h = /music\.apple\.com/.test(url) ? 175 : 152;
-  return (
-    <div className="w-full overflow-hidden rounded-[10px] bg-muted/30" style={{ height: h }}>
-      <iframe src={url} title="Lecteur" height={h} className="block h-full w-full border-0" loading="lazy" allow={allow} />
-    </div>
-  );
-};
 
 export async function callSelection(payload: Record<string, unknown>) {
   let data: any, error: any;
@@ -98,6 +55,7 @@ const SelectionPage = () => {
   const [followPending, setFollowPending] = useState<string | null>(null);
   const [voteError, setVoteError] = useState<string | null>(null);
   const [counts, setCounts] = useState<Record<string, number>>({});
+  const [swipes, setSwipes] = useState<Swipe[]>([]);
   const [flipped, setFlipped] = useState<Record<string, boolean>>({});
   const [avis, setAvis] = useState<Record<string, string>>({});
   const [avisSaved, setAvisSaved] = useState<Record<string, string>>({});
@@ -201,6 +159,7 @@ const SelectionPage = () => {
       setVoted(Object.fromEntries((res.data.voted as string[]).map((id) => [id, true])));
       setFollowed(Object.fromEntries(((res.data.followed || []) as string[]).map((id) => [id, true])));
       setCounts(res.data.counts || {});
+      setSwipes(res.data.swipes || []);
       setAvis(res.data.avis || {}); setAvisSaved(res.data.avis || {});
     });
   }, [token, logout, retry]);
@@ -246,6 +205,8 @@ const SelectionPage = () => {
   const byRank = (a: Row, b: Row) => Number(a.rang) - Number(b.rang);
   const selection = useMemo(() => (rows || []).filter((r) => (r.type || '').toLowerCase() === 'selection').sort(byRank), [rows]);
   const signed = useMemo(() => (rows || []).filter((r) => (r.type || '').toLowerCase() === 'signe_sbr').sort(byRank), [rows]);
+  const bonus = useMemo(() => (rows || []).filter((r) => (r.type || '').toLowerCase() === 'bonus').sort(byRank), [rows]);
+  const listMode = isAdmin && new URLSearchParams(window.location.search).get('liste') === '1';
 
   const vote = async (r: Row) => {
     setVoteError(null);
@@ -299,14 +260,6 @@ const SelectionPage = () => {
     const isFollowed = followed[r.id];
     const canSeeProfile = hasVoted;
     const isFlipped = !!flipped[r.id] && canSeeProfile;
-    const links = LINKS.filter((l) => /^https?:\/\//.test(r[l.key] || ''));
-    const stats = [
-      ['Auditeurs Spotify', formatCompact(r.auditeurs_spotify || '')],
-      ['Abonnés Instagram', formatCompact(r.abonnes_instagram || '')],
-      ['Score SBR', r.score ? `${r.score}/100` : ''],
-    ].filter(([, value]) => value);
-    const facts = (r.faits_marquants || '').split('·').map((fact) => fact.trim()).filter(Boolean);
-    const sbrHelp = (r.sbr_aide || '').split('·').map((item) => item.trim()).filter(Boolean);
     return (
       <article key={`${r.semaine}-${r.id}`} className="h-[700px] [perspective:1200px] md:h-[760px]">
         <div className={`grid h-full transition-transform duration-500 [transform-style:preserve-3d] motion-reduce:transition-opacity motion-reduce:duration-200 ${isFlipped ? '[transform:rotateY(180deg)]' : ''}`}>
@@ -362,59 +315,7 @@ const SelectionPage = () => {
               onClick={() => setFlipped((current) => ({ ...current, [r.id]: false }))}>
               <ArrowLeft aria-hidden="true" /> Retour
             </Button>
-            <div className="flex items-start justify-between gap-4 pr-20">
-              <div className="min-w-0">
-                <p className="font-ui text-xs uppercase tracking-[0.15em] text-muted-foreground">Fiche artiste</p>
-                <div className="mt-2 flex flex-wrap items-center gap-2">
-                  <h3 className="break-words font-editorial text-2xl text-foreground">{r.artiste}</h3>
-                  {r.statut && <span className={`rounded-[10px] border px-2 py-1 font-ui text-xs ${statusClass(r.statut)}`}>{r.statut}</span>}
-                </div>
-              </div>
-            </div>
-            {stats.length > 0 && (
-              <dl className="mt-5 grid grid-cols-2 gap-2 font-ui text-sm sm:grid-cols-3">
-                {stats.map(([k, v]) => (
-                  <div key={k} className="min-w-0 rounded-[10px] border border-border bg-muted/30 px-3 py-3">
-                    <dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">{k}</dt>
-                    <dd className="mt-2 break-words font-editorial text-xl text-foreground">{v}</dd>
-                  </div>
-                ))}
-              </dl>
-            )}
-            {(r.dernier_titre || r.style) && (
-              <div className="mt-5 grid gap-4 border-t border-border pt-5 sm:grid-cols-2">
-                {r.dernier_titre && <div><p className="font-ui text-xs uppercase tracking-[0.15em] text-muted-foreground">Dernier titre</p><p className="mt-1 font-ui text-sm text-foreground">{r.dernier_titre}</p></div>}
-                {r.style && <div><p className="font-ui text-xs uppercase tracking-[0.15em] text-muted-foreground">Style</p><p className="mt-1 font-ui text-sm text-foreground">{r.style}</p></div>}
-              </div>
-            )}
-            {facts.length > 0 && (
-              <div className="mt-5">
-                <p className="font-ui text-xs uppercase tracking-[0.15em] text-muted-foreground">Faits marquants</p>
-                <ul className="mt-2 flex flex-wrap gap-2">
-                  {facts.map((fact) => <li key={fact} className="rounded-[10px] border border-border bg-muted/30 px-3 py-1.5 font-ui text-xs text-foreground/90">{fact}</li>)}
-                </ul>
-              </div>
-            )}
-            {r.angle && <div className="mt-5"><p className="font-ui text-xs uppercase tracking-[0.15em] text-muted-foreground">Pourquoi SBR</p><p className="mt-2 font-ui text-sm leading-relaxed text-foreground/90">{r.angle}</p></div>}
-            {sbrHelp.length > 0 && (
-              <div className="mt-5">
-                <p className="font-ui text-xs uppercase tracking-[0.15em] text-muted-foreground">Comment SBR peut aider</p>
-                <ul className="mt-2 space-y-2 font-ui text-sm text-foreground/90">
-                  {sbrHelp.map((item) => <li key={item} className="flex gap-2 before:mt-[0.55em] before:h-1 before:w-1 before:shrink-0 before:rounded-full before:bg-primary">{item}</li>)}
-                </ul>
-              </div>
-            )}
-            {r.detecte_via && <p className="mt-4 font-ui text-xs text-muted-foreground">Détecté via {r.detecte_via}</p>}
-            {links.length > 0 && (
-              <div className="mt-5 flex flex-wrap gap-2 border-t border-border pt-5">
-                {links.map(({ key, label, Icon }) => (
-                  <a key={key} href={r[key]} target="_blank" rel="noopener noreferrer" aria-label={`${label} — ${r.artiste}`} title={label}
-                    className="inline-flex h-11 w-11 items-center justify-center rounded-[10px] border border-border text-muted-foreground hover:border-primary hover:text-primary">
-                    <Icon className="h-5 w-5" aria-hidden="true" />
-                  </a>
-                ))}
-              </div>
-            )}
+            <ArtistProfile r={r} />
           </div>
         </div>
       </article>
@@ -531,9 +432,21 @@ const SelectionPage = () => {
         <p className="mt-10 rounded-[10px] border border-destructive/50 p-4 font-ui text-sm">Impossible de charger la sélection pour le moment.</p>
       )}
       {voteError && <p role="alert" className="mt-6 font-ui text-sm text-destructive">{voteError}</p>}
-      {rows && (
+      {rows && !listMode && (
+        <SwipeFlow key={semaine} call={callSelection} token={token} selection={selection} bonus={bonus}
+          votedId={Object.keys(voted)[0] || null} initialSwipes={swipes} initialAvis={avisSaved} closed={closed}
+          onVoted={(id) => setVoted({ [id]: true })} onClosed={() => setClosesAt(new Date(0).toISOString())} onUnauthorized={logout} />
+      )}
+      {rows && listMode && (
         <>
-          <section className="mt-10 space-y-6">{selection.map((r) => renderCard(r, true))}</section>
+          <p className="mt-6 font-ui text-xs uppercase tracking-[0.2em] text-primary">Affichage en liste (admin)</p>
+          <section className="mt-6 space-y-6">{selection.map((r) => renderCard(r, true))}</section>
+          {bonus.length > 0 && (
+            <section className="mt-16 space-y-6">
+              <h2 className="font-editorial text-2xl md:text-3xl">Bonus</h2>
+              {bonus.map((r) => renderCard(r, false))}
+            </section>
+          )}
           {signed.length > 0 && (
             <section className="mt-16 space-y-6">
               <h2 className="font-editorial text-2xl md:text-3xl">Signé SBR</h2>

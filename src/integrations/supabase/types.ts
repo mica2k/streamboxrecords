@@ -543,6 +543,56 @@ export type Database = {
         }
         Relationships: []
       }
+      swipes: {
+        Row: {
+          artist_id: string
+          artiste: string | null
+          commentaire: string | null
+          created_at: string
+          direction: string
+          id: string
+          investisseur: string
+          investor_id: string
+          secondes_ecoutees: number
+          semaine: string
+          updated_at: string
+        }
+        Insert: {
+          artist_id: string
+          artiste?: string | null
+          commentaire?: string | null
+          created_at?: string
+          direction: string
+          id?: string
+          investisseur: string
+          investor_id: string
+          secondes_ecoutees?: number
+          semaine: string
+          updated_at?: string
+        }
+        Update: {
+          artist_id?: string
+          artiste?: string | null
+          commentaire?: string | null
+          created_at?: string
+          direction?: string
+          id?: string
+          investisseur?: string
+          investor_id?: string
+          secondes_ecoutees?: number
+          semaine?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "swipes_investor_id_fkey"
+            columns: ["investor_id"]
+            isOneToOne: false
+            referencedRelation: "investors"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       votes: {
         Row: {
           artist_id: string
