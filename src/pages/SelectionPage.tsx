@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ArrowLeft, Info } from 'lucide-react';
 import { ArtistProfile, Player, type Row } from '@/components/selection/ArtistProfile';
-import { SwipeFlow, type Swipe } from '@/components/selection/SwipeFlow';
+import { SwipeFlow, type Swipe, type Results } from '@/components/selection/SwipeFlow';
 
 export const TOKEN_KEY = 'sbr_session';
 const LEGACY = ['sbr_selection_token', 'sbr_selection_key', 'sbr_investor_name'];
@@ -56,6 +56,7 @@ const SelectionPage = () => {
   const [voteError, setVoteError] = useState<string | null>(null);
   const [counts, setCounts] = useState<Record<string, number>>({});
   const [swipes, setSwipes] = useState<Swipe[]>([]);
+  const [game, setGame] = useState<{ streak: number; matches: any[]; results: Results | null }>({ streak: 0, matches: [], results: null });
   const [flipped, setFlipped] = useState<Record<string, boolean>>({});
   const [avis, setAvis] = useState<Record<string, string>>({});
   const [avisSaved, setAvisSaved] = useState<Record<string, string>>({});
@@ -160,6 +161,7 @@ const SelectionPage = () => {
       setFollowed(Object.fromEntries(((res.data.followed || []) as string[]).map((id) => [id, true])));
       setCounts(res.data.counts || {});
       setSwipes(res.data.swipes || []);
+      setGame({ streak: res.data.streak || 0, matches: res.data.matches || [], results: res.data.results || null });
       setAvis(res.data.avis || {}); setAvisSaved(res.data.avis || {});
     });
   }, [token, logout, retry]);
@@ -421,7 +423,7 @@ const SelectionPage = () => {
           {closed ? 'Vote clôturé, résultats lundi' : <>Clôture dans <span className={remaining < 86400000 ? '' : 'text-primary'}>{fmtRemaining(remaining, true)}</span></>}
         </p>
       )}
-      {winner && (
+      {winner && listMode && (
         <p className="mt-6 rounded-[10px] border border-primary/40 bg-primary/10 px-4 py-3 font-ui text-sm">
           Gagnant de la semaine {winner.semaine} : <span className="font-semibold text-primary">{winner.artiste}</span> ({winner.votes} vote{winner.votes > 1 ? 's' : ''})
         </p>
@@ -434,7 +436,7 @@ const SelectionPage = () => {
       {voteError && <p role="alert" className="mt-6 font-ui text-sm text-destructive">{voteError}</p>}
       {rows && !listMode && (
         <SwipeFlow key={semaine} call={callSelection} token={token} selection={selection} bonus={bonus}
-          votedId={Object.keys(voted)[0] || null} initialSwipes={swipes} initialAvis={avisSaved} closed={closed}
+          votedId={Object.keys(voted)[0] || null} initialSwipes={swipes} initialAvis={avisSaved} closed={closed} streak={game.streak} matches={game.matches} results={game.results}
           onVoted={(id) => setVoted({ [id]: true })} onClosed={() => setClosesAt(new Date(0).toISOString())} onUnauthorized={logout} />
       )}
       {rows && listMode && (
