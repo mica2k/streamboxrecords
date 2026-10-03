@@ -5,7 +5,9 @@
 - [x] Ajouter les nouvelles données artistes au cache et à l’import Google Sheet.
 - [x] Recomposer le recto et le verso des cartes artistes.
 - [x] Rafraîchir les données et vérifier /selection sur mobile et ordinateur.
-- [x] Réduire l’écoute minimale du Swipe à 15 secondes.
+- [x] Réduire l’écoute minimale du Swipe à 10 secondes.
 - [x] Adapter la carte Swipe à toute la hauteur mobile disponible avec fiche défilable.
 - [x] Simplifier l’écran d’accueil et retirer les emojis des textes investisseurs.
 - [x] Précharger les images utilisées dans le récapitulatif.
+- [x] Remplacer le compteur de cartes par des barres de progression sur la photo.
+- [x] Ajouter une remise à zéro confirmée des swipes, avis et vote hebdomadaire.

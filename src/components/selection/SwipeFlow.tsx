@@ -29,7 +29,7 @@ export const Cover = ({ r, className = '', interactive = false }: { r: Row; clas
         : <span className="absolute inset-0 flex items-center justify-center font-editorial text-7xl text-primary-foreground/90">{initials(r.artiste || '')}</span>}
       <div className="absolute inset-0 bg-gradient-to-t from-background via-background/40 to-transparent" />
       {interactive && visuals.length > 1 && <>
-        <div className="absolute inset-x-3 top-3 z-10 flex gap-1" aria-label={`Visuel ${active + 1} sur ${visuals.length}`}>
+        <div className="absolute inset-x-3 top-7 z-10 flex gap-1" aria-label={`Visuel ${active + 1} sur ${visuals.length}`}>
           {visuals.map((_, i) => <span key={i} className={`h-1 flex-1 rounded-full ${i === active ? 'bg-foreground' : 'bg-foreground/35'}`} />)}
         </div>
         <button type="button" className="absolute inset-y-0 left-0 z-10 w-1/2 rounded-none" onClick={() => step(-1)} aria-label="Visuel précédent" />
