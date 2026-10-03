@@ -398,3 +398,6 @@ main:focus-visible {
 .animate-slide-up { animation: sbr-slide-up 0.25s ease-out; }
 @keyframes sbr-rain { 0% { transform: translateY(0) scale(0.6); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(110vh) scale(1); opacity: 0; } }
 .sbr-rain { animation-name: sbr-rain; animation-timing-function: cubic-bezier(.2,.6,.4,1); animation-fill-mode: both; }
+@keyframes sbr-panel-in { from { transform: translateX(100%); } to { transform: translateX(0); } }
+.sbr-panel-in { animation: sbr-panel-in 0.25s ease-out; }
+@media (prefers-reduced-motion: reduce) { .sbr-panel-in { animation: none; } }
