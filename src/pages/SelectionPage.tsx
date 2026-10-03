@@ -416,7 +416,7 @@ const SelectionPage = () => {
   }
 
   return shell(
-    <div className={`mx-auto w-full px-4 ${listMode ? "max-w-2xl py-10 md:py-16" : "max-w-[420px] py-4 lg:[&_.font-ui]:text-base lg:[&_h2]:text-[28px] lg:[&_h3]:text-[28px]"}`}>
+    <div className={`mx-auto w-full px-4 ${listMode ? "max-w-2xl py-10 md:py-16" : "max-w-[452px] py-4 lg:[&_*]:!text-base lg:[&_h2]:!text-[28px] lg:[&_h3]:!text-[28px]"}`}>
       <div className="flex items-center justify-between gap-4">
         <p className="font-ui text-xs uppercase tracking-[0.3em] text-muted-foreground">Streambox Records</p>
         {isAdmin && (
