@@ -401,6 +401,7 @@ export type Database = {
           spotify: string | null
           statut: string | null
           style: string | null
+          thumbnail_url: string | null
           tiktok: string | null
           type: string | null
           video: string | null
@@ -431,6 +432,7 @@ export type Database = {
           spotify?: string | null
           statut?: string | null
           style?: string | null
+          thumbnail_url?: string | null
           tiktok?: string | null
           type?: string | null
           video?: string | null
@@ -461,6 +463,7 @@ export type Database = {
           spotify?: string | null
           statut?: string | null
           style?: string | null
+          thumbnail_url?: string | null
           tiktok?: string | null
           type?: string | null
           video?: string | null
