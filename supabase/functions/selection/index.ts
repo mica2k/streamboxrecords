@@ -292,8 +292,6 @@ Deno.serve(async (req) => {
     const row = rows.find((r) => r.id === artistId && (r.type || '').toLowerCase() === 'selection')
     if (!row) return json({ error: 'invalid_artist' }, 400)
     if (Date.now() > new Date(closesAt((await getMetaFull(admin)).ouverte_le)).getTime()) return json({ error: 'closed' }, 403)
-    const { data: v } = await admin.from('votes').select('id').eq('semaine', row.semaine).eq('investor_id', me.id).limit(1)
-    if (!v?.length) return json({ error: 'vote_first' }, 403)
     if (!texte) await admin.from('avis').delete().eq('semaine', row.semaine).eq('investor_id', me.id).eq('artist_id', row.id)
     else {
       const { error } = await admin.from('avis').upsert({ semaine: row.semaine, investor_id: me.id, investisseur: me.nom, artist_id: row.id, artiste: row.artiste, texte, updated_at: new Date().toISOString() }, { onConflict: 'semaine,investor_id,artist_id' })
@@ -408,6 +406,8 @@ Deno.serve(async (req) => {
     if (Date.now() > new Date(closesAt((await getMetaFull(admin)).ouverte_le)).getTime()) return json({ error: 'closed' }, 403)
     if (action === 'unswipe') {
       await admin.from('swipes').delete().eq('semaine', row.semaine).eq('investor_id', me.id).eq('artist_id', row.id)
+      await postSheet({ type: 'swipe', semaine: row.semaine, id: row.id, artiste: row.artiste, investisseur: me.nom, email: me.email,
+        direction: 'annule', secondes: 0, secondes_ecoutees: 0, commentaire: '', categorie: row.type })
       return json({ ok: true })
     }
     const direction = body?.direction === 'droite' ? 'droite' : body?.direction === 'gauche' ? 'gauche' : ''
@@ -428,7 +428,7 @@ Deno.serve(async (req) => {
       await admin.from('avis').upsert({ semaine: row.semaine, investor_id: me.id, investisseur: me.nom, artist_id: row.id, artiste: row.artiste, texte: commentaire, updated_at: new Date().toISOString() }, { onConflict: 'semaine,investor_id,artist_id' })
     }
     await postSheet({ type: 'swipe', semaine: row.semaine, id: row.id, artiste: row.artiste, investisseur: me.nom, email: me.email,
-      direction, secondes_ecoutees: secondes, commentaire, categorie: row.type })
+      direction, secondes, secondes_ecoutees: secondes, commentaire, categorie: row.type })
     return json({ ok: true })
   }
 
@@ -483,28 +483,9 @@ Deno.serve(async (req) => {
       })
       if (mailErr) console.error('vote email failed', mailErr)
 
-      const sheetUrl = Deno.env.get('VOTES_SHEET_URL')
-      if (sheetUrl) {
-        try {
-          const sheetRes = await fetch(sheetUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            redirect: 'follow',
-            body: JSON.stringify({
-              secret: 'sbrVote-7Qm2x9',
-              type: 'vote',
-              semaine: row.semaine,
-              id: row.id,
-              artiste: row.artiste,
-              investisseur: voter,
-              email: investor?.email ?? null,
-            }),
-          })
-          if (!sheetRes.ok) console.error('vote sheet webhook failed', sheetRes.status, await sheetRes.text())
-        } catch (e) {
-          console.error('vote sheet webhook error', e)
-        }
-      }
+      const { data: sw } = await admin.from('swipes').select('secondes_ecoutees').eq('semaine', row.semaine).eq('investor_id', me.id).eq('artist_id', row.id).maybeSingle()
+      await postSheet({ type: 'vote', semaine: row.semaine, id: row.id, artiste: row.artiste, investisseur: voter, email: investor?.email ?? null,
+        secondes: sw?.secondes_ecoutees ?? 0, precedent: replaced?.previous_artist_id ?? null })
     }
     return json({ ok: true, changed, previous: replaced?.previous_artist_id ?? null })
   }
