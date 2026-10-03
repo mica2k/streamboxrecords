@@ -95,6 +95,36 @@ function postSheet(payload: Record<string, unknown>) {
   try { (globalThis as any).EdgeRuntime?.waitUntil(task) } catch { /* noop */ }
   return Promise.resolve()
 }
+const prevWeek = (semaine: string) => {
+  const m = semaine.match(/^(.*?)(\d+)$/)
+  if (!m || Number(m[2]) <= 1) return null
+  return m[1] + String(Number(m[2]) - 1).padStart(m[2].length, '0')
+}
+// Weekly group stats: stars = signing votes, hearts = right swipes; a "match" is liked (heart or star) by 4+ investors.
+async function weekStats(admin: any, semaine: string, meId: string) {
+  const [{ data: vs }, { data: sw }] = await Promise.all([
+    admin.from('votes').select('artist_id, artiste, investor_id').eq('semaine', semaine),
+    admin.from('swipes').select('artist_id, artiste, investor_id').eq('semaine', semaine).eq('direction', 'droite'),
+  ])
+  const by = new Map<string, { artist_id: string; artiste: string; stars: number; hearts: number; fans: Set<string> }>()
+  const get = (id: string, name: string) => { let c = by.get(id); if (!c) { c = { artist_id: id, artiste: name || id, stars: 0, hearts: 0, fans: new Set() }; by.set(id, c) } return c }
+  let myStar: string | null = null
+  for (const v of vs || []) { const c = get(v.artist_id, v.artiste); c.stars++; c.fans.add(v.investor_id); if (v.investor_id === meId) myStar = v.artist_id }
+  for (const h of sw || []) { const c = get(h.artist_id, h.artiste); c.hearts++; c.fans.add(h.investor_id) }
+  let winner: { artist_id: string; artiste: string; stars: number } | null = null
+  for (const c of by.values()) if (c.stars > 0 && (!winner || c.stars > winner.stars)) winner = { artist_id: c.artist_id, artiste: c.artiste, stars: c.stars }
+  const matches = [...by.values()].filter((c) => c.fans.size >= 4).map(({ artist_id, artiste, stars, hearts }) => ({ artist_id, artiste, stars, hearts }))
+    .sort((a, b) => b.stars - a.stars || b.hearts - a.hearts)
+  return { semaine, winner, matches, myStar }
+}
+async function myStreak(admin: any, meId: string, semaine: string) {
+  const { data } = await admin.from('votes').select('semaine').eq('investor_id', meId)
+  const weeks = new Set((data || []).map((v: { semaine: string }) => v.semaine))
+  let w: string | null = weeks.has(semaine) ? semaine : prevWeek(semaine)
+  let n = 0
+  while (w && weeks.has(w)) { n++; w = prevWeek(w) }
+  return n
+}
 async function postSheetNow(payload: Record<string, unknown>) {
   const sheetUrl = Deno.env.get('VOTES_SHEET_URL')
   if (!sheetUrl) return
@@ -356,7 +386,15 @@ Deno.serve(async (req) => {
       }
       // Live totals stay private to the admin. Investors receive them only once voting is closed.
       if (Date.now() <= new Date(closes).getTime()) for (const k of Object.keys(counts)) delete counts[k]
-      return json({ investor: me.nom, isAdmin, rows, voted, followed, swipes, counts, avis: myAvis, winner: await loadWinner(admin, semaine), closesAt: closes })
+      const isClosed = Date.now() > new Date(closes).getTime()
+      const prev = semaine ? prevWeek(semaine) : null
+      const [current, results, streak] = await Promise.all([
+        semaine && isClosed ? weekStats(admin, semaine, me.id) : null,
+        prev ? weekStats(admin, prev, me.id) : null,
+        semaine ? myStreak(admin, me.id, semaine) : 0,
+      ])
+      return json({ investor: me.nom, isAdmin, rows, voted, followed, swipes, streak,
+        matches: current?.matches || [], results: results?.winner ? results : null, counts, avis: myAvis, winner: await loadWinner(admin, semaine), closesAt: closes })
     } catch {
       return json({ error: 'sheet_unavailable', investor: me.nom, isAdmin }, 502)
     }
