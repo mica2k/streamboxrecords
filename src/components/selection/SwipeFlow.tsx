@@ -8,6 +8,7 @@ export type Swipe = { artist_id: string; artiste?: string; direction: 'droite' |
 type CallFn = (payload: Record<string, unknown>) => Promise<{ ok: boolean; status: number; data: any }>;
 
 const LOCK_SECONDS = 20;
+const HINT_KEY = 'sbr_swipe_hint_seen';
 const THRESHOLD = 110;
 
 /** Server-cached cover first, followed by optional Sheet photos/video. */
@@ -78,7 +79,7 @@ const SwipeCard = ({ row, next, disabled, canUndo, initialComment, allowStar, st
   const decide = (dir: Dir) => {
     if (disabled) return;
     if (!unlocked) { bump(); return; }
-    try { navigator.vibrate?.(dir === 'star' ? [20, 40, 20] : 15); } catch { /* noop */ }
+    try { navigator.vibrate?.(dir === 'star' ? [20, 40, 20] : 15); localStorage.setItem(HINT_KEY, '1'); } catch { /* noop */ }
     setExit(dir);
     setTimeout(() => onDecide(dir, Math.round(elapsed), comment), dir === 'star' ? 420 : 260);
   };
@@ -115,22 +116,24 @@ const SwipeCard = ({ row, next, disabled, canUndo, initialComment, allowStar, st
   const likeOpacity = Math.max(0, Math.min(1, dx / THRESHOLD));
   const passOpacity = Math.max(0, Math.min(1, -dx / THRESHOLD));
   const progress = Math.min(1, elapsed / LOCK_SECONDS);
-  const R = 20, C = 2 * Math.PI * R;
   const remaining = Math.max(0, Math.ceil(LOCK_SECONDS - elapsed));
 
   const links = LINKS.filter((l) => /^https?:\/\//.test(row[l.key] || ''));
   const stats = [
     ['Auditeurs Spotify', formatCompact(row.auditeurs_spotify || '')],
     ['Abonnés Instagram', formatCompact(row.abonnes_instagram || '')],
-    ['Score SBR', row.score ? `${row.score}/100 · potentiel selon notre radar` : ''],
+    ['Score SBR', row.score ? `${row.score}/100` : ''],
   ].filter(([, v]) => v);
   const facts = (row.faits_marquants || '').split('·').map((f) => f.trim()).filter(Boolean);
   const help = (row.sbr_aide || '').split('·').map((f) => f.trim()).filter(Boolean);
-  const cardH = 'h-[calc(100svh-120px)] min-h-[560px] max-h-[860px]';
+  const km = row.ville ? distanceFromStudio(row.ville) : undefined;
+  const distance = km === undefined ? null : km >= 2 ? `📍 à environ ${km} km du studio` : '📍 Bruxelles';
+  const [showHint] = useState(() => !localStorage.getItem(HINT_KEY));
+  const cardH = 'h-[calc(100svh-250px)] min-h-[480px] max-h-[760px]';
 
   return (
+    <div className="relative">
     <div className={`relative ${cardH}`}>
-      {/* Next card peeking behind */}
       {next && (
         <div className="absolute inset-x-3 top-3 bottom-0 translate-y-3 overflow-hidden rounded-[18px] border border-border bg-card opacity-70 shadow-xl" aria-hidden="true">
           <Cover r={next} className="h-[46%]" />
@@ -142,41 +145,29 @@ const SwipeCard = ({ row, next, disabled, canUndo, initialComment, allowStar, st
         onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}
         aria-label={row.artiste}
       >
-        <div className="flex-1 overflow-y-auto overscroll-contain pb-28">
+        <div className="flex-1 overflow-y-auto overscroll-contain pb-6">
           <div className="relative">
-            <Cover r={row} interactive className="aspect-[4/5] max-h-[52svh] w-full" />
-            <div className="absolute inset-x-0 bottom-0 p-5">
+            <Cover r={row} interactive className="aspect-[4/5] max-h-[46svh] w-full" />
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 p-5">
               {row.statut && <span className={`mb-2 inline-block rounded-[10px] border px-2 py-1 font-ui text-xs backdrop-blur-sm ${statusClass(row.statut)}`}>{statusLabel(row.statut)}</span>}
               <h2 className="break-words font-editorial text-4xl leading-none text-foreground">{row.artiste}</h2>
               <p className="mt-2 font-ui text-sm text-foreground/80">{[row.genre, row.ville].filter(Boolean).join(' · ')}</p>
-              {row.ville && distanceFromStudio(row.ville) !== undefined && <p className="mt-2 font-ui text-xs text-foreground/70">📍 à environ {distanceFromStudio(row.ville)} km du studio</p>}
+              {distance && <p className="mt-1 font-ui text-xs text-foreground/70">{distance}</p>}
             </div>
           </div>
 
-          <div className="flex items-center gap-3 px-4 pt-4">
-            <div className="min-w-0 flex-1"><Player url={row.embed_url} autoplay /></div>
-            <div className="relative h-12 w-12 shrink-0" title={unlocked ? 'Libéré' : `Encore ${remaining} s`}>
-              <svg viewBox="0 0 48 48" className="absolute inset-0 -rotate-90" aria-hidden="true">
-                <circle cx="24" cy="24" r={R} fill="none" stroke="hsl(var(--border))" strokeWidth="3" />
-                <circle cx="24" cy="24" r={R} fill="none" stroke="hsl(var(--primary))" strokeWidth="3" strokeLinecap="round"
-                  strokeDasharray={C} strokeDashoffset={C * (1 - progress)} style={{ transition: 'stroke-dashoffset 250ms linear' }} />
-              </svg>
-              <span className={`absolute inset-0 flex items-center justify-center ${unlocked ? 'text-primary' : 'text-foreground'}`}>
-                {unlocked ? <Check className="h-5 w-5" aria-hidden="true" /> : <Play className="h-5 w-5" aria-hidden="true" />}
-              </span>
+          <div className="px-3 pt-3"><Player url={row.embed_url} autoplay /></div>
+          <div className="px-3 pt-3">
+            <div className="h-1 w-full overflow-hidden rounded-full bg-border" role="progressbar" aria-valuemin={0} aria-valuemax={LOCK_SECONDS} aria-valuenow={Math.min(LOCK_SECONDS, Math.round(elapsed))} aria-label="Temps d'écoute">
+              <div className="h-full rounded-full bg-primary" style={{ width: `${progress * 100}%`, transition: 'width 250ms linear' }} />
             </div>
+            <p className={`mt-2 font-ui text-xs ${unlocked ? 'text-primary' : 'text-muted-foreground'}`} aria-live="polite">
+              {unlocked ? '✓ Tu peux voter' : `Écoute encore ${remaining} s…`}
+            </p>
           </div>
-          <p className="px-4 pt-2 font-ui text-xs text-muted-foreground" aria-live="polite">
-            {unlocked ? (allowStar ? 'Glisse à droite pour suivre, à gauche pour passer, ⭐ si tu le signerais.' : 'Glisse à droite pour suivre, à gauche pour passer.') : `Écoute encore ${remaining} s avant de voter`}
-          </p>
           {comment && <p className="px-4 pt-2 font-ui text-xs text-primary">💬 {comment}</p>}
 
-          <div className="space-y-6 px-4 pt-6">
-            {(row.dernier_titre || facts.length > 0 || help.length > 0) && <div className="space-y-3">
-              {row.dernier_titre && <div className="rounded-[10px] border border-border bg-muted/25 p-4"><p className={label}>À écouter en premier</p><p className="mt-2 font-editorial text-lg">{row.dernier_titre}</p></div>}
-              {facts.length > 0 && <div className="rounded-[10px] border border-border bg-muted/25 p-4"><p className={label}>Pourquoi maintenant</p><p className="mt-2 font-ui text-sm leading-relaxed">{facts.join(' · ')}</p></div>}
-              {help.length > 0 && <div className="rounded-[10px] border border-border bg-muted/25 p-4"><p className={label}>Ce que SBR peut lui apporter</p><p className="mt-2 font-ui text-sm leading-relaxed">{help.join(' · ')}</p></div>}
-            </div>}
+          <div className="space-y-6 px-4 pt-5">
             {stats.length > 0 && (
               <dl className="grid grid-cols-3 gap-2">
                 {stats.map(([k, v]) => (
@@ -187,12 +178,9 @@ const SwipeCard = ({ row, next, disabled, canUndo, initialComment, allowStar, st
                 ))}
               </dl>
             )}
-            {(row.dernier_titre || row.style) && (
-              <div className="grid grid-cols-2 gap-4">
-                {row.dernier_titre && <div><p className={label}>Dernier titre</p><p className="mt-1 font-ui text-sm text-foreground">{row.dernier_titre}</p></div>}
-                {row.style && <div><p className={label}>Style</p><p className="mt-1 font-ui text-sm text-foreground">{row.style}</p></div>}
-              </div>
-            )}
+            {row.score && <p className="-mt-4 font-ui text-xs text-muted-foreground">Score : potentiel selon notre radar</p>}
+            {row.dernier_titre && <div className="rounded-[10px] border border-border bg-muted/25 p-4"><p className={label}>À écouter en premier</p><p className="mt-2 font-editorial text-lg">{row.dernier_titre}</p></div>}
+            {row.style && <div><p className={label}>Style</p><p className="mt-1 font-ui text-sm text-foreground">{row.style}</p></div>}
             {facts.length > 0 && (
               <div><p className={label}>Faits marquants</p>
                 <ul className="mt-2 flex flex-wrap gap-2">{facts.map((f) => <li key={f} className="rounded-[10px] border border-border bg-muted/30 px-3 py-1.5 font-ui text-xs text-foreground/90">{f}</li>)}</ul>
@@ -218,48 +206,52 @@ const SwipeCard = ({ row, next, disabled, canUndo, initialComment, allowStar, st
           </div>
         </div>
 
-        {/* Gesture badges */}
         <span className="pointer-events-none absolute left-5 top-8 -rotate-12 rounded-[10px] border-[3px] border-primary px-3 py-1 font-ui text-2xl font-bold tracking-[0.2em] text-primary" style={{ opacity: likeOpacity }}>J'AIME</span>
         <span className="pointer-events-none absolute right-5 top-8 rotate-12 rounded-[10px] border-[3px] border-muted-foreground px-3 py-1 font-ui text-2xl font-bold tracking-[0.2em] text-muted-foreground" style={{ opacity: passOpacity }}>PASSER</span>
+      </article>
+    </div>
 
-        {/* Fixed action bar */}
-        <div className="absolute inset-x-0 bottom-0 z-10 flex items-center justify-center gap-3 bg-gradient-to-t from-card via-card/95 to-transparent pb-5 pt-8">
-          <Button type="button" variant="ghost" size="icon" className="h-10 w-10 rounded-full text-muted-foreground" disabled={!canUndo || disabled} onClick={onUndo} aria-label="Revenir à la carte précédente" title="Annuler">
-            <RotateCcw aria-hidden="true" />
-          </Button>
-          <button type="button" disabled={disabled || !unlocked} onClick={() => decide('gauche')} aria-label="Passer"
-            className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-muted-foreground/60 bg-background text-muted-foreground shadow-lg transition-transform active:scale-90 disabled:opacity-35">
-            <X className="h-8 w-8" aria-hidden="true" />
-          </button>
-          <button type="button" disabled={disabled || !unlocked || !allowStar} onClick={() => decide('star')} aria-label={starred ? 'Mon choix de la semaine' : 'Je le signerais (super like)'} title={starred ? 'Ton choix actuel' : 'Je le signerais'}
-            className={`flex h-20 w-20 items-center justify-center rounded-full border-2 border-primary text-primary shadow-[0_0_30px_-6px_hsl(var(--primary)/0.7)] transition-transform active:scale-90 disabled:opacity-35 ${starred ? 'bg-primary/25 ring-2 ring-primary/40' : 'bg-background'}`}>
-            <Star className="h-10 w-10 fill-current" aria-hidden="true" />
-          </button>
-          <button type="button" disabled={disabled || !unlocked} onClick={() => decide('droite')} aria-label="J'aime"
-            className="flex h-16 w-16 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition-transform active:scale-90 disabled:opacity-35">
-            <Heart className="h-8 w-8 fill-current" aria-hidden="true" />
-          </button>
-          <button type="button" disabled={disabled || !unlocked} onClick={() => { setDraft(comment); setCommenting(true); }} aria-label="Commenter"
-            className="flex h-12 w-12 items-center justify-center rounded-full border-2 border-primary/50 bg-background text-primary/80 shadow-lg transition-transform active:scale-90 disabled:opacity-35">
-            <MessageCircle className="h-5 w-5" aria-hidden="true" />
-          </button>
-        </div>
+      {showHint && unlocked && (
+        <p className="mt-3 text-center font-ui text-xs text-muted-foreground">
+          {allowStar ? 'Glisse à droite pour aimer, à gauche pour passer, ⭐ si tu le signerais.' : 'Glisse à droite pour aimer, à gauche pour passer.'}
+        </p>
+      )}
 
-        {commenting && (
-          <div className="absolute inset-0 z-20 flex flex-col justify-end bg-background/70 backdrop-blur-sm" onClick={() => setCommenting(false)}>
-            <div className="animate-slide-up rounded-t-[18px] border-t border-border bg-card p-5" onClick={(e) => e.stopPropagation()}>
-              <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-muted-foreground/40" />
-              <label htmlFor={`c-${row.id}`} className="font-editorial text-2xl text-foreground">Ton avis sur {row.artiste}</label>
-              <textarea id={`c-${row.id}`} autoFocus rows={4} maxLength={2000} value={draft} onChange={(e) => setDraft(e.target.value)}
-                className="mt-4 w-full resize-none rounded-[10px] border border-input bg-background p-3 font-ui text-sm text-foreground" />
-              <div className="mt-3 flex gap-2">
-                <Button variant="outline" className="h-12 flex-1 rounded-[10px]" onClick={() => setCommenting(false)}>Annuler</Button>
-                <Button className="h-12 flex-1 rounded-[10px]" onClick={() => { setComment(draft.trim()); setCommenting(false); }}>Enregistrer</Button>
-              </div>
+      <div className="mt-3 flex items-center justify-center gap-3">
+        <Button type="button" variant="ghost" size="icon" className="h-9 w-9 rounded-full text-muted-foreground" disabled={!canUndo || disabled} onClick={onUndo} aria-label="Revenir à la carte précédente" title="Annuler">
+          <RotateCcw className="h-4 w-4" aria-hidden="true" />
+        </Button>
+        <button type="button" disabled={disabled || !unlocked} onClick={() => decide('gauche')} aria-label="Passer"
+          className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-muted-foreground/60 bg-background text-muted-foreground shadow-lg transition-all active:scale-90 disabled:opacity-30">
+          <X className="h-7 w-7" aria-hidden="true" />
+        </button>
+        <button type="button" disabled={disabled || !unlocked || !allowStar} onClick={() => decide('star')} aria-label={starred ? 'Mon choix de la semaine' : 'Je le signerais (super like)'}
+          className={`flex h-[72px] w-[72px] items-center justify-center rounded-full border-2 border-primary text-primary transition-all active:scale-90 disabled:opacity-30 ${unlocked ? 'shadow-[0_0_30px_-6px_hsl(var(--primary)/0.7)]' : ''} ${starred ? 'bg-primary/25 ring-2 ring-primary/40' : 'bg-background'}`}>
+          <Star className="h-9 w-9 fill-current" aria-hidden="true" />
+        </button>
+        <button type="button" disabled={disabled || !unlocked} onClick={() => decide('droite')} aria-label="J'aime"
+          className="flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition-all active:scale-90 disabled:opacity-30">
+          <Heart className="h-7 w-7 fill-current" aria-hidden="true" />
+        </button>
+        <button type="button" disabled={disabled || !unlocked} onClick={() => { setDraft(comment); setCommenting(true); }} aria-label="Commenter"
+          className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-primary/50 bg-background text-primary/80 shadow-lg transition-all active:scale-90 disabled:opacity-30">
+          <MessageCircle className="h-5 w-5" aria-hidden="true" />
+        </button>
+      </div>
+
+      {commenting && createPortal(
+        <div className="fixed inset-0 z-[55] flex flex-col justify-end bg-background/70 backdrop-blur-sm" onClick={() => setCommenting(false)}>
+          <div className="animate-slide-up mx-auto w-full max-w-[452px] rounded-t-[18px] border-t border-border bg-card p-5" onClick={(e) => e.stopPropagation()}>
+            <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-muted-foreground/40" />
+            <label htmlFor={`c-${row.id}`} className="font-editorial text-2xl text-foreground">Ton avis sur {row.artiste}</label>
+            <textarea id={`c-${row.id}`} autoFocus rows={4} maxLength={2000} value={draft} onChange={(e) => setDraft(e.target.value)}
+              className="mt-4 w-full resize-none rounded-[10px] border border-input bg-background p-3 font-ui text-sm text-foreground" />
+            <div className="mt-3 flex gap-2">
+              <Button variant="outline" className="h-12 flex-1 rounded-[10px]" onClick={() => setCommenting(false)}>Annuler</Button>
+              <Button className="h-12 flex-1 rounded-[10px]" onClick={() => { setComment(draft.trim()); setCommenting(false); }}>Enregistrer</Button>
             </div>
           </div>
-        )}
-      </article>
+        </div>, document.body)}
     </div>
   );
 };
