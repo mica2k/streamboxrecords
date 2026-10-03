@@ -6,6 +6,37 @@ const COLS = [
   'faits_marquants', 'detecte_via', 'sbr_aide', 'image', 'photo', 'video',
 ]
 
+const thumbnailMemory = new Map<string, string>()
+
+function youtubeThumbnail(...urls: string[]) {
+  for (const url of urls) {
+    const id = url.match(/(?:youtube\.com\/(?:embed\/|watch\?(?:.*&)?v=|shorts\/)|youtu\.be\/)([\w-]{11})/)?.[1]
+    if (id) return `https://img.youtube.com/vi/${id}/hqdefault.jpg`
+  }
+  return ''
+}
+
+async function resolveThumbnail(row: Record<string, string>) {
+  const spotify = row.spotify?.trim() || ''
+  if (spotify) {
+    const cached = thumbnailMemory.get(spotify)
+    if (cached !== undefined) return cached || youtubeThumbnail(row.youtube, row.embed_url, row.lien_ecoute)
+    try {
+      const res = await fetch(`https://open.spotify.com/oembed?url=${encodeURIComponent(spotify)}`, {
+        redirect: 'follow', signal: AbortSignal.timeout(5000),
+      })
+      const data = res.ok ? await res.json() : null
+      const thumbnail = typeof data?.thumbnail_url === 'string' && /^https:\/\//.test(data.thumbnail_url) ? data.thumbnail_url : ''
+      thumbnailMemory.set(spotify, thumbnail)
+      if (thumbnail) return thumbnail
+    } catch (error) {
+      console.error('spotify oembed thumbnail failed', { artiste: row.artiste, error: String(error) })
+      thumbnailMemory.set(spotify, '')
+    }
+  }
+  return youtubeThumbnail(row.youtube, row.embed_url, row.lien_ecoute)
+}
+
 export function parseCsv(text: string): string[][] {
   const rows: string[][] = []
   let row: string[] = [], field = '', q = false
@@ -67,6 +98,8 @@ async function fetchSheet(): Promise<Record<string, string>[]> {
 export async function refreshSelection(admin: any): Promise<{ ok: boolean; count?: number; error?: string }> {
   try {
     const rows = await fetchSheet()
+    const thumbnails = await Promise.all(rows.map(resolveThumbnail))
+    rows.forEach((row, index) => { row.thumbnail_url = thumbnails[index] || '' })
     const { error } = await admin.rpc('replace_selection', { _rows: rows })
     if (error) { console.error('replace_selection failed', error); return { ok: false, error: 'db' } }
     return { ok: true, count: rows.length }
