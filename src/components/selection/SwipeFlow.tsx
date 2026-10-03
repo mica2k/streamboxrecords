@@ -66,7 +66,8 @@ const SwipeCard = ({ row, next, disabled, canUndo, initialComment, allowStar, st
   const [draft, setDraft] = useState(initialComment);
   const [shake, setShake] = useState(false);
   const start = useRef<{ x: number; y: number; id: number; horizontal: boolean | null } | null>(null);
-  const unlocked = elapsed >= LOCK_SECONDS;
+  // Bonus cards (no star) can be swiped immediately.
+  const unlocked = !allowStar || elapsed >= LOCK_SECONDS;
 
   useEffect(() => {
     const t0 = Date.now();
@@ -157,14 +158,14 @@ const SwipeCard = ({ row, next, disabled, canUndo, initialComment, allowStar, st
           </div>
 
           <div className="px-3 pt-3"><Player url={row.embed_url} autoplay /></div>
-          <div className="px-3 pt-3">
+          {allowStar && <div className="px-3 pt-3">
             <div className="h-1 w-full overflow-hidden rounded-full bg-border" role="progressbar" aria-valuemin={0} aria-valuemax={LOCK_SECONDS} aria-valuenow={Math.min(LOCK_SECONDS, Math.round(elapsed))} aria-label="Temps d'écoute">
               <div className="h-full rounded-full bg-primary" style={{ width: `${progress * 100}%`, transition: 'width 250ms linear' }} />
             </div>
             <p className={`mt-2 font-ui text-xs ${unlocked ? 'text-primary' : 'text-muted-foreground'}`} aria-live="polite">
               {unlocked ? '✓ Tu peux voter' : `Écoute encore ${remaining} s…`}
             </p>
-          </div>
+          </div>}
           {comment && <p className="px-4 pt-2 font-ui text-xs text-primary">💬 {comment}</p>}
 
           <div className="space-y-6 px-4 pt-5">
@@ -258,7 +259,7 @@ const SwipeCard = ({ row, next, disabled, canUndo, initialComment, allowStar, st
 
 type Match = { artist_id: string; artiste: string; stars: number; hearts: number };
 export type Results = { semaine: string; winner: { artist_id: string; artiste: string; stars: number } | null; matches: Match[]; myStar: string | null };
-type Phase = 'results' | 'main' | 'reminder' | 'bonus' | 'recap';
+type Phase = 'results' | 'main' | 'reminder' | 'bonusIntro' | 'bonus' | 'recap';
 
 /** Short-lived golden star rain / confetti overlay. */
 const StarRain = ({ burst }: { burst: number }) => {
@@ -342,7 +343,7 @@ export const SwipeFlow = ({ call, token, selection, bonus, votedId, initialSwipe
   const afterDeck = (p: 'main' | 'bonus', starred: boolean) => {
     if (p === 'main') {
       if (!votedId && !starred) setPhase('reminder');
-      else if (bonus.length) { setPhase('bonus'); setIndex(0); }
+      else if (bonus.length) setPhase('bonusIntro');
       else setPhase('recap');
     } else setPhase('recap');
   };
@@ -466,11 +467,33 @@ export const SwipeFlow = ({ call, token, selection, bonus, votedId, initialSwipe
         {intro}
         <StarRain burst={burst} />
         {top}
-        <p className="mb-3 text-center font-ui text-xs uppercase tracking-[0.25em] text-muted-foreground">{phase === 'bonus' ? `Bonus ${index + 1}/${deck.length}` : `${index + 1}/${deck.length}`}</p>
+        <div className="relative mb-3 flex items-center justify-center">
+          <p className="font-ui text-xs uppercase tracking-[0.25em] text-muted-foreground">{phase === 'bonus' ? `Bonus ${index + 1}/${deck.length}` : `${index + 1}/${deck.length}`}</p>
+          {phase === 'bonus' && (
+            <button type="button" onClick={() => setPhase('recap')} className="absolute right-0 font-ui text-xs text-muted-foreground underline underline-offset-4 hover:text-primary">
+              Passer les bonus
+            </button>
+          )}
+        </div>
         <SwipeCard key={`${phase}-${row.id}`} row={row} next={deck[index + 1]} allowStar={phase === 'main'} starred={votedId === row.id}
           disabled={closed} canUndo={history.length > 0} initialComment={swipes[row.id]?.commentaire || initialAvis[row.id] || ''}
           onDecide={(d, s, c) => onDecide(row, d, s, c)} onUndo={undo} />
         {errorEl}
+      </section>
+    );
+  }
+
+  if (phase === 'bonusIntro') {
+    return (
+      <section className="mt-16 animate-fade-in text-center">
+        {intro}
+        <p className="font-ui text-xs uppercase tracking-[0.25em] text-primary">Sélection terminée ✓</p>
+        <h2 className="mt-4 font-editorial text-3xl">Envie de découvrir {bonus.length} talent{bonus.length > 1 ? 's' : ''} bonus ?</h2>
+        <p className="mt-3 font-ui text-sm text-muted-foreground">Pas d'écoute obligatoire : swipe dès que tu veux.</p>
+        <div className="mt-8 flex flex-col gap-3">
+          <Button className="h-14 rounded-[10px] text-base" onClick={() => { setPhase('bonus'); setIndex(0); }}>Découvrir les bonus</Button>
+          <button type="button" className="py-2 font-ui text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground" onClick={() => setPhase('recap')}>Passer</button>
+        </div>
       </section>
     );
   }
@@ -483,7 +506,7 @@ export const SwipeFlow = ({ call, token, selection, bonus, votedId, initialSwipe
         <p className="mt-3 font-ui text-sm text-muted-foreground">C'est ton vote : l'artiste que tu signerais. Tu peux le donner depuis ton récap.</p>
         <div className="mt-8 flex flex-col gap-3">
           <Button className="h-12 rounded-[10px]" onClick={() => setPhase('recap')}>Choisir mon ⭐</Button>
-          {bonus.length > 0 && <Button variant="outline" className="h-12 rounded-[10px]" onClick={() => { setPhase('bonus'); setIndex(0); }}>Plus tard, voir le bonus</Button>}
+          {bonus.length > 0 && <Button variant="outline" className="h-12 rounded-[10px]" onClick={() => setPhase('bonusIntro')}>Plus tard, voir les bonus</Button>}
         </div>
       </section>
     );
@@ -494,7 +517,8 @@ export const SwipeFlow = ({ call, token, selection, bonus, votedId, initialSwipe
   const starRow = all.find((r) => r.id === votedId);
   const liked = all.filter((r) => r.id !== votedId && swipes[r.id]?.direction === 'droite');
   const passed = all.filter((r) => r.id !== votedId && swipes[r.id]?.direction === 'gauche');
-  const unseen = all.filter((r) => r.id !== votedId && !swipes[r.id]);
+  // Unseen bonus artists are neither liked nor passed: they stay out of the recap.
+  const unseen = selection.filter((r) => r.id !== votedId && !swipes[r.id]);
   const groups = [
     { title: '♥ Aimés', items: liked },
     { title: '✕ Passés', items: passed },
