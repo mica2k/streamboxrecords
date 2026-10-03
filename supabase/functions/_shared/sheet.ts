@@ -3,7 +3,7 @@ const COLS = [
   'semaine', 'rang', 'type', 'id', 'artiste', 'genre', 'ville', 'score', 'angle',
   'lien_ecoute', 'embed_url', 'spotify', 'apple_music', 'instagram', 'youtube', 'tiktok',
   'auditeurs_spotify', 'abonnes_instagram', 'dernier_titre', 'style', 'statut',
-  'faits_marquants', 'detecte_via', 'sbr_aide',
+  'faits_marquants', 'detecte_via', 'sbr_aide', 'image', 'photo', 'video',
 ]
 
 export function parseCsv(text: string): string[][] {

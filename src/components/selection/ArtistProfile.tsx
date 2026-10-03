@@ -27,6 +27,14 @@ export const statusClass = (status: string) => {
   return 'border-border bg-muted/40 text-muted-foreground';
 };
 
+export const statusLabel = (status: string) => {
+  const normalized = status.trim().toLocaleLowerCase('fr');
+  if (normalized.includes('libre')) return 'Sans label · signable';
+  if (normalized.includes('à vérifier') || normalized.includes('a verifier')) return 'Label possible · on vérifie';
+  if (normalized.includes('signé sbr') || normalized.includes('signe sbr')) return 'Signé SBR';
+  return status;
+};
+
 const withAutoplay = (url: string) => {
   try {
     const u = new URL(url);
