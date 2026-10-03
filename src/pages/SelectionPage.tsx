@@ -435,7 +435,7 @@ const SelectionPage = () => {
         <span className="font-editorial text-base tracking-[0.2em] text-foreground">SBR</span>
         {remaining !== null && (
           <span className={`font-ui text-sm tabular-nums ${closed ? 'text-muted-foreground' : remaining < 86400000 ? 'text-destructive' : 'text-foreground/85'}`} aria-label="Temps avant clôture des votes">
-            {closed ? 'Votes clos' : `⏳ ${compact(remaining)}`}
+            {closed ? 'Votes clos' : compact(remaining)}
           </span>
         )}
         <Button variant="ghost" size="icon" className="h-10 w-10 rounded-full" onClick={() => setMenuOpen(true)} aria-label="Ouvrir le menu" aria-expanded={panelOpen}>
@@ -488,8 +488,8 @@ const SelectionPage = () => {
         <aside role="dialog" aria-label="Menu" className="sbr-panel-in absolute inset-y-0 right-0 flex w-[86%] max-w-[360px] flex-col overflow-y-auto border-l border-border bg-card p-5" onClick={(e) => e.stopPropagation()}>
           <div className="flex items-start justify-between gap-3">
             <div>
-              <p className="font-editorial text-2xl">Bonjour {prenom} 👋</p>
-              {game.streak > 0 && <p className="mt-1 font-ui text-sm text-primary">🔥 {game.streak} semaine{game.streak > 1 ? 's' : ''} d'affilée</p>}
+              <p className="font-editorial text-2xl">Bonjour {prenom}</p>
+              {game.streak > 0 && <p className="mt-1 font-ui text-sm text-primary">{game.streak} semaine{game.streak > 1 ? 's' : ''} d'affilée</p>}
             </div>
             <Button variant="ghost" size="icon" className="h-10 w-10 rounded-full" onClick={closePanel} aria-label="Fermer le menu"><X aria-hidden="true" /></Button>
           </div>
