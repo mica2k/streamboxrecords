@@ -159,7 +159,7 @@ const SwipeCard = ({ row, next, disabled, canUndo, initialComment, allowStar, st
           </div>
 
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-12" onScroll={(event) => setProfileScrolled(event.currentTarget.scrollTop > 20)}>
-            <div className="px-3 pt-3"><Player url={row.lien_ecoute || row.embed_url} /></div>
+            <div className="px-3 pt-3"><Player url={row.embed_url || row.lien_ecoute} /></div>
             {allowStar && <div className="px-3 pt-3">
               <div className="h-1 w-full overflow-hidden rounded-full bg-border" role="progressbar" aria-valuemin={0} aria-valuemax={LOCK_SECONDS} aria-valuenow={Math.min(LOCK_SECONDS, Math.round(elapsed))} aria-label="Temps d'écoute">
                 <div className="h-full rounded-full bg-primary" style={{ width: `${progress * 100}%`, transition: 'width 250ms linear' }} />
@@ -628,7 +628,7 @@ export const SwipeFlow = ({ call, token, selection, bonus, votedId, initialSwipe
               </div>
             </div>
             <div className="space-y-4 p-4">
-              <Player url={editing.embed_url} />
+              <Player url={editing.embed_url || editing.lien_ecoute} />
               <div className="grid gap-2">
                 {isSel(editing.id) && (
                   <Button disabled={busy || votedId === editing.id} onClick={() => change(editing, 'star')} className="h-12 rounded-[10px]">
