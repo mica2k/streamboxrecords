@@ -40,8 +40,13 @@ async function fetchSheet(): Promise<Record<string, string>[]> {
         console.error('sheet: not a CSV', { attempt, status: res.status, body: t.slice(0, 200) })
         throw new Error('not_csv')
       }
-      const [head, ...data] = parseCsv(text)
-      const keys = head.map((h) => h.trim().toLowerCase())
+      const parsed = parseCsv(text)
+      const head = parsed[0]
+      if (!head) throw new Error('empty')
+      // Ignore exactly the header row. Strip a possible UTF-8 BOM so the first
+      // data row keeps its `semaine` value instead of being silently discarded.
+      const data = parsed.slice(1)
+      const keys = head.map((h, index) => (index === 0 ? h.replace(/^\uFEFF/, '') : h).trim().toLowerCase())
       const rows = data.map((d) => Object.fromEntries(COLS.map((k) => [k, (d[keys.indexOf(k)] || '').trim()])))
       const num = (s: string) => { const m = s.match(/(\d+)\s*$/); return m ? Number(m[1]) : -1 }
       const sems = [...new Set(rows.map((r) => r.semaine).filter(Boolean))]

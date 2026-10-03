@@ -59,6 +59,7 @@ type CardProps = {
   canUndo: boolean;
   initialComment: string;
   allowStar: boolean;
+  starred: boolean;
   onDecide: (dir: Dir, secs: number, comment: string) => void;
   onUndo: () => void;
 };
@@ -66,7 +67,7 @@ export type Dir = 'droite' | 'gauche' | 'star';
 
 const label = 'font-ui text-xs uppercase tracking-[0.15em] text-muted-foreground';
 
-const SwipeCard = ({ row, next, disabled, canUndo, initialComment, allowStar, onDecide, onUndo }: CardProps) => {
+const SwipeCard = ({ row, next, disabled, canUndo, initialComment, allowStar, starred, onDecide, onUndo }: CardProps) => {
   const [elapsed, setElapsed] = useState(0);
   const [drag, setDrag] = useState({ x: 0, active: false });
   const [exit, setExit] = useState<Dir | null>(null);
@@ -241,8 +242,8 @@ const SwipeCard = ({ row, next, disabled, canUndo, initialComment, allowStar, on
             className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-muted-foreground/60 bg-background text-muted-foreground shadow-lg transition-transform active:scale-90 disabled:opacity-35">
             <X className="h-8 w-8" aria-hidden="true" />
           </button>
-          <button type="button" disabled={disabled || !unlocked || !allowStar} onClick={() => decide('star')} aria-label="Je le signerais (super like)" title="Je le signerais"
-            className="flex h-20 w-20 items-center justify-center rounded-full border-2 border-primary bg-background text-primary shadow-[0_0_30px_-6px_hsl(var(--primary)/0.7)] transition-transform active:scale-90 disabled:opacity-35">
+          <button type="button" disabled={disabled || !unlocked || !allowStar} onClick={() => decide('star')} aria-label={starred ? 'Mon choix de la semaine' : 'Je le signerais (super like)'} title={starred ? 'Ton choix actuel' : 'Je le signerais'}
+            className={`flex h-20 w-20 items-center justify-center rounded-full border-2 border-primary text-primary shadow-[0_0_30px_-6px_hsl(var(--primary)/0.7)] transition-transform active:scale-90 disabled:opacity-35 ${starred ? 'bg-primary/25 ring-2 ring-primary/40' : 'bg-background'}`}>
             <Star className="h-10 w-10 fill-current" aria-hidden="true" />
           </button>
           <button type="button" disabled={disabled || !unlocked} onClick={() => decide('droite')} aria-label="J'aime"
@@ -477,7 +478,7 @@ export const SwipeFlow = ({ call, token, selection, bonus, votedId, initialSwipe
         <StarRain burst={burst} />
         {top}
         <p className="mb-3 text-center font-ui text-xs uppercase tracking-[0.25em] text-muted-foreground">{phase === 'bonus' ? `Bonus ${index + 1}/${deck.length}` : `${index + 1}/${deck.length}`}</p>
-        <SwipeCard key={`${phase}-${row.id}`} row={row} next={deck[index + 1]} allowStar={phase === 'main'}
+        <SwipeCard key={`${phase}-${row.id}`} row={row} next={deck[index + 1]} allowStar={phase === 'main'} starred={votedId === row.id}
           disabled={closed} canUndo={history.length > 0} initialComment={swipes[row.id]?.commentaire || initialAvis[row.id] || ''}
           onDecide={(d, s, c) => onDecide(row, d, s, c)} onUndo={undo} />
         {errorEl}
@@ -535,7 +536,7 @@ export const SwipeFlow = ({ call, token, selection, bonus, votedId, initialSwipe
         </div>
       ))}
       {errorEl}
-      {!closed && <Button variant="outline" className="mt-8 h-12 w-full rounded-[10px]" onClick={restart}><RotateCcw aria-hidden="true" /> Recommencer</Button>}
+      <Button variant="outline" className="mt-8 h-12 w-full rounded-[10px]" onClick={restart}><RotateCcw aria-hidden="true" /> Recommencer</Button>
 
       {editing && (
         <div className="fixed inset-0 z-40 flex flex-col justify-end bg-background/70 backdrop-blur-sm" onClick={() => setEditing(null)}>
