@@ -547,6 +547,27 @@ export const SwipeFlow = ({ call, token, selection, bonus, votedId, initialSwipe
     { title: 'Pas encore vus', items: unseen },
   ].filter((g) => g.items.length);
   const editDir = editing ? swipes[editing.id]?.direction : undefined;
+  const openSheet = (r: Row) => {
+    setEditing(r);
+    setShowFiche(false);
+    const existing = initialAvis[r.id] || '';
+    setAvisDraft(existing);
+    setAvisSavedText(existing);
+    setAvisMsg('');
+  };
+  const saveAvis = async () => {
+    if (!editing || busy) return;
+    setBusy(true);
+    setAvisMsg('Enregistrement…');
+    const texte = avisDraft.slice(0, 2000);
+    const res = await call({ action: 'avis', t: token, id: editing.id, texte });
+    setBusy(false);
+    if (res.status === 401) { onUnauthorized(); return; }
+    if (res.data?.error === 'closed') { onClosed(); setAvisMsg('Votes clos, avis verrouillé.'); return; }
+    if (!res.ok) { setAvisMsg("L'avis n'a pas pu être enregistré. Réessaie."); return; }
+    setAvisSavedText(texte);
+    setAvisMsg('Avis enregistré');
+  };
 
   return (
     <section className="mt-2 animate-fade-in">
