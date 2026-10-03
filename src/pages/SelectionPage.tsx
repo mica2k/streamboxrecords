@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { ArrowLeft, Info } from 'lucide-react';
+import { ArrowLeft, Info, Menu, X } from 'lucide-react';
 import { ArtistProfile, Player, type Row } from '@/components/selection/ArtistProfile';
 import { SwipeFlow, type Swipe, type Results } from '@/components/selection/SwipeFlow';
 
@@ -70,6 +70,9 @@ const SelectionPage = () => {
   const [winner, setWinner] = useState<{ semaine: string; artiste: string; votes: number } | null>(null);
   const [changing, setChanging] = useState(false);
   const [pinMsg, setPinMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [helpSignal, setHelpSignal] = useState(0);
+  const [view, setView] = useState<{ to: 'deck' | 'recap'; n: number }>({ to: 'deck', n: 0 });
 
   const logout = useCallback(() => {
     localStorage.removeItem(TOKEN_KEY);
@@ -415,26 +418,41 @@ const SelectionPage = () => {
     );
   }
 
+  const compact = (ms: number) => {
+    const s = Math.max(0, Math.floor(ms / 1000));
+    const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60);
+    return `${d > 0 ? `${d}j ` : ''}${h}h ${String(m).padStart(2, '0')}m`;
+  };
+  const prenom = (investor || '').split(' ')[0];
+  const panelOpen = menuOpen || changing || proposing;
+  const closePanel = () => { setMenuOpen(false); setChanging(false); setProposing(false); setPinMsg(null); setPropMsg((m) => (m?.ok ? m : null)); };
+  const item = 'flex w-full items-center rounded-[10px] px-3 py-3 text-left font-ui text-base text-foreground hover:bg-muted/50';
+
   return shell(
-    <div className={`mx-auto w-full px-4 ${listMode ? "max-w-2xl py-10 md:py-16" : "max-w-[452px] py-4 lg:[&_*]:!text-base lg:[&_h2]:!text-[28px] lg:[&_h3]:!text-[28px]"}`}>
-      <div className="flex items-center justify-between gap-4">
-        <p className="font-ui text-xs uppercase tracking-[0.3em] text-muted-foreground">Streambox Records</p>
-        {isAdmin && (
-          <Button asChild size="sm" variant="outline" className="rounded-[10px]"><Link to="/selection/admin">Admin</Link></Button>
+    <>
+    <header className="sticky top-0 z-30 border-b border-border bg-background/90 backdrop-blur">
+      <div className={`mx-auto flex h-12 w-full items-center justify-between px-4 ${listMode ? 'max-w-2xl' : 'max-w-[452px]'}`}>
+        <span className="font-editorial text-base tracking-[0.2em] text-foreground">SBR</span>
+        {remaining !== null && (
+          <span className={`font-ui text-sm tabular-nums ${closed ? 'text-muted-foreground' : remaining < 86400000 ? 'text-destructive' : 'text-foreground/85'}`} aria-label="Temps avant clôture des votes">
+            {closed ? 'Votes clos' : `⏳ ${compact(remaining)}`}
+          </span>
         )}
+        <Button variant="ghost" size="icon" className="h-10 w-10 rounded-full" onClick={() => setMenuOpen(true)} aria-label="Ouvrir le menu" aria-expanded={panelOpen}>
+          <Menu aria-hidden="true" />
+        </Button>
       </div>
-      {remaining !== null && (
-        <p className={`mt-4 font-ui text-xs uppercase tracking-[0.2em] tabular-nums ${!closed && remaining < 86400000 ? 'text-destructive' : 'text-muted-foreground'}`} aria-live="off">
-          {closed ? 'Vote clôturé, résultats lundi' : <>Clôture dans <span className={remaining < 86400000 ? '' : 'text-primary'}>{fmtRemaining(remaining, true)}</span></>}
-        </p>
-      )}
+    </header>
+    <div className={`mx-auto w-full px-4 ${listMode ? "max-w-2xl py-6" : "max-w-[452px] pb-6 pt-3 lg:[&_*]:!text-base lg:[&_h2]:!text-[28px] lg:[&_h3]:!text-[28px]"}`}>
+      <p className="font-ui text-xs uppercase tracking-[0.25em] text-primary">Sélection · Semaine {semaine}</p>
+      <h1 className="sr-only">SBR · Sélection de la semaine {semaine}</h1>
+      {propMsg?.ok && !proposing && <p role="status" className="mt-2 font-ui text-sm text-primary">{propMsg.text}</p>}
+      {pinMsg?.ok && !changing && <p role="status" className="mt-2 font-ui text-sm text-primary">{pinMsg.text}</p>}
       {winner && listMode && (
         <p className="mt-6 rounded-[10px] border border-primary/40 bg-primary/10 px-4 py-3 font-ui text-sm">
           Gagnant de la semaine {winner.semaine} : <span className="font-semibold text-primary">{winner.artiste}</span> ({winner.votes} vote{winner.votes > 1 ? 's' : ''})
         </p>
       )}
-      <h1 className={listMode ? "mt-6 font-editorial text-3xl md:text-5xl leading-tight" : "sr-only"}>SBR · Sélection de la semaine {semaine}</h1>
-      <p className={listMode ? "mt-4 font-ui text-sm text-muted-foreground" : "sr-only"}>Connecté en tant que <span className="text-foreground">{investor}</span></p>
       {loadError && (
         <p className="mt-10 rounded-[10px] border border-destructive/50 p-4 font-ui text-sm">Impossible de charger la sélection pour le moment.</p>
       )}
@@ -442,7 +460,7 @@ const SelectionPage = () => {
       {rows && !listMode && (
         <SwipeFlow key={semaine} call={callSelection} token={token} selection={selection} bonus={bonus}
           votedId={Object.keys(voted)[0] || null} initialSwipes={swipes} initialAvis={avisSaved} closed={closed} streak={game.streak} matches={game.matches} results={game.results}
-          remainingLabel={remaining === null ? '' : fmtRemaining(remaining)}
+          remainingLabel={remaining === null ? '' : fmtRemaining(remaining)} helpSignal={helpSignal} view={view}
           onVoted={(id) => setVoted({ [id]: true })} onClosed={() => setClosesAt(new Date(0).toISOString())} onUnauthorized={logout} />
       )}
       {rows && listMode && (
@@ -463,62 +481,73 @@ const SelectionPage = () => {
           )}
         </>
       )}
-      <div className="mt-16 text-center">
-        {propMsg && !proposing && <p role="status" className={`mb-3 font-ui text-sm ${propMsg.ok ? 'text-primary' : 'text-destructive'}`}>{propMsg.text}</p>}
-        {proposing ? (
-          <form onSubmit={propose} className="mx-auto max-w-md space-y-3 rounded-[10px] border border-border bg-card p-5 text-left">
-            <h2 className="font-editorial text-xl">Proposer un artiste</h2>
-            <Input className="h-12 rounded-[10px]" placeholder="Nom de l'artiste" aria-label="Nom de l'artiste" maxLength={120} required
-              value={prop.artiste} onChange={(e) => setProp((p) => ({ ...p, artiste: e.target.value }))} autoFocus />
-            <Input className="h-12 rounded-[10px]" type="url" placeholder="Lien Spotify, Instagram, YouTube…" aria-label="Lien" maxLength={500} required
-              value={prop.lien} onChange={(e) => setProp((p) => ({ ...p, lien: e.target.value }))} />
-            <textarea className="w-full rounded-[10px] border border-input bg-background p-3 font-ui text-sm" rows={3} maxLength={1000}
-              placeholder="Commentaire (facultatif)" aria-label="Commentaire" value={prop.commentaire}
-              onChange={(e) => setProp((p) => ({ ...p, commentaire: e.target.value }))} />
-            {propMsg && !propMsg.ok && <p role="alert" className="font-ui text-sm text-destructive">{propMsg.text}</p>}
-            <div className="flex gap-2">
-              <Button type="button" variant="outline" className="h-12 flex-1 rounded-[10px]" onClick={() => { setProposing(false); setPropMsg(null); }}>Annuler</Button>
-              <Button type="submit" className="h-12 flex-1 rounded-[10px]" disabled={busy}>Envoyer</Button>
-            </div>
-          </form>
-        ) : (
-          <button type="button" className="font-ui text-sm text-muted-foreground underline underline-offset-4 hover:text-primary"
-            onClick={() => { setProposing(true); setPropMsg(null); }}>Proposer un artiste</button>
-        )}
-      </div>
-      <div className="mt-16 space-y-4 text-center">
-        {pinMsg && !changing && <p className={`font-ui text-sm ${pinMsg.ok ? 'text-primary' : 'text-destructive'}`}>{pinMsg.text}</p>}
-        {changing ? (
-          <form onSubmit={changePin} className="mx-auto max-w-sm space-y-3 rounded-[10px] border border-border bg-card p-5 text-left">
-            <h2 className="font-editorial text-xl">Changer mon code</h2>
-            {resetTicket ? (
-              <p className="font-ui text-sm text-primary">Connecté via le lien e-mail. Choisissez votre nouveau code.</p>
-            ) : (
-              <Input className="h-12 text-center text-xl tracking-[0.6em]" type="password" inputMode="numeric" maxLength={4}
-              placeholder="Ancien code" value={current} onChange={(e) => setCurrent(e.target.value.replace(/\D/g, ''))} autoComplete="off" required autoFocus />
-            )}
-            <Input className="h-12 text-center text-xl tracking-[0.6em]" type="password" inputMode="numeric" maxLength={4}
-            placeholder="Nouveau code" value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))} autoComplete="off" required autoFocus={!!resetTicket} />
-            <Input className="h-12 text-center text-xl tracking-[0.6em]" type="password" inputMode="numeric" maxLength={4}
-            placeholder="Confirmer" value={pin2} onChange={(e) => setPin2(e.target.value.replace(/\D/g, ''))} autoComplete="off" required />
-            {pinMsg && <p role="alert" className="font-ui text-sm text-destructive">{pinMsg.text}</p>}
-            <div className="flex gap-2">
-              <Button type="button" variant="outline" className="h-12 flex-1 rounded-[10px]" onClick={() => { setChanging(false); setPinMsg(null); }}>Annuler</Button>
-              <Button type="submit" className="h-12 flex-1 rounded-[10px]" disabled={busy}>Enregistrer</Button>
-            </div>
-          </form>
-        ) : (
-          <Button variant="outline" className="h-12 rounded-[10px]" onClick={() => { setChanging(true); setPinMsg(null); setCurrent(''); setPin(''); setPin2(''); }}>
-            Changer mon code
-          </Button>
-        )}
-        <p>
-          <button className="font-ui text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground" onClick={logout}>
-            Se déconnecter
-          </button>
-        </p>
-      </div>
     </div>
+
+    {panelOpen && (
+      <div className="fixed inset-0 z-50 bg-background/70 backdrop-blur-sm" onClick={closePanel}>
+        <aside role="dialog" aria-label="Menu" className="sbr-panel-in absolute inset-y-0 right-0 flex w-[86%] max-w-[360px] flex-col overflow-y-auto border-l border-border bg-card p-5" onClick={(e) => e.stopPropagation()}>
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <p className="font-editorial text-2xl">Bonjour {prenom} 👋</p>
+              {game.streak > 0 && <p className="mt-1 font-ui text-sm text-primary">🔥 {game.streak} semaine{game.streak > 1 ? 's' : ''} d'affilée</p>}
+            </div>
+            <Button variant="ghost" size="icon" className="h-10 w-10 rounded-full" onClick={closePanel} aria-label="Fermer le menu"><X aria-hidden="true" /></Button>
+          </div>
+
+          {proposing ? (
+            <form onSubmit={propose} className="mt-6 space-y-3">
+              <h2 className="font-editorial text-xl">Proposer un artiste</h2>
+              <Input className="h-12 rounded-[10px]" placeholder="Nom de l'artiste" aria-label="Nom de l'artiste" maxLength={120} required
+                value={prop.artiste} onChange={(e) => setProp((p) => ({ ...p, artiste: e.target.value }))} autoFocus />
+              <Input className="h-12 rounded-[10px]" type="url" placeholder="Lien Spotify, Instagram, YouTube…" aria-label="Lien" maxLength={500} required
+                value={prop.lien} onChange={(e) => setProp((p) => ({ ...p, lien: e.target.value }))} />
+              <textarea className="w-full rounded-[10px] border border-input bg-background p-3 font-ui text-sm" rows={3} maxLength={1000}
+                placeholder="Commentaire (facultatif)" aria-label="Commentaire" value={prop.commentaire}
+                onChange={(e) => setProp((p) => ({ ...p, commentaire: e.target.value }))} />
+              {propMsg && !propMsg.ok && <p role="alert" className="font-ui text-sm text-destructive">{propMsg.text}</p>}
+              <div className="flex gap-2">
+                <Button type="button" variant="outline" className="h-12 flex-1 rounded-[10px]" onClick={() => { setProposing(false); setPropMsg(null); }}>Retour</Button>
+                <Button type="submit" className="h-12 flex-1 rounded-[10px]" disabled={busy}>Envoyer</Button>
+              </div>
+            </form>
+          ) : changing ? (
+            <form onSubmit={changePin} className="mt-6 space-y-3">
+              <h2 className="font-editorial text-xl">Changer mon code</h2>
+              {resetTicket ? (
+                <p className="font-ui text-sm text-primary">Connecté via le lien e-mail. Choisissez votre nouveau code.</p>
+              ) : (
+                <Input className={pinInput} type="password" inputMode="numeric" maxLength={4}
+                  placeholder="Ancien code" value={current} onChange={(e) => setCurrent(e.target.value.replace(/\D/g, ''))} autoComplete="off" required autoFocus />
+              )}
+              <Input className={pinInput} type="password" inputMode="numeric" maxLength={4}
+                placeholder="Nouveau code" value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))} autoComplete="off" required autoFocus={!!resetTicket} />
+              <Input className={pinInput} type="password" inputMode="numeric" maxLength={4}
+                placeholder="Confirmer" value={pin2} onChange={(e) => setPin2(e.target.value.replace(/\D/g, ''))} autoComplete="off" required />
+              {pinMsg && !pinMsg.ok && <p role="alert" className="font-ui text-sm text-destructive">{pinMsg.text}</p>}
+              <div className="flex gap-2">
+                <Button type="button" variant="outline" className="h-12 flex-1 rounded-[10px]" onClick={() => { setChanging(false); setPinMsg(null); }}>Retour</Button>
+                <Button type="submit" className="h-12 flex-1 rounded-[10px]" disabled={busy}>Enregistrer</Button>
+              </div>
+            </form>
+          ) : (
+            <nav className="mt-6 flex flex-1 flex-col">
+              <div className="space-y-1">
+                <button type="button" className={item} onClick={() => { setView((v) => ({ to: 'deck', n: v.n + 1 })); closePanel(); }}>Sélection de la semaine</button>
+                <button type="button" className={item} onClick={() => { setProposing(true); setPropMsg(null); }}>Proposer un artiste</button>
+                <button type="button" className={item} onClick={() => { setView((v) => ({ to: 'recap', n: v.n + 1 })); closePanel(); }}>Mes résultats</button>
+                <button type="button" className={item} onClick={() => { setHelpSignal(Date.now()); closePanel(); }}>Comment ça marche</button>
+                <button type="button" className={item} onClick={() => { setChanging(true); setPinMsg(null); setCurrent(''); setPin(''); setPin2(''); }}>Paramètres : changer mon code</button>
+                {isAdmin && <Link to="/selection/admin" className={`${item} text-primary`}>Admin</Link>}
+              </div>
+              <button type="button" className="mt-auto pt-8 text-left font-ui text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground" onClick={logout}>
+                Se déconnecter
+              </button>
+            </nav>
+          )}
+        </aside>
+      </div>
+    )}
+    </>
   );
 };
 
