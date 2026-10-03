@@ -10,33 +10,22 @@ type CallFn = (payload: Record<string, unknown>) => Promise<{ ok: boolean; statu
 const LOCK_SECONDS = 20;
 const THRESHOLD = 110;
 
-/** Artist visuals: cover first, followed by optional Sheet photos/video. */
-const imageCache: Record<string, string> = {};
-const useArtistImages = (r: Row) => {
-  const url = r.embed_url || r.lien_ecoute || '';
-  const yt = url.match(/(?:youtube\.com\/(?:embed\/|watch\?v=)|youtu\.be\/)([\w-]{11})/)?.[1];
-  const [cover, setCover] = useState<string>(yt ? `https://i.ytimg.com/vi/${yt}/hqdefault.jpg` : imageCache[url] || '');
-  useEffect(() => {
-    if (cover || !/open\.spotify\.com/.test(url)) return;
-    const open = url.replace('/embed/', '/').split('?')[0];
-    fetch(`https://open.spotify.com/oembed?url=${encodeURIComponent(open)}`)
-      .then((res) => (res.ok ? res.json() : null))
-      .then((d) => { if (d?.thumbnail_url) { imageCache[url] = d.thumbnail_url; setCover(d.thumbnail_url); } })
-      .catch(() => { /* fallback visual stays */ });
-  }, [url, cover]);
-  return [cover, r.image, r.photo, r.video].filter((v, i, a) => /^https?:\/\//.test(v || '') && a.indexOf(v) === i);
-};
+/** Server-cached cover first, followed by optional Sheet photos/video. */
+const artistImages = (r: Row) => [r.thumbnail_url, r.image, r.photo, r.video]
+  .filter((v, i, a) => /^https?:\/\//.test(v || '') && a.indexOf(v) === i);
+
+const initials = (name: string) => name.trim().split(/\s+/).slice(0, 2).map((part) => part[0] || '').join('').toUpperCase() || '?';
 
 export const Cover = ({ r, className = '', interactive = false }: { r: Row; className?: string; interactive?: boolean }) => {
-  const visuals = useArtistImages(r);
+  const visuals = artistImages(r);
   const [active, setActive] = useState(0);
   const current = visuals[active];
   const isVideo = /\.(mp4|webm|mov)(\?|$)/i.test(current || '');
   const step = (delta: number) => setActive((n) => Math.max(0, Math.min(visuals.length - 1, n + delta)));
   return (
-    <div className={`relative overflow-hidden bg-muted ${className}`}>
+    <div className={`relative overflow-hidden bg-gradient-to-br from-primary/55 via-primary/20 to-background ${className}`}>
       {current ? (isVideo ? <video src={current} className="absolute inset-0 h-full w-full object-cover" muted loop autoPlay playsInline /> : <img src={current} alt="" className="absolute inset-0 h-full w-full object-cover" draggable={false} />)
-        : <span className="absolute inset-0 flex items-center justify-center font-editorial text-7xl text-muted-foreground/40">{(r.artiste || '?').slice(0, 1)}</span>}
+        : <span className="absolute inset-0 flex items-center justify-center font-editorial text-7xl text-primary-foreground/90">{initials(r.artiste || '')}</span>}
       <div className="absolute inset-0 bg-gradient-to-t from-background via-background/40 to-transparent" />
       {interactive && visuals.length > 1 && <>
         <div className="absolute inset-x-3 top-3 z-10 flex gap-1" aria-label={`Visuel ${active + 1} sur ${visuals.length}`}>
