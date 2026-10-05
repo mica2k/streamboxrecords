@@ -50,6 +50,7 @@ type CardProps = {
   canUndo: boolean;
   initialComment: string;
   allowStar: boolean;
+  requireListen: boolean;
   starred: boolean;
   onDecide: (dir: Dir, secs: number, comment: string) => void;
   onUndo: () => void;
@@ -58,7 +59,7 @@ export type Dir = 'droite' | 'gauche' | 'star';
 
 const label = 'font-ui text-xs uppercase tracking-[0.15em] text-muted-foreground';
 
-const SwipeCard = ({ row, next, progress: deckProgress, disabled, canUndo, initialComment, allowStar, starred, onDecide, onUndo }: CardProps) => {
+const SwipeCard = ({ row, next, progress: deckProgress, disabled, canUndo, initialComment, allowStar, requireListen, starred, onDecide, onUndo }: CardProps) => {
   const [elapsed, setElapsed] = useState(0);
   const [drag, setDrag] = useState({ x: 0, active: false });
   const [exit, setExit] = useState<Dir | null>(null);
@@ -69,7 +70,7 @@ const SwipeCard = ({ row, next, progress: deckProgress, disabled, canUndo, initi
   const [profileScrolled, setProfileScrolled] = useState(false);
   const start = useRef<{ x: number; y: number; id: number; horizontal: boolean | null } | null>(null);
   // Bonus cards (no star) can be swiped immediately.
-  const unlocked = !allowStar || elapsed >= LOCK_SECONDS;
+  const unlocked = !requireListen || elapsed >= LOCK_SECONDS;
 
   useEffect(() => {
     const t0 = Date.now();
@@ -166,7 +167,7 @@ const SwipeCard = ({ row, next, progress: deckProgress, disabled, canUndo, initi
 
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-12" onScroll={(event) => setProfileScrolled(event.currentTarget.scrollTop > 20)}>
             <div className="px-3 pt-3"><Player url={row.embed_url || row.lien_ecoute} /></div>
-            {allowStar && <div className="px-3 pt-3">
+            {requireListen && <div className="px-3 pt-3">
               <div className="h-1 w-full overflow-hidden rounded-full bg-border" role="progressbar" aria-valuemin={0} aria-valuemax={LOCK_SECONDS} aria-valuenow={Math.min(LOCK_SECONDS, Math.round(elapsed))} aria-label="Temps d'écoute">
                 <div className="h-full rounded-full bg-primary" style={{ width: `${progress * 100}%`, transition: 'width 250ms linear' }} />
               </div>
@@ -368,7 +369,7 @@ export const SwipeFlow = ({ call, token, selection, bonus, votedId, initialSwipe
 
   const afterDeck = (p: 'main' | 'bonus', starred: boolean) => {
     if (p === 'main') {
-      if (!votedId && !starred) setPhase('reminder');
+      if (!votedId && !starred && bonus.length) setPhase('reminder');
       else if (bonus.length) setPhase('bonusIntro');
       else setPhase('recap');
     } else setPhase('recap');
@@ -545,7 +546,7 @@ export const SwipeFlow = ({ call, token, selection, bonus, votedId, initialSwipe
         )}
         <SwipeCard key={`${phase}-${row.id}`} row={row} next={deck[index + 1]}
           progress={deck.map((artist, progressIndex) => Boolean(swipes[artist.id]) || progressIndex < index)}
-          allowStar={phase === 'main'} starred={votedId === row.id}
+          allowStar requireListen={phase === 'main'} starred={votedId === row.id}
           disabled={closed} canUndo={history.length > 0} initialComment={swipes[row.id]?.commentaire || avisByArtist[row.id] || ''}
           onDecide={(d, s, c) => onDecide(row, d, s, c)} onUndo={undo} />
         {errorEl}
@@ -571,12 +572,12 @@ export const SwipeFlow = ({ call, token, selection, bonus, votedId, initialSwipe
   if (phase === 'reminder') {
     return (
       <section className="mt-16 animate-fade-in text-center">
-        <Star className="mx-auto h-14 w-14 text-primary" aria-hidden="true" />
-        <h2 className="mt-4 font-editorial text-3xl">Tu n'as pas encore fait ton choix de la semaine</h2>
-        <p className="mt-3 font-ui text-sm text-muted-foreground">C'est ton vote : l'artiste que tu signerais. Tu peux le donner depuis ton récap.</p>
+        <p className="font-ui text-xs uppercase tracking-[0.25em] text-primary">Sélection terminée</p>
+        <h2 className="mt-4 font-editorial text-3xl">Pas encore trouvé ton coup de cœur ?</h2>
+        <p className="mt-3 font-ui text-base text-muted-foreground">Découvre d'autres talents.</p>
         <div className="mt-8 flex flex-col gap-3">
-          <Button className="h-12 rounded-[10px]" onClick={() => setPhase('recap')}>Faire mon choix</Button>
-          {bonus.length > 0 && <Button variant="outline" className="h-12 rounded-[10px]" onClick={() => setPhase('bonusIntro')}>Plus tard, voir les bonus</Button>}
+          <Button className="h-14 rounded-[10px] text-base" onClick={() => { setPhase('bonus'); setIndex(0); }}>Voir les bonus</Button>
+          <button type="button" className="py-2 font-ui text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground" onClick={() => setPhase('recap')}>Terminer</button>
         </div>
       </section>
     );
@@ -651,7 +652,7 @@ export const SwipeFlow = ({ call, token, selection, bonus, votedId, initialSwipe
         ) : starRow ? (
           <p className="font-ui text-base text-foreground">Tu as voté pour <span className="font-semibold text-primary">{starRow.artiste}</span> · Modifiable jusqu'à dimanche 23:59</p>
         ) : (
-          <p className="font-ui text-base text-foreground">Pas encore d'étoile. Touche un artiste pour faire ton choix.</p>
+          <p className="font-ui text-base text-foreground">Pas d'étoile cette semaine · Tu peux en donner une jusqu'à dimanche 23:59 en touchant un artiste.</p>
         )}
         {closed && starRow && <p className="mt-1 font-ui text-sm text-foreground/80">Ton étoile : <span className="text-primary">{starRow.artiste}</span></p>}
         {!closed && remainingLabel && <p className="mt-1 font-ui text-sm text-muted-foreground">Clôture dans {remainingLabel}</p>}
@@ -694,7 +695,7 @@ export const SwipeFlow = ({ call, token, selection, bonus, votedId, initialSwipe
                 <p className="text-center font-ui text-sm text-muted-foreground">Vote clôturé, résultats lundi · Ton choix : {badgeFor(editing).label}</p>
               ) : (<>
               <div className="grid gap-2">
-                {isSel(editing.id) && (
+                {(isSel(editing.id) || bonus.some((b) => b.id === editing.id)) && (
                   <Button disabled={busy || votedId === editing.id} onClick={() => change(editing, 'star')} className="h-12 rounded-[10px]">
                     <Star className="fill-current" aria-hidden="true" /> {votedId === editing.id ? 'Ton étoile est ici' : 'Mettre mon étoile ici'}
                   </Button>
