@@ -20,7 +20,10 @@ const InvestorLoginPage = lazy(() => import("./pages/InvestorLoginPage"));
 const DemosPage = lazy(() => import("./pages/DemosPage"));
 const UnsubscribePage = lazy(() => import("./pages/UnsubscribePage"));
 const ContactPage = lazy(() => import("./pages/ContactPage"));
-const SelectionPage = lazy(() => import("./pages/SelectionPage"));
+// Start the private page download in parallel with the main bundle when it is the landing route.
+const selectionImport = () => import("./pages/SelectionPage");
+const selectionEarly = typeof window !== "undefined" && window.location.pathname.startsWith("/selection") ? selectionImport() : null;
+const SelectionPage = lazy(() => selectionEarly ?? selectionImport());
 const SelectionAdminPage = lazy(() => import("./pages/SelectionAdminPage"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
