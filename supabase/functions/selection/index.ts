@@ -133,10 +133,10 @@ async function weekStats(admin: any, semaine: string, meId: string) {
   const { data: archived } = await admin.from('selection_history')
     .select('artist_id, rang, type, artiste, genre, ville, thumbnail_url, image, photo, video')
     .eq('semaine', semaine)
-  let artists = (archived || []).filter((r: Record<string, string>) => (r.type || '').toLowerCase() === 'selection')
+  let artists = (archived || []).filter((r: Record<string, string>) => ['selection', 'bonus'].includes((r.type || '').toLowerCase()))
   if (!artists.length) {
     const live = await loadRows(admin)
-    artists = live.filter((r) => r.semaine === semaine && (r.type || '').toLowerCase() === 'selection')
+    artists = live.filter((r) => r.semaine === semaine && ['selection', 'bonus'].includes((r.type || '').toLowerCase()))
   }
   const ranking = artists.map((artist: Record<string, string>) => ({
     ...artist,
@@ -319,7 +319,7 @@ Deno.serve(async (req) => {
   if (action === 'avis') {
     const artistId = str(body?.id, 100), texte = str(body?.texte, 2000)
     const rows = await loadRows(admin)
-    const row = rows.find((r) => r.id === artistId && (r.type || '').toLowerCase() === 'selection')
+    const row = rows.find((r) => r.id === artistId && ['selection', 'bonus'].includes((r.type || '').toLowerCase()))
     if (!row) return json({ error: 'invalid_artist' }, 400)
     if (Date.now() > new Date(closesAt((await getMetaFull(admin)).ouverte_le)).getTime()) return json({ error: 'closed' }, 403)
     if (!texte) await admin.from('avis').delete().eq('semaine', row.semaine).eq('investor_id', me.id).eq('artist_id', row.id)
@@ -396,7 +396,7 @@ Deno.serve(async (req) => {
     const rows = await loadRows(admin)
     const current = rows.find((r) => r.semaine)?.semaine || ''
     const meta = await getMetaFull(admin)
-    const selection = rows.filter((r) => (r.type || '').toLowerCase() === 'selection').map((r) => ({ id: r.id, artiste: r.artiste }))
+    const selection = rows.filter((r) => ['selection', 'bonus'].includes((r.type || '').toLowerCase())).map((r) => ({ id: r.id, artiste: r.artiste }))
     return json({ meId: me.id, investors: investors || [], votes: votes || [], propositions: propositions || [], avis: avis || [], current, selection, derniere_maj: meta.derniere_maj, closesAt: closesAt(meta.ouverte_le) })
   }
 
@@ -464,7 +464,7 @@ Deno.serve(async (req) => {
       direction, secondes_ecoutees: secondes, commentaire: commentaire || null, updated_at: new Date().toISOString(),
     }, { onConflict: 'semaine,investor_id,artist_id' })
     if (error) { console.error('swipe failed', error); return json({ error: 'failed' }, 500) }
-    const isSel = (row.type || '').toLowerCase() === 'selection'
+    const isSel = ['selection', 'bonus'].includes((row.type || '').toLowerCase())
     if (isSel && direction === 'droite') {
       await admin.from('suivis').upsert({ semaine: row.semaine, investor_id: me.id, investisseur: me.nom, artist_id: row.id, artiste: row.artiste },
         { onConflict: 'semaine,investor_id,artist_id', ignoreDuplicates: true }).then(({ error: e }: any) => e && console.error('suivi from swipe', e))
@@ -480,7 +480,7 @@ Deno.serve(async (req) => {
   if (action === 'follow') {
     const artistId = str(body?.id, 100)
     const rows = await loadRows(admin)
-    const row = rows.find((r) => r.id === artistId && (r.type || '').toLowerCase() === 'selection')
+    const row = rows.find((r) => r.id === artistId && ['selection', 'bonus'].includes((r.type || '').toLowerCase()))
     if (!row) return json({ error: 'invalid_artist' }, 400)
     if (Date.now() > new Date(closesAt((await getMetaFull(admin)).ouverte_le)).getTime()) return json({ error: 'closed' }, 403)
 
@@ -506,7 +506,7 @@ Deno.serve(async (req) => {
 
     let rows: Record<string, string>[]
     try { rows = await loadRows(admin) } catch { return json({ error: 'sheet_unavailable' }, 502) }
-    const row = rows.find((r) => r.id === artistId && (r.type || '').toLowerCase() === 'selection')
+    const row = rows.find((r) => r.id === artistId && ['selection', 'bonus'].includes((r.type || '').toLowerCase()))
     if (!row) return json({ error: 'invalid_artist' }, 400)
     if (Date.now() > new Date(closesAt((await getMetaFull(admin)).ouverte_le)).getTime()) return json({ error: 'closed' }, 403)
 
