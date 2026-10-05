@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Heart, MessageCircle, RotateCcw, X, Star } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { ArtistProfile, LINKS, Player, formatCompact, statusClass, statusLabel, type Row } from './ArtistProfile';
+import { ArtistProfile, LINKS, Player, toEmbed, formatCompact, statusClass, statusLabel, type Row } from './ArtistProfile';
 
 export type Swipe = { artist_id: string; artiste?: string; direction: 'droite' | 'gauche'; secondes_ecoutees: number; commentaire?: string | null };
 type CallFn = (payload: Record<string, unknown>) => Promise<{ ok: boolean; status: number; data: any }>;
@@ -15,9 +15,31 @@ const THRESHOLD = 110;
 const artistImages = (r: Row) => [r.thumbnail_url, r.image, r.photo, r.video]
   .filter((v, i, a) => /^https?:\/\//.test(v || '') && a.indexOf(v) === i);
 
+/** Resized WebP through a public image CDN; falls back to the original URL on error. */
+export const optimizedImage = (url: string, width = 800) =>
+  /^https:\/\//.test(url) && !/\.(mp4|webm|mov)(\?|$)/i.test(url)
+    ? `https://wsrv.nl/?url=${encodeURIComponent(url)}&w=${width}&output=webp&q=72&we`
+    : url;
+
+const preloaded = new Set<string>();
+const preloadRow = (r: Row) => {
+  const first = artistImages(r)[0];
+  if (!first || /\.(mp4|webm|mov)(\?|$)/i.test(first)) return;
+  const src = optimizedImage(first);
+  if (preloaded.has(src)) return;
+  preloaded.add(src);
+  const img = new Image(); img.decoding = 'async'; img.src = src;
+};
+
+const Img = ({ src, width, lazy }: { src: string; width: number; lazy: boolean }) => {
+  const [failed, setFailed] = useState(false);
+  return <img src={failed ? src : optimizedImage(src, width)} onError={() => setFailed(true)} alt="" loading={lazy ? 'lazy' : 'eager'} decoding="async"
+    className="absolute inset-0 h-full w-full object-cover" draggable={false} />;
+};
+
 const initials = (name: string) => name.trim().split(/\s+/).slice(0, 2).map((part) => part[0] || '').join('').toUpperCase() || '?';
 
-export const Cover = ({ r, className = '', interactive = false }: { r: Row; className?: string; interactive?: boolean }) => {
+export const Cover = ({ r, className = '', interactive = false, width = 800, lazy = false }: { r: Row; className?: string; interactive?: boolean; width?: number; lazy?: boolean }) => {
   const visuals = artistImages(r);
   const [active, setActive] = useState(0);
   const current = visuals[active];
@@ -25,7 +47,7 @@ export const Cover = ({ r, className = '', interactive = false }: { r: Row; clas
   const step = (delta: number) => setActive((n) => Math.max(0, Math.min(visuals.length - 1, n + delta)));
   return (
     <div className={`relative overflow-hidden bg-gradient-to-br from-primary/55 via-primary/20 to-background ${className}`}>
-      {current ? (isVideo ? <video src={current} className="absolute inset-0 h-full w-full object-cover" muted loop autoPlay playsInline /> : <img src={current} alt="" className="absolute inset-0 h-full w-full object-cover" draggable={false} />)
+      {current ? (isVideo ? <video src={current} className="absolute inset-0 h-full w-full object-cover" muted loop autoPlay playsInline /> : <Img key={current} src={current} width={width} lazy={lazy} />)
         : <span className="absolute inset-0 flex items-center justify-center font-editorial text-7xl text-primary-foreground/90">{initials(r.artiste || '')}</span>}
       <div className="absolute inset-0 bg-gradient-to-t from-background via-background/40 to-transparent" />
       {interactive && visuals.length > 1 && <>
@@ -37,6 +59,28 @@ export const Cover = ({ r, className = '', interactive = false }: { r: Row; clas
       </>}
     </div>
   );
+};
+
+/** Warms the covers and the players of the next cards while the current one plays. */
+const Prefetch = ({ rows }: { rows: Row[] }) => {
+  const key = rows.map((r) => r.id).join(',');
+  useEffect(() => {
+    rows.forEach(preloadRow);
+    // Warm the next embeds after the current player had time to start.
+    const t = setTimeout(() => rows.forEach((r) => {
+      const raw = r.embed_url || r.lien_ecoute;
+      if (!raw || !/^https:\/\//.test(raw)) return;
+      const href = toEmbed(raw);
+      if (preloaded.has(href)) return;
+      preloaded.add(href);
+      const link = document.createElement('link');
+      link.rel = 'prefetch'; link.as = 'document'; link.href = href;
+      document.head.appendChild(link);
+    }), 1200);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+  return null;
 };
 
 const CITY_DISTANCE: Record<string, number> = { bruxelles: 0, brussels: 0, anderlecht: 7, ixelles: 4, schaerbeek: 5, uccle: 7, waterloo: 18, wavre: 29, leuven: 29, louvain: 29, mechelen: 31, malines: 31, anvers: 45, antwerpen: 45, gand: 56, gent: 56, charleroi: 61, namur: 66, mons: 67, liege: 98, liège: 98, bruges: 97, brugge: 97 };
@@ -69,6 +113,9 @@ const SwipeCard = ({ row, next, progress: deckProgress, disabled, canUndo, initi
   const [shake, setShake] = useState(false);
   const [profileScrolled, setProfileScrolled] = useState(false);
   const start = useRef<{ x: number; y: number; id: number; horizontal: boolean | null } | null>(null);
+  const dragX = useRef(0);
+  const frame = useRef(0);
+  useEffect(() => () => cancelAnimationFrame(frame.current), []);
   // Bonus cards (no star) can be swiped immediately.
   const unlocked = !requireListen || elapsed >= LOCK_SECONDS;
 
@@ -85,7 +132,7 @@ const SwipeCard = ({ row, next, progress: deckProgress, disabled, canUndo, initi
     if (!unlocked) { bump(); return; }
     try { navigator.vibrate?.(dir === 'star' ? [20, 40, 20] : 15); localStorage.setItem(HINT_KEY, '1'); } catch { /* noop */ }
     setExit(dir);
-    setTimeout(() => onDecide(dir, Math.round(elapsed), comment), dir === 'star' ? 420 : 260);
+    setTimeout(() => onDecide(dir, Math.round(elapsed), comment), dir === 'star' ? 300 : 160);
   };
 
   // Horizontal drags vote; vertical movement is left to native scrolling (touch-action: pan-y).
@@ -102,13 +149,18 @@ const SwipeCard = ({ row, next, progress: deckProgress, disabled, canUndo, initi
       s.horizontal = Math.abs(dx) > Math.abs(dy);
       if (s.horizontal) (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
     }
-    if (s.horizontal) setDrag({ x: dx, active: true });
+    if (s.horizontal) {
+      dragX.current = dx;
+      // One render per display frame keeps the drag at 60 fps.
+      if (!frame.current) frame.current = requestAnimationFrame(() => { frame.current = 0; setDrag({ x: dragX.current, active: true }); });
+    }
   };
   const onPointerUp = () => {
     const s = start.current;
     start.current = null;
     if (!s?.horizontal) return;
-    const x = drag.x;
+    cancelAnimationFrame(frame.current); frame.current = 0;
+    const x = dragX.current; dragX.current = 0;
     setDrag({ x: 0, active: false });
     if (Math.abs(x) > THRESHOLD) decide(x > 0 ? 'droite' : 'gauche');
     else if (Math.abs(x) > 20 && !unlocked) bump();
@@ -145,7 +197,7 @@ const SwipeCard = ({ row, next, progress: deckProgress, disabled, canUndo, initi
       )}
       <article
         className={`absolute inset-0 flex flex-col overflow-hidden rounded-[18px] border bg-card shadow-2xl ${unlocked ? 'border-primary/50' : 'border-border'} ${shake ? 'sbr-shake' : ''} ${unlocked ? 'sbr-unlock' : ''}`}
-        style={{ transform: `translate(${dx}px, ${dy}px) rotate(${rot}deg)`, transition: drag.active ? 'none' : `transform ${exit === 'star' ? 420 : 260}ms ease-out, opacity ${exit === 'star' ? 420 : 260}ms`, opacity: exit ? 0 : 1, touchAction: 'pan-y' }}
+        style={{ willChange: 'transform', transform: `translate3d(${dx}px, ${dy}px, 0) rotate(${rot}deg)`, transition: drag.active ? 'none' : `transform ${exit === 'star' ? 300 : 160}ms ease-out, opacity ${exit === 'star' ? 300 : 160}ms`, opacity: exit ? 0 : 1, touchAction: 'pan-y' }}
         onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}
         aria-label={row.artiste}
       >
@@ -169,7 +221,7 @@ const SwipeCard = ({ row, next, progress: deckProgress, disabled, canUndo, initi
             <div className="px-3 pt-3"><Player url={row.embed_url || row.lien_ecoute} /></div>
             {requireListen && <div className="px-3 pt-3">
               <div className="h-1 w-full overflow-hidden rounded-full bg-border" role="progressbar" aria-valuemin={0} aria-valuemax={LOCK_SECONDS} aria-valuenow={Math.min(LOCK_SECONDS, Math.round(elapsed))} aria-label="Temps d'écoute">
-                <div className="h-full rounded-full bg-primary" style={{ width: `${progress * 100}%`, transition: 'width 250ms linear' }} />
+                <div className="h-full w-full origin-left rounded-full bg-primary" style={{ transform: `scaleX(${progress})`, transition: 'transform 250ms linear' }} />
               </div>
               <p className={`mt-2 font-ui text-xs ${unlocked ? 'text-primary' : 'text-muted-foreground'}`} aria-live="polite">
                 {unlocked ? 'Tu peux voter' : `Écoute encore ${remaining} s…`}
@@ -510,7 +562,7 @@ export const SwipeFlow = ({ call, token, selection, bonus, votedId, initialSwipe
             <div className="mt-8 space-y-5" aria-label="Classement des artistes">
               {results.ranking.map((artist) => (
                 <div key={artist.artist_id} className="grid grid-cols-[46px_1fr_auto] items-center gap-3">
-                  <Cover r={artist} className="h-[46px] w-[46px] !rounded-full" />
+                  <Cover r={artist} className="h-[46px] w-[46px] !rounded-full" width={120} lazy />
                   <div className="min-w-0">
                     <p className="truncate font-ui text-base font-semibold text-foreground">{artist.artiste}</p>
                     <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted">
@@ -549,6 +601,7 @@ export const SwipeFlow = ({ call, token, selection, bonus, votedId, initialSwipe
           allowStar requireListen={phase === 'main'} starred={votedId === row.id}
           disabled={closed} canUndo={history.length > 0} initialComment={swipes[row.id]?.commentaire || avisByArtist[row.id] || ''}
           onDecide={(d, s, c) => onDecide(row, d, s, c)} onUndo={undo} />
+        <Prefetch rows={deck.slice(index + 1, index + 3)} />
         {errorEl}
       </section>
     );
@@ -631,7 +684,7 @@ export const SwipeFlow = ({ call, token, selection, bonus, votedId, initialSwipe
     return (
       <button key={r.id} type="button" onClick={() => openSheet(r)}
         className={`relative aspect-[3/4] overflow-hidden rounded-[12px] border text-left transition-transform active:scale-95 ${r.id === votedId ? 'border-primary' : 'border-border'}`}>
-        <Cover r={r} className="h-full w-full" />
+        <Cover r={r} className="h-full w-full" width={400} lazy />
         <span className={`absolute left-2 top-2 rounded-[8px] px-2 py-0.5 font-ui text-[11px] font-semibold ${b.cls}`}>{b.label}</span>
         <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-background/90 to-transparent p-2 pt-6">
           <span className="block truncate font-ui text-sm font-semibold text-foreground">{r.artiste}</span>
