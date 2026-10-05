@@ -403,8 +403,10 @@ Deno.serve(async (req) => {
         prev ? weekStats(admin, prev, me.id) : null,
         semaine ? myStreak(admin, me.id, semaine) : 0,
       ])
+      // Once closed (e.g. Monday morning before the Sheet switches week), the just-closed week is the result to show.
+      const shown = current?.winner ? current : results?.winner ? results : null
       return json({ investor: me.nom, isAdmin, rows, voted, followed, swipes, streak,
-        matches: current?.matches || [], results: results?.winner ? results : null, counts, avis: myAvis, winner: await loadWinner(admin, semaine), closesAt: closes })
+        matches: current?.matches || [], results: shown, counts, avis: myAvis, winner: await loadWinner(admin, semaine), closesAt: closes })
     } catch {
       return json({ error: 'sheet_unavailable', investor: me.nom, isAdmin }, 502)
     }
