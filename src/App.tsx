@@ -9,7 +9,10 @@ import { LanguageProvider } from "@/contexts/LanguageContext";
 import { useScrollToHash } from "@/hooks/useScrollToHash";
 import { useScrollReveal } from "@/hooks/useScrollReveal";
 import GeoRedirectBanner from "@/components/GeoRedirectBanner";
-const ChatWidget = lazy(() => import("@/components/ChatWidget"));
+// A failed chunk load (e.g. after a redeploy) must never blank the page: fall back to no chat.
+const ChatWidget = lazy(() =>
+  import("@/components/ChatWidget").catch(() => ({ default: () => null }))
+);
 import PageTransition from "@/components/PageTransition";
 import Index from "./pages/Index";
 const EthosPage = lazy(() => import("./pages/EthosPage"));
