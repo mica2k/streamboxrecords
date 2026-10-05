@@ -272,7 +272,8 @@ const SwipeCard = ({ row, next, progress: deckProgress, disabled, canUndo, initi
 };
 
 type Match = { artist_id: string; artiste: string; stars: number; hearts: number };
-export type Results = { semaine: string; winner: { artist_id: string; artiste: string; stars: number } | null; matches: Match[]; myStar: string | null };
+type ResultArtist = Row & { artist_id: string; stars: number };
+export type Results = { semaine: string; winner: ResultArtist | null; ranking: ResultArtist[]; totalVoters: number; matches: Match[]; myStar: string | null };
 type Phase = 'results' | 'main' | 'reminder' | 'bonusIntro' | 'bonus' | 'recap';
 
 /** Short-lived golden star rain / confetti overlay. */
@@ -482,27 +483,51 @@ export const SwipeFlow = ({ call, token, selection, bonus, votedId, initialSwipe
 
   if (phase === 'results' && results) {
     const flair = results.myStar && results.winner && results.myStar === results.winner.artist_id;
+    const winner = results.winner;
+    const maxVotes = Math.max(1, ...results.ranking.map((artist) => artist.stars));
+    const myArtist = results.ranking.find((artist) => artist.artist_id === results.myStar);
     return (
-      <section className="mt-4 animate-fade-in">
+      <section className="-mx-4 -mt-3 animate-fade-in overflow-hidden">
         {intro}
-        {top}
-        {flair && <div className="mb-6 rounded-[18px] border border-primary bg-primary/10 p-7 text-center shadow-[0_0_44px_-10px_hsl(var(--primary)/0.7)]"><h2 className="font-editorial text-4xl text-primary">C'est un match !</h2><p className="mt-2 font-ui text-sm text-foreground/80">Ton choix est aussi celui du groupe.</p></div>}
-        <p className="font-ui text-xs uppercase tracking-[0.25em] text-muted-foreground">Résultats S{results.semaine}</p>
-        {results.winner && (
-          <div className="mt-4 rounded-[18px] border border-primary bg-primary/10 p-6 text-center shadow-[0_0_40px_-12px_hsl(var(--primary)/0.6)]">
-            <p className="font-ui text-xs uppercase tracking-[0.2em] text-muted-foreground">Gagnant</p>
-            <p className="mt-2 font-editorial text-4xl text-primary">{results.winner.artiste}</p>
-            <p className="mt-1 font-ui text-sm text-muted-foreground">{results.winner.stars} choix</p>
+        {winner ? <>
+          <div className="relative h-[56svh] min-h-[430px] max-h-[620px] overflow-hidden rounded-b-[10px]">
+            <Cover r={winner} className="absolute inset-0 h-full w-full" />
+            <div className="absolute inset-x-0 bottom-0 z-10 p-6 pb-8">
+              <div className="results-winner-enter">
+                <div className="mb-4 h-px w-14 bg-primary" />
+                <p className="font-ui text-xs font-semibold uppercase tracking-[0.2em] text-primary">Gagnant · Semaine {results.semaine}</p>
+                <h2 className="mt-2 font-editorial text-4xl font-semibold text-foreground">{winner.artiste}</h2>
+                <p className="mt-1 font-ui text-base text-foreground/80">{[winner.genre, winner.ville].filter(Boolean).join(' · ')}</p>
+              </div>
+            </div>
+            <div className="results-confetti pointer-events-none absolute inset-0 z-20 motion-reduce:hidden" aria-hidden="true">
+              {Array.from({ length: 12 }, (_, i) => <span key={i} style={{ left: `${8 + ((i * 17) % 84)}%`, animationDelay: `${(i % 4) * 90}ms` }} />)}
+            </div>
           </div>
-        )}
-        {results.matches.length > 0 && <div className="mt-6 space-y-2"><p className="font-ui text-xs uppercase tracking-[0.2em] text-primary">Matchs du groupe</p><MatchList matches={results.matches} /></div>}
-        <p className="mt-6 text-center font-ui text-sm">
-          {results.myStar ? (flair ? <span className="text-primary">Ton choix était le gagnant.</span> : <span className="text-muted-foreground">Ton choix était sur un autre artiste cette fois.</span>)
-            : <span className="text-muted-foreground">Tu n'avais pas fait de choix cette semaine-là.</span>}
-        </p>
-        <Button className="mt-8 h-14 w-full rounded-[10px] text-base" onClick={() => { localStorage.setItem(resultsKey, '1'); setPhase(closed || allMainDone ? 'recap' : 'main'); }}>
-          Découvrir la sélection de la semaine
-        </Button>
+          <div className="px-4 pb-8 pt-7">
+            <p className="font-editorial text-2xl leading-snug text-foreground">{winner.stars} investisseur{winner.stars > 1 ? 's' : ''} sur {results.totalVoters} l'aurai{winner.stars > 1 ? 'ent' : 't'} signé.</p>
+            <div className="mt-8 space-y-5" aria-label="Classement des artistes">
+              {results.ranking.map((artist) => (
+                <div key={artist.artist_id} className="grid grid-cols-[46px_1fr_auto] items-center gap-3">
+                  <Cover r={artist} className="h-[46px] w-[46px] !rounded-full" />
+                  <div className="min-w-0">
+                    <p className="truncate font-ui text-base font-semibold text-foreground">{artist.artiste}</p>
+                    <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted">
+                      <div className="h-full rounded-full bg-primary" style={{ width: `${(artist.stars / maxVotes) * 100}%` }} />
+                    </div>
+                  </div>
+                  <span className="font-ui text-sm tabular-nums text-muted-foreground">{artist.stars} vote{artist.stars > 1 ? 's' : ''}</span>
+                </div>
+              ))}
+            </div>
+            <div className={`mt-8 border-l-2 px-4 py-2 ${flair ? 'border-primary bg-primary/10 text-primary' : 'border-border text-muted-foreground'}`}>
+              <p className="font-ui text-base font-semibold">{flair ? 'Tu avais vu juste !' : results.myStar ? `Ta voix est allée à ${myArtist?.artiste || 'ton artiste'}.` : "Tu n'avais pas voté cette semaine-là."}</p>
+            </div>
+            <Button className="mt-8 h-14 w-full rounded-[10px] text-base" onClick={() => { localStorage.setItem(resultsKey, '1'); setPhase(closed || allMainDone ? 'recap' : 'main'); }}>
+              Découvrir la sélection de la semaine
+            </Button>
+          </div>
+        </> : <div className="px-4 py-12"><p className="font-ui text-muted-foreground">Les résultats ne sont pas encore disponibles.</p></div>}
       </section>
     );
   }

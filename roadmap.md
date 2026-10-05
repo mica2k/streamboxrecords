@@ -11,3 +11,4 @@
 - [x] Précharger les images utilisées dans le récapitulatif.
 - [x] Remplacer le compteur de cartes par des barres de progression sur la photo.
 - [x] Ajouter une remise à zéro confirmée des swipes, avis et vote hebdomadaire.
+- [x] Conserver les artistes passés et présenter les résultats hebdomadaires complets.

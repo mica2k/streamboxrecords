@@ -444,7 +444,7 @@ const SelectionPage = () => {
       </div>
     </header>
     <div className={`mx-auto w-full px-4 ${listMode ? "max-w-2xl py-6" : "max-w-[452px] pb-6 pt-3 lg:[&_*]:!text-base lg:[&_h2]:!text-[28px] lg:[&_h3]:!text-[28px]"}`}>
-      <p className="font-ui text-xs uppercase tracking-[0.25em] text-primary">Sélection · Semaine {semaine}</p>
+      {game.results && !localStorage.getItem(`sbr_results_seen_${game.results.semaine}`) ? null : <p className="font-ui text-xs uppercase tracking-[0.25em] text-primary">Sélection · Semaine {semaine}</p>}
       <h1 className="sr-only">SBR · Sélection de la semaine {semaine}</h1>
       {propMsg?.ok && !proposing && <p role="status" className="mt-2 font-ui text-sm text-primary">{propMsg.text}</p>}
       {pinMsg?.ok && !changing && <p role="status" className="mt-2 font-ui text-sm text-primary">{pinMsg.text}</p>}
