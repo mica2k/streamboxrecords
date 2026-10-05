@@ -134,6 +134,13 @@
       "when": 1791026304772,
       "tag": "0018_reset_investor_week",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1791194041086,
+      "tag": "0019_create_selection_history",
+      "breakpoints": true
     }
   ]
 }
