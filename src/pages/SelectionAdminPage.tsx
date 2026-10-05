@@ -32,8 +32,6 @@ const SelectionAdminPage = () => {
   const [newPins, setNewPins] = useState<Record<string, string>>({});
   const [phones, setPhones] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState<string | null>(null);
-  const [refreshing, setRefreshing] = useState(false);
-  const [refreshMsg, setRefreshMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const remaining = useRemaining(data?.closesAt);
   const [adding, setAdding] = useState(false);
   const [newNom, setNewNom] = useState('');
@@ -119,16 +117,6 @@ const SelectionAdminPage = () => {
       .sort((a, b) => b[0].localeCompare(a[0], undefined, { numeric: true }))
       .map(([semaine, arts]) => ({ semaine, best: [...arts.values()].sort((a, b) => b.n - a.n)[0] }));
   }, [data, week]);
-
-  const refresh = async () => {
-    setRefreshing(true); setRefreshMsg(null);
-    const r = await callSelection({ action: 'admin_refresh', t: token });
-    setRefreshing(false);
-    if (r.ok && r.data?.ok) {
-      setData((d) => (d ? { ...d, derniere_maj: r.data.derniere_maj } : d));
-      setRefreshMsg({ ok: true, text: `Sélection mise à jour (${r.data.count} lignes). Rechargez pour voir les changements.` });
-    } else setRefreshMsg({ ok: false, text: 'Échec : l’ancienne sélection est conservée.' });
-  };
 
   const reset = async (inv: Investor) => {
     if (!confirm(`Réinitialiser le code de ${inv.nom} ? Ses appareils seront déconnectés.`)) return;
@@ -222,13 +210,8 @@ const SelectionAdminPage = () => {
         {/* Actions */}
         <section className={`${card} space-y-3`}>
           <p className="text-muted-foreground">Dernière mise à jour de la sélection : <span className="text-foreground">{fmt(data.derniere_maj)}</span></p>
-          <div className="flex flex-col gap-2 sm:flex-row">
-            <Button className="h-12 rounded-[10px]" disabled={refreshing} onClick={refresh}>
-              {refreshing ? 'Mise à jour…' : 'Mettre à jour la sélection maintenant'}
-            </Button>
-            <Button variant="outline" className="h-12 rounded-[10px]" onClick={exportCsv}>Exporter les votes (CSV)</Button>
-          </div>
-          {refreshMsg && <p className={refreshMsg.ok ? 'text-primary' : 'text-destructive'}>{refreshMsg.text}</p>}
+          <p className="text-muted-foreground">Mise à jour automatique à l’ouverture si le cache dépasse 5 minutes, et toutes les heures.</p>
+          <Button variant="outline" className="h-12 rounded-[10px]" onClick={exportCsv}>Exporter les votes (CSV)</Button>
         </section>
 
         {/* Investors */}

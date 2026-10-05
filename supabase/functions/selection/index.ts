@@ -5,7 +5,7 @@ import { refreshSelection } from '../_shared/sheet.ts'
 const json = (data: unknown, status = 200) =>
   new Response(JSON.stringify(data), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
 
-const SIX_H = 6 * 3600 * 1000
+const CACHE_MAX_AGE_MS = 5 * 60 * 1000
 async function loadRows(admin: any) {
   const { data } = await admin.from('selection').select('semaine, rang, type, id, artiste, genre, ville, score, angle, lien_ecoute, embed_url, spotify, apple_music, instagram, youtube, tiktok, auditeurs_spotify, abonnes_instagram, dernier_titre, style, statut, faits_marquants, detecte_via, sbr_aide, image, photo, video, thumbnail_url').order('row_id')
   return ((data || []) as Record<string, string | null>[]).map((r) =>
@@ -32,11 +32,25 @@ function closesAt(openedIso: string | null): string {
   const sunday = new Date(Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate() + ((7 - dow) % 7), 23, 59, 59))
   return new Date(sunday.getTime() - brusselsOffsetMin(sunday) * 60000).toISOString()
 }
-function refreshIfStale(admin: any, maj: string | null) {
-  if (maj && Date.now() - new Date(maj).getTime() < SIX_H) return
-  const p = refreshSelection(admin).then((r) => console.log('background refresh', r))
-  // @ts-ignore EdgeRuntime is provided by the Supabase runtime
-  if (typeof EdgeRuntime !== 'undefined') EdgeRuntime.waitUntil(p)
+function isCacheStale(maj: string | null) {
+  if (!maj) return true
+  const updatedAt = new Date(maj).getTime()
+  return !Number.isFinite(updatedAt) || Date.now() - updatedAt >= CACHE_MAX_AGE_MS
+}
+
+async function refreshBeforeLoad(admin: any, maj: string | null) {
+  if (!isCacheStale(maj)) return
+  const refresh = refreshSelection(admin).then((result) => {
+    console.log('automatic selection refresh', result)
+    return result
+  })
+  // Keep the page responsive if the Sheet is slow. The refresh continues and
+  // the previous cache remains available when the external request fails.
+  try { (globalThis as any).EdgeRuntime?.waitUntil(refresh) } catch { /* noop */ }
+  await Promise.race([
+    refresh,
+    new Promise((resolve) => setTimeout(resolve, 7000)),
+  ])
 }
 
 function safeEqual(a: string, b: string) {
@@ -389,8 +403,9 @@ Deno.serve(async (req) => {
   if (action === 'load') {
     await admin.from('investors').update({ last_seen: new Date().toISOString(), visits: (me.visits || 0) + 1 }).eq('id', me.id)
     try {
+      const previousMeta = await getMetaFull(admin)
+      await refreshBeforeLoad(admin, previousMeta.derniere_maj)
       const [rows, meta] = await Promise.all([loadRows(admin), getMetaFull(admin)])
-      refreshIfStale(admin, meta.derniere_maj)
       const closes = closesAt(meta.ouverte_le)
       const semaine = rows.find((r) => r.semaine)?.semaine || ''
       let voted: string[] = []

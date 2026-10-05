@@ -5,3 +5,4 @@
 - Resolve and persist artist cover thumbnails during server-side selection refresh so private clients never call third-party oEmbed endpoints.
 - Reset an investor's weekly swipes, reviews, and signing vote through one service-role-only database function so partial resets cannot occur.
 - Archive each cached weekly artist lineup before replacement so past results retain names and cover imagery.
+- Refresh the private selection cache automatically when it is older than five minutes and hourly at minute 15, so week rollover never depends on an admin action.
