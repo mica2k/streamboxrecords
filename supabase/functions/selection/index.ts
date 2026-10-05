@@ -141,7 +141,8 @@ async function weekStats(admin: any, semaine: string, meId: string) {
   const ranking = artists.map((artist: Record<string, string>) => ({
     ...artist,
     stars: by.get(artist.artist_id || artist.id)?.stars || 0,
-  })).sort((a: Record<string, string | number>, b: Record<string, string | number>) =>
+  })).filter((a: Record<string, string | number>) => (String(a.type || '').toLowerCase() === 'selection') || Number(a.stars) > 0)
+    .sort((a: Record<string, string | number>, b: Record<string, string | number>) =>
     Number(b.stars) - Number(a.stars) || Number(a.rang || 999) - Number(b.rang || 999))
   const winnerArtist = winner ? ranking.find((a: Record<string, string>) => (a.artist_id || a.id) === winner?.artist_id) : null
   if (winner && winnerArtist) winner = { ...winner, ...winnerArtist }
