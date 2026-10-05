@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Heart, MessageCircle, RotateCcw, X, Star } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { ArtistProfile, LINKS, Player, formatCompact, statusClass, statusLabel, type Row } from './ArtistProfile';
+import { ArtistProfile, LINKS, Player, toEmbed, formatCompact, statusClass, statusLabel, type Row } from './ArtistProfile';
 
 export type Swipe = { artist_id: string; artiste?: string; direction: 'droite' | 'gauche'; secondes_ecoutees: number; commentaire?: string | null };
 type CallFn = (payload: Record<string, unknown>) => Promise<{ ok: boolean; status: number; data: any }>;
@@ -63,16 +63,24 @@ export const Cover = ({ r, className = '', interactive = false, width = 800, laz
 
 /** Warms the covers and the players of the next cards while the current one plays. */
 const Prefetch = ({ rows }: { rows: Row[] }) => {
-  const [ready, setReady] = useState(false);
-  useEffect(() => { rows.forEach(preloadRow); }, [rows]);
-  // Let the current player load first, then warm the next embeds offscreen.
-  useEffect(() => { const t = setTimeout(() => setReady(true), 1500); return () => clearTimeout(t); }, []);
-  if (!ready) return null;
-  return (
-    <div aria-hidden="true" className="pointer-events-none fixed -left-[9999px] top-0 w-[360px] opacity-0" inert="">
-      {rows.map((r) => <div key={r.id}><Player url={r.embed_url || r.lien_ecoute} /></div>)}
-    </div>
-  );
+  const key = rows.map((r) => r.id).join(',');
+  useEffect(() => {
+    rows.forEach(preloadRow);
+    // Warm the next embeds after the current player had time to start.
+    const t = setTimeout(() => rows.forEach((r) => {
+      const raw = r.embed_url || r.lien_ecoute;
+      if (!raw || !/^https:\/\//.test(raw)) return;
+      const href = toEmbed(raw);
+      if (preloaded.has(href)) return;
+      preloaded.add(href);
+      const link = document.createElement('link');
+      link.rel = 'prefetch'; link.as = 'document'; link.href = href;
+      document.head.appendChild(link);
+    }), 1200);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+  return null;
 };
 
 const CITY_DISTANCE: Record<string, number> = { bruxelles: 0, brussels: 0, anderlecht: 7, ixelles: 4, schaerbeek: 5, uccle: 7, waterloo: 18, wavre: 29, leuven: 29, louvain: 29, mechelen: 31, malines: 31, anvers: 45, antwerpen: 45, gand: 56, gent: 56, charleroi: 61, namur: 66, mons: 67, liege: 98, liège: 98, bruges: 97, brugge: 97 };

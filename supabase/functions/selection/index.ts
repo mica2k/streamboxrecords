@@ -47,10 +47,7 @@ async function refreshBeforeLoad(admin: any, maj: string | null) {
   // Keep the page responsive if the Sheet is slow. The refresh continues and
   // the previous cache remains available when the external request fails.
   try { (globalThis as any).EdgeRuntime?.waitUntil(refresh) } catch { /* noop */ }
-  await Promise.race([
-    refresh,
-    new Promise((resolve) => setTimeout(resolve, 7000)),
-  ])
+  // Navigation never waits on the Sheet: the page is served from the cache.
 }
 
 function safeEqual(a: string, b: string) {
@@ -405,7 +402,7 @@ Deno.serve(async (req) => {
     await admin.from('investors').update({ last_seen: new Date().toISOString(), visits: (me.visits || 0) + 1 }).eq('id', me.id)
     try {
       const previousMeta = await getMetaFull(admin)
-      await refreshBeforeLoad(admin, previousMeta.derniere_maj)
+      void refreshBeforeLoad(admin, previousMeta.derniere_maj)
       const [rows, meta] = await Promise.all([loadRows(admin), getMetaFull(admin)])
       const closes = closesAt(meta.ouverte_le)
       const semaine = rows.find((r) => r.semaine)?.semaine || ''
