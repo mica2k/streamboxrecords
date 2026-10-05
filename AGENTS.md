@@ -4,3 +4,4 @@
 - Route all investor selection reads and writes through the `selection` Edge Function because the selection is private and session-validated server-side.
 - Resolve and persist artist cover thumbnails during server-side selection refresh so private clients never call third-party oEmbed endpoints.
 - Reset an investor's weekly swipes, reviews, and signing vote through one service-role-only database function so partial resets cannot occur.
+- Archive each cached weekly artist lineup before replacement so past results retain names and cover imagery.

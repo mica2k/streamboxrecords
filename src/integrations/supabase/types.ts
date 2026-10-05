@@ -472,6 +472,51 @@ export type Database = {
         }
         Relationships: []
       }
+      selection_history: {
+        Row: {
+          archived_at: string
+          artist_id: string
+          artiste: string | null
+          genre: string | null
+          image: string | null
+          photo: string | null
+          rang: string | null
+          semaine: string
+          thumbnail_url: string | null
+          type: string | null
+          video: string | null
+          ville: string | null
+        }
+        Insert: {
+          archived_at?: string
+          artist_id: string
+          artiste?: string | null
+          genre?: string | null
+          image?: string | null
+          photo?: string | null
+          rang?: string | null
+          semaine: string
+          thumbnail_url?: string | null
+          type?: string | null
+          video?: string | null
+          ville?: string | null
+        }
+        Update: {
+          archived_at?: string
+          artist_id?: string
+          artiste?: string | null
+          genre?: string | null
+          image?: string | null
+          photo?: string | null
+          rang?: string | null
+          semaine?: string
+          thumbnail_url?: string | null
+          type?: string | null
+          video?: string | null
+          ville?: string | null
+        }
+        Relationships: []
+      }
       selection_meta: {
         Row: {
           derniere_maj: string | null

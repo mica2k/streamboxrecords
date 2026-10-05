@@ -100,6 +100,20 @@ export async function refreshSelection(admin: any): Promise<{ ok: boolean; count
     const rows = await fetchSheet()
     const thumbnails = await Promise.all(rows.map(resolveThumbnail))
     rows.forEach((row, index) => { row.thumbnail_url = thumbnails[index] || '' })
+    // Preserve the currently cached artists before replacing the live week.
+    // Results can then keep their names and covers after the Sheet advances.
+    const { data: current, error: currentError } = await admin.from('selection')
+      .select('semaine, id, rang, type, artiste, genre, ville, thumbnail_url, image, photo, video')
+    if (currentError) console.error('selection history read failed', currentError)
+    else if (current?.length) {
+      const archived = current.filter((row: Record<string, string>) => row.semaine && row.id).map((row: Record<string, string>) => ({
+        semaine: row.semaine, artist_id: row.id, rang: row.rang, type: row.type,
+        artiste: row.artiste, genre: row.genre, ville: row.ville, thumbnail_url: row.thumbnail_url,
+        image: row.image, photo: row.photo, video: row.video,
+      }))
+      const { error: historyError } = await admin.from('selection_history').upsert(archived, { onConflict: 'semaine,artist_id' })
+      if (historyError) console.error('selection history archive failed', historyError)
+    }
     const { error } = await admin.rpc('replace_selection', { _rows: rows })
     if (error) { console.error('replace_selection failed', error); return { ok: false, error: 'db' } }
     return { ok: true, count: rows.length }

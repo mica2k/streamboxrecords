@@ -115,7 +115,23 @@ async function weekStats(admin: any, semaine: string, meId: string) {
   for (const c of by.values()) if (c.stars > 0 && (!winner || c.stars > winner.stars)) winner = { artist_id: c.artist_id, artiste: c.artiste, stars: c.stars }
   const matches = [...by.values()].filter((c) => c.fans.size >= 4).map(({ artist_id, artiste, stars, hearts }) => ({ artist_id, artiste, stars, hearts }))
     .sort((a, b) => b.stars - a.stars || b.hearts - a.hearts)
-  return { semaine, winner, matches, myStar }
+  const voterIds = new Set((vs || []).map((v: { investor_id: string }) => v.investor_id).filter(Boolean))
+  const { data: archived } = await admin.from('selection_history')
+    .select('artist_id, rang, type, artiste, genre, ville, thumbnail_url, image, photo, video')
+    .eq('semaine', semaine)
+  let artists = (archived || []).filter((r: Record<string, string>) => (r.type || '').toLowerCase() === 'selection')
+  if (!artists.length) {
+    const live = await loadRows(admin)
+    artists = live.filter((r) => r.semaine === semaine && (r.type || '').toLowerCase() === 'selection')
+  }
+  const ranking = artists.map((artist: Record<string, string>) => ({
+    ...artist,
+    stars: by.get(artist.artist_id || artist.id)?.stars || 0,
+  })).sort((a: Record<string, string | number>, b: Record<string, string | number>) =>
+    Number(b.stars) - Number(a.stars) || Number(a.rang || 999) - Number(b.rang || 999))
+  const winnerArtist = winner ? ranking.find((a: Record<string, string>) => (a.artist_id || a.id) === winner?.artist_id) : null
+  if (winner && winnerArtist) winner = { ...winner, ...winnerArtist }
+  return { semaine, winner, ranking, totalVoters: voterIds.size, matches, myStar }
 }
 async function myStreak(admin: any, meId: string, semaine: string) {
   const { data } = await admin.from('votes').select('semaine').eq('investor_id', meId)
