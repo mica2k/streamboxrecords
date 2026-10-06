@@ -341,8 +341,19 @@ Deno.serve(async (req) => {
     return json({ ok: true })
   }
 
-  if (action === 'admin' || action === 'admin_reset' || action === 'admin_refresh' || action === 'admin_phone' || action === 'admin_add' || action === 'admin_revoke') {
+  if (action === 'admin' || action === 'admin_reset' || action === 'admin_refresh' || action === 'admin_phone' || action === 'admin_add' || action === 'admin_revoke' || action === 'admin_rename') {
     if (!isAdmin) return json({ error: 'forbidden' }, 403)
+    if (action === 'admin_rename') {
+      const investorId = typeof body?.investorId === 'string' ? body.investorId : ''
+      const nom = typeof body?.nom === 'string' ? body.nom.trim().replace(/\s+/g, ' ') : ''
+      if (!/^[0-9a-f-]{36}$/.test(investorId) || nom.length < 2 || nom.length > 80) return json({ error: 'invalid_name' }, 400)
+      const { data: renamed, error } = await admin.rpc('rename_investor', { _investor_id: investorId, _nom: nom })
+      if (error) {
+        const known = ['duplicate', 'not_found', 'invalid_name'].find((code) => error.message.includes(code))
+        return json({ error: known || 'failed' }, known === 'duplicate' ? 409 : known === 'not_found' ? 404 : known ? 400 : 500)
+      }
+      return json({ ok: true, nom: renamed })
+    }
     if (action === 'admin_add') {
       const nom = typeof body?.nom === 'string' ? body.nom.trim().replace(/\s+/g, ' ').slice(0, 80) : ''
       const email = typeof body?.email === 'string' ? body.email.trim().toLowerCase().slice(0, 255) : ''

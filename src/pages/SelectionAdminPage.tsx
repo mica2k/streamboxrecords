@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { callSelection, TOKEN_KEY } from './SelectionPage';
 import { useRemaining, fmtRemaining } from '@/lib/countdown';
+import { Pencil, Check, X } from 'lucide-react';
 
 type Investor = { id: string; nom: string; last_seen: string | null; visits: number; pin_locked_until: string | null; phone: string | null };
 type Vote = { semaine: string; artist_id: string; artiste: string | null; investisseur: string; investor_id: string | null; voted_at: string };
@@ -39,6 +40,29 @@ const SelectionAdminPage = () => {
   const [addErr, setAddErr] = useState<string | null>(null);
   const [created, setCreated] = useState<{ nom: string; pin: string } | null>(null);
   const [copied, setCopied] = useState(false);
+  const [editingName, setEditingName] = useState<string | null>(null);
+  const [nameDraft, setNameDraft] = useState('');
+  const [nameError, setNameError] = useState<string | null>(null);
+
+  const renameInvestor = async (e: React.FormEvent, inv: Investor) => {
+    e.preventDefault();
+    const nom = nameDraft.trim().replace(/\s+/g, ' ');
+    if (nom.length < 2 || nom.length > 80) { setNameError('Nom : 2 à 80 caractères.'); return; }
+    setBusy(inv.id); setNameError(null);
+    try {
+      const result = await callSelection({ action: 'admin_rename', t: token, investorId: inv.id, nom });
+      if (!result.ok) {
+        setNameError(result.data?.error === 'duplicate' ? 'Un investisseur porte déjà ce nom.' : 'Le nom n’a pas pu être modifié. Réessayez.');
+        return;
+      }
+      const refreshed = await callSelection({ action: 'admin', t: token });
+      if (refreshed.ok) setData(refreshed.data);
+      else setData((d) => d ? { ...d, investors: d.investors.map((i) => i.id === inv.id ? { ...i, nom: result.data.nom } : i), votes: d.votes.map((v) => v.investor_id === inv.id ? { ...v, investisseur: result.data.nom } : v) } : d);
+      setEditingName(null);
+    } catch {
+      setNameError('Le nom n’a pas pu être modifié. Réessayez.');
+    } finally { setBusy(null); }
+  };
 
   const welcome = (nom: string, code: string) =>
     `Salut ${nom}, chaque semaine SBR sélectionne 3 artistes belges à écouter, et tu votes pour celui que tu signerais. Page : https://streambox-records.com/selection. Choisis ton nom et entre ton code ${code} (tu peux le changer ensuite).`;
@@ -264,11 +288,24 @@ const SelectionAdminPage = () => {
             return (
               <article key={inv.id} className={`rounded-[10px] border p-4 font-ui text-sm md:p-5 ${statusStyle}`}>
                 <div className="flex items-start justify-between gap-3">
-                  <p className="text-base font-semibold">{inv.nom}</p>
+                  <div className="flex min-w-0 items-center gap-2">
+                    <p className="break-words text-base font-semibold">{inv.nom}</p>
+                    <Button type="button" variant="ghost" size="icon" className="h-9 w-9 shrink-0" title="Modifier le nom" aria-label={`Modifier le nom de ${inv.nom}`} disabled={busy !== null} onClick={() => { setEditingName(inv.id); setNameDraft(inv.nom); setNameError(null); }}><Pencil className="h-4 w-4" /></Button>
+                  </div>
                   <span className={`shrink-0 rounded-[10px] border px-2 py-1 text-xs ${badgeStyle}`}>
                     {has ? 'A voté' : never ? 'Jamais connecté' : 'Connecté, pas voté'}
                   </span>
                 </div>
+                {editingName === inv.id && (
+                  <form onSubmit={(e) => renameInvestor(e, inv)} className="mt-3 space-y-2">
+                    <div className="flex items-center gap-2">
+                      <Input aria-label={`Nouveau nom de ${inv.nom}`} value={nameDraft} onChange={(e) => setNameDraft(e.target.value)} maxLength={80} autoFocus required disabled={busy === inv.id} className="h-11 min-w-0 rounded-[10px]" />
+                      <Button type="submit" size="icon" className="h-11 w-11 shrink-0" title="Enregistrer le nom" aria-label="Enregistrer le nom" disabled={busy === inv.id}><Check className="h-4 w-4" /></Button>
+                      <Button type="button" variant="outline" size="icon" className="h-11 w-11 shrink-0" title="Annuler" aria-label="Annuler la modification du nom" disabled={busy === inv.id} onClick={() => { setEditingName(null); setNameError(null); }}><X className="h-4 w-4" /></Button>
+                    </div>
+                    {nameError && <p role="alert" className="text-destructive">{nameError}</p>}
+                  </form>
+                )}
                 <p className="mt-1 text-muted-foreground">
                   Pour : <span className="text-foreground">{has ? wv.map((v) => v.artiste || v.artist_id).join(', ') : '—'}</span>
                 </p>
