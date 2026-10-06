@@ -719,6 +719,10 @@ export type Database = {
           read_ct: number
         }[]
       }
+      rename_investor: {
+        Args: { _investor_id: string; _nom: string }
+        Returns: string
+      }
       replace_selection: { Args: { _rows: Json }; Returns: undefined }
       replace_weekly_vote: {
         Args: {
