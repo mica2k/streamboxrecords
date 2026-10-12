@@ -38,16 +38,16 @@ function isCacheStale(maj: string | null) {
   return !Number.isFinite(updatedAt) || Date.now() - updatedAt >= CACHE_MAX_AGE_MS
 }
 
-async function refreshBeforeLoad(admin: any, maj: string | null) {
-  if (!isCacheStale(maj)) return
+// Every page open re-reads the Sheet so the displayed week always comes from it.
+// Waits up to 8 s; if the Sheet is slow, the refresh finishes in the background
+// and the last synced week is served instead.
+async function refreshBeforeLoad(admin: any, _maj: string | null) {
   const refresh = refreshSelection(admin).then((result) => {
-    console.log('automatic selection refresh', result)
+    console.log('selection sync on open', result)
     return result
   })
-  // Keep the page responsive if the Sheet is slow. The refresh continues and
-  // the previous cache remains available when the external request fails.
   try { (globalThis as any).EdgeRuntime?.waitUntil(refresh) } catch { /* noop */ }
-  // Navigation never waits on the Sheet: the page is served from the cache.
+  await Promise.race([refresh, new Promise((r) => setTimeout(r, 8000))])
 }
 
 function safeEqual(a: string, b: string) {
