@@ -402,6 +402,7 @@ Deno.serve(async (req) => {
       admin.from('propositions').select('created_at, investisseur, artiste, lien, commentaire').order('created_at', { ascending: false }).limit(500),
       admin.from('avis').select('semaine, investisseur, artiste, texte, updated_at').order('updated_at', { ascending: false }).limit(1000),
     ])
+    await refreshBeforeLoad(admin, null)
     const rows = await loadRows(admin)
     const current = rows.find((r) => r.semaine)?.semaine || ''
     const meta = await getMetaFull(admin)
@@ -413,7 +414,7 @@ Deno.serve(async (req) => {
     await admin.from('investors').update({ last_seen: new Date().toISOString(), visits: (me.visits || 0) + 1 }).eq('id', me.id)
     try {
       const previousMeta = await getMetaFull(admin)
-      void refreshBeforeLoad(admin, previousMeta.derniere_maj)
+      await refreshBeforeLoad(admin, previousMeta.derniere_maj)
       const [rows, meta] = await Promise.all([loadRows(admin), getMetaFull(admin)])
       const closes = closesAt(meta.ouverte_le)
       const semaine = rows.find((r) => r.semaine)?.semaine || ''
