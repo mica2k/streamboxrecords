@@ -48,7 +48,13 @@ describe('explicit final submission', () => {
     render(<DemosPage />);
     reachFinalStep();
     fireEvent.change(screen.getByLabelText(fr.demos.message), { target: { value: 'Completed at the final step' } });
-    fireEvent.click(screen.getByRole('button', { name: fr.demos.submit }));
+    const button = screen.getByRole('button', { name: fr.demos.submit });
+    const form = button.closest('form');
+    if (!form) throw new Error('Missing form');
+    // jsdom does not populate submitter for the button's default submit action.
+    const event = new Event('submit', { bubbles: true, cancelable: true });
+    Object.defineProperty(event, 'submitter', { value: button });
+    fireEvent(form, event);
     await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Received'));
     expect(mocks.insert).toHaveBeenCalledTimes(1);
     expect(mocks.insert).toHaveBeenCalledWith(expect.objectContaining({
