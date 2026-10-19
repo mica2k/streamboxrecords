@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Empêcher l’envoi prématuré des candidatures et vérifier les quatre étapes jusqu’à la confirmation.
+
 - [x] Corriger Margaux en Margot et permettre la modification des noms par l’admin sans changer les votes ni les codes.
 
 - [x] Limiter le vote principal à un choix par investisseur et semaine, modifiable avant clôture.
