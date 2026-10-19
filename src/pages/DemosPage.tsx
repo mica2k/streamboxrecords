@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import abstractCables from '@/assets/abstract-session-cables.jpg';
 import abstractGlass from '@/assets/abstract-session-glass.jpg';
 import abstractGesture from '@/assets/abstract-session-gesture.jpg';
@@ -165,6 +165,7 @@ const DemosPage = () => {
   const [done, setDone] = useState(false);
   const [failed, setFailed] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
+  const submissionInFlight = useRef(false);
 
   const set = (key: keyof Values) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     setValues((v) => ({ ...v, [key]: e.target.value }));
@@ -278,7 +279,10 @@ const DemosPage = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const submitter = (e.nativeEvent as SubmitEvent).submitter;
+    if (step !== 3 || submitter?.getAttribute('data-final-submission') !== 'true' || submissionInFlight.current) return;
     if (!validate(0) || !validate(1) || !validate(2)) return;
+    submissionInFlight.current = true;
     setSending(true);
     setFailed(false);
     setUploadProgress(0);
@@ -359,6 +363,7 @@ const DemosPage = () => {
     } catch {
       setFailed(true);
     } finally {
+      submissionInFlight.current = false;
       setSending(false);
     }
   };
@@ -671,6 +676,7 @@ const DemosPage = () => {
 
                 {step < 3 ? (
                   <Button
+                    key="next-step"
                     type="button"
                     onClick={goNext}
                     disabled={sending}
@@ -680,7 +686,9 @@ const DemosPage = () => {
                   </Button>
                 ) : (
                   <Button
+                    key="final-submission"
                     type="submit"
+                    data-final-submission="true"
                     disabled={sending}
                     aria-busy={sending}
                     className="min-h-11 px-8 py-3 font-ui text-sm font-medium"
