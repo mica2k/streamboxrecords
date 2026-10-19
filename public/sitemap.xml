@@ -31,4 +31,13 @@
     <xhtml:link rel="alternate" hreflang="nl" href="https://streambox-records.com/demos" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://streambox-records.com/demos" />
   </url>
+  <url>
+    <loc>https://streambox-records.com/contact</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://streambox-records.com/contact" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://streambox-records.com/contact" />
+    <xhtml:link rel="alternate" hreflang="nl" href="https://streambox-records.com/contact" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://streambox-records.com/contact" />
+  </url>
 </urlset>
