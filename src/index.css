@@ -104,6 +104,54 @@
   }
 }
 
+/* Theme is scoped to the reporting page and its portalled selection menu. */
+.selection-dashboard {
+  --background: 210 20% 98%;
+  --foreground: 220 15% 14%;
+  --card: 0 0% 100%;
+  --card-foreground: 220 15% 14%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 220 15% 14%;
+  --primary: 347.17 69.48% 48.82%;
+  --primary-foreground: 0 0% 100%;
+  --accent: 347 75% 96%;
+  --accent-foreground: 347.17 69.48% 48.82%;
+  --muted: 210 15% 95%;
+  --muted-foreground: 220 8% 43%;
+  --border: 220 13% 89%;
+  --input: 220 13% 85%;
+  --ring: 347.17 69.48% 48.82%;
+  --destructive: 350 72% 43%;
+  --font-ui: 'Inter', system-ui, sans-serif;
+  --font-editorial: 'Inter', system-ui, sans-serif;
+  --dashboard-positive: hsl(151 48% 40%);
+  --dashboard-left: hsl(220 8% 76%);
+  --dashboard-votes: hsl(var(--primary));
+  --dashboard-grid: hsl(var(--border));
+  --dashboard-axis: hsl(var(--muted-foreground));
+  --dashboard-surface: hsl(var(--card));
+  --dashboard-ink: hsl(var(--foreground));
+  font-family: var(--font-ui);
+  letter-spacing: 0;
+}
+.selection-dashboard .dashboard-table th {
+  text-align: left;
+  font-weight: 500;
+  color: hsl(var(--muted-foreground));
+  background: hsl(var(--muted));
+  white-space: nowrap;
+}
+.selection-dashboard .dashboard-table th,
+.selection-dashboard .dashboard-table td {
+  padding: 14px 12px;
+  border-bottom: 1px solid hsl(var(--border));
+}
+.selection-dashboard .dashboard-table tbody tr:hover { background: hsl(var(--card)); }
+.selection-dashboard .dashboard-genre-chart { width: 100%; height: 340px; }
+@media (max-width: 640px) {
+  .selection-dashboard .dashboard-genre-chart { height: 300px; }
+}
+
 @layer components {
   @keyframes resultsWinnerEnter {
     from { opacity: 0; transform: translateY(12px); }

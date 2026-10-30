@@ -192,7 +192,8 @@ const SelectionAdminPage = () => {
       <div className="mx-auto max-w-3xl space-y-10 px-4 py-8 md:py-14">
         <header className="flex items-center justify-between gap-4">
           <p className={label}>SBR · Admin</p>
-          <span className="flex gap-4">
+          <span className="flex flex-wrap justify-end gap-4">
+            <Link to="/selection/admin/dashboard" className="font-ui text-sm text-muted-foreground underline underline-offset-4 hover:text-primary">Dashboard</Link>
             <Link to="/selection" className="font-ui text-sm text-muted-foreground underline underline-offset-4 hover:text-primary">← Sélection</Link>
             <a href="/selection?liste=1" className="font-ui text-sm text-muted-foreground underline underline-offset-4 hover:text-primary">Affichage en liste</a>
           </span>

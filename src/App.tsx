@@ -25,6 +25,7 @@ const selectionImport = () => import("./pages/SelectionPage");
 const selectionEarly = typeof window !== "undefined" && window.location.pathname.startsWith("/selection") ? selectionImport() : null;
 const SelectionPage = lazy(() => selectionEarly ?? selectionImport());
 const SelectionAdminPage = lazy(() => import("./pages/SelectionAdminPage"));
+const SelectionDashboardPage = lazy(() => import("./pages/SelectionDashboardPage"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 const queryClient = new QueryClient();
@@ -67,6 +68,7 @@ const App = () => (
               <Route path="/investors" element={<InvestorLoginPage />} />
               <Route path="/selection" element={<SelectionPage />} />
               <Route path="/selection/admin" element={<SelectionAdminPage />} />
+              <Route path="/selection/admin/dashboard" element={<SelectionDashboardPage />} />
               <Route path="/unsubscribe" element={<UnsubscribePage />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
