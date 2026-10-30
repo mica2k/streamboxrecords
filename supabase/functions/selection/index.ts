@@ -2,6 +2,7 @@ import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors'
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { refreshSelection } from '../_shared/sheet.ts'
 import { readDashboard } from './dashboard.ts'
+import { votingTarget as closesAt, isSelectionOpen } from '../_shared/voting-period.ts'
 
 const json = (data: unknown, status = 200) =>
   new Response(JSON.stringify(data), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
@@ -18,20 +19,6 @@ async function getMeta(admin: any): Promise<string | null> {
 async function getMetaFull(admin: any): Promise<{ derniere_maj: string | null; ouverte_le: string | null }> {
   const { data } = await admin.from('selection_meta').select('derniere_maj, ouverte_le').eq('id', 1).maybeSingle()
   return { derniere_maj: data?.derniere_maj ?? null, ouverte_le: data?.ouverte_le ?? null }
-}
-// Next Sunday 23:59:59 Europe/Brussels on or after the given date.
-function brusselsOffsetMin(d: Date) {
-  const s = new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Brussels', timeZoneName: 'shortOffset' }).formatToParts(d)
-    .find((p) => p.type === 'timeZoneName')?.value || 'GMT+1'
-  const m = s.match(/GMT([+-])(\d+)(?::(\d+))?/)
-  return m ? (m[1] === '-' ? -1 : 1) * (Number(m[2]) * 60 + Number(m[3] || 0)) : 60
-}
-function closesAt(openedIso: string | null): string {
-  const opened = openedIso ? new Date(openedIso) : new Date()
-  const local = new Date(opened.getTime() + brusselsOffsetMin(opened) * 60000)
-  const dow = local.getUTCDay()
-  const sunday = new Date(Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate() + ((7 - dow) % 7), 23, 59, 59))
-  return new Date(sunday.getTime() - brusselsOffsetMin(sunday) * 60000).toISOString()
 }
 function isCacheStale(maj: string | null) {
   if (!maj) return true
@@ -289,6 +276,15 @@ Deno.serve(async (req) => {
   const { data: adm } = await admin.from('investor_admins').select('investor_id').eq('investor_id', me.id).maybeSingle()
   const isAdmin = !!adm
 
+  // Mutations belong only to the currently synced Sheet selection, never to a time window.
+  if (['avis', 'reset_week', 'swipe', 'unswipe', 'follow', 'vote'].includes(action)) {
+    const meta = await getMetaFull(admin)
+    if (isCacheStale(meta.derniere_maj)) await refreshBeforeLoad(admin, meta.derniere_maj)
+    const rows = await loadRows(admin)
+    const currentWeek = rows.find((row) => row.semaine)?.semaine || ''
+    if (!isSelectionOpen(str(body?.semaine, 100), currentWeek)) return json({ error: 'selection_changed' }, 409)
+  }
+
   if (action === 'admin_dashboard') {
     if (!isAdmin) return json({ error: 'forbidden' }, 403)
     try {
@@ -332,7 +328,6 @@ Deno.serve(async (req) => {
     const rows = await loadRows(admin)
     const row = rows.find((r) => r.id === artistId && ['selection', 'bonus'].includes((r.type || '').toLowerCase()))
     if (!row) return json({ error: 'invalid_artist' }, 400)
-    if (Date.now() > new Date(closesAt((await getMetaFull(admin)).ouverte_le)).getTime()) return json({ error: 'closed' }, 403)
     if (!texte) await admin.from('avis').delete().eq('semaine', row.semaine).eq('investor_id', me.id).eq('artist_id', row.id)
     else {
       const { error } = await admin.from('avis').upsert({ semaine: row.semaine, investor_id: me.id, investisseur: me.nom, artist_id: row.id, artiste: row.artiste, texte, updated_at: new Date().toISOString() }, { onConflict: 'semaine,investor_id,artist_id' })
@@ -343,10 +338,9 @@ Deno.serve(async (req) => {
   }
 
   if (action === 'reset_week') {
-    const [rows, meta] = await Promise.all([loadRows(admin), getMetaFull(admin)])
+    const rows = await loadRows(admin)
     const semaine = rows.find((row) => row.semaine)?.semaine || ''
     if (!semaine) return json({ error: 'selection_unavailable' }, 503)
-    if (Date.now() > new Date(closesAt(meta.ouverte_le)).getTime()) return json({ error: 'closed' }, 403)
     const { error } = await admin.rpc('reset_investor_week', { _semaine: semaine, _investor_id: me.id })
     if (error) { console.error('reset week failed', error); return json({ error: 'failed' }, 500) }
     await postSheet({ type: 'swipe', semaine, id: '*', artiste: '*', investisseur: me.nom, email: me.email,
@@ -448,19 +442,18 @@ Deno.serve(async (req) => {
         followed = (sf || []).map((s: { artist_id: string }) => s.artist_id)
         swipes = sw || []
       }
-      // Live totals stay private to the admin. Investors receive them only once voting is closed.
-      if (Date.now() <= new Date(closes).getTime()) for (const k of Object.keys(counts)) delete counts[k]
-      const isClosed = Date.now() > new Date(closes).getTime()
+      // The current Sheet selection is always open; its live totals stay private.
+      for (const k of Object.keys(counts)) delete counts[k]
       const prev = semaine ? prevWeek(semaine) : null
       const [current, results, streak] = await Promise.all([
-        semaine && isClosed ? weekStats(admin, semaine, me.id) : null,
+        null,
         prev ? weekStats(admin, prev, me.id) : null,
         semaine ? myStreak(admin, me.id, semaine) : 0,
       ])
-      // Once closed (e.g. Monday morning before the Sheet switches week), the just-closed week is the result to show.
+      // Only historical selections can be shown as final results.
       const shown = current?.winner ? current : results?.winner ? results : null
       return json({ investor: me.nom, isAdmin, rows, voted, followed, swipes, streak,
-        matches: current?.matches || [], results: shown, counts, avis: myAvis, winner: await loadWinner(admin, semaine), closesAt: closes })
+        matches: [], results: shown, counts, avis: myAvis, winner: await loadWinner(admin, semaine), closesAt: closes, votingOpen: true })
     } catch {
       return json({ error: 'sheet_unavailable', investor: me.nom, isAdmin }, 502)
     }
@@ -471,7 +464,6 @@ Deno.serve(async (req) => {
     const rows = await loadRows(admin)
     const row = rows.find((r) => r.id === artistId && ['selection', 'bonus'].includes((r.type || '').toLowerCase()))
     if (!row) return json({ error: 'invalid_artist' }, 400)
-    if (Date.now() > new Date(closesAt((await getMetaFull(admin)).ouverte_le)).getTime()) return json({ error: 'closed' }, 403)
     if (action === 'unswipe') {
       await admin.from('swipes').delete().eq('semaine', row.semaine).eq('investor_id', me.id).eq('artist_id', row.id)
       await postSheet({ type: 'swipe', semaine: row.semaine, id: row.id, artiste: row.artiste, investisseur: me.nom, email: me.email,
@@ -505,7 +497,6 @@ Deno.serve(async (req) => {
     const rows = await loadRows(admin)
     const row = rows.find((r) => r.id === artistId && ['selection', 'bonus'].includes((r.type || '').toLowerCase()))
     if (!row) return json({ error: 'invalid_artist' }, 400)
-    if (Date.now() > new Date(closesAt((await getMetaFull(admin)).ouverte_le)).getTime()) return json({ error: 'closed' }, 403)
 
     const { data: existing } = await admin.from('suivis').select('id')
       .eq('semaine', row.semaine).eq('investor_id', me.id).eq('artist_id', row.id).maybeSingle()
@@ -531,7 +522,6 @@ Deno.serve(async (req) => {
     try { rows = await loadRows(admin) } catch { return json({ error: 'sheet_unavailable' }, 502) }
     const row = rows.find((r) => r.id === artistId && ['selection', 'bonus'].includes((r.type || '').toLowerCase()))
     if (!row) return json({ error: 'invalid_artist' }, 400)
-    if (Date.now() > new Date(closesAt((await getMetaFull(admin)).ouverte_le)).getTime()) return json({ error: 'closed' }, 403)
 
     const { data: replaced, error } = await admin.rpc('replace_weekly_vote', {
       _semaine: row.semaine, _investor_id: me.id, _investisseur: voter, _artist_id: row.id, _artiste: row.artiste,
