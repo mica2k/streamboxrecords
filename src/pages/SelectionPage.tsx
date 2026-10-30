@@ -77,6 +77,12 @@ const SelectionPage = () => {
   const [helpSignal, setHelpSignal] = useState(0);
   const [view, setView] = useState<{ to: 'deck' | 'recap' | 'results'; n: number }>({ to: 'deck', n: 0 });
 
+  useEffect(() => {
+    if (!proposing || !propMsg?.ok) return;
+    const timer = setTimeout(() => { setProposing(false); setMenuOpen(false); }, 2500);
+    return () => clearTimeout(timer);
+  }, [proposing, propMsg]);
+
   const logout = useCallback(() => {
     localStorage.removeItem(TOKEN_KEY);
     setToken(''); setInvestor(null); setRows(null); setIsAdmin(false); setVoted({}); setFollowed({});

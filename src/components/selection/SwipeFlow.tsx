@@ -211,7 +211,7 @@ const SwipeCard = ({ row, next, progress: deckProgress, disabled, canUndo, initi
                 <span key={progressIndex} className={`h-0.5 flex-1 rounded-full ${seen ? 'bg-primary' : 'bg-foreground/35'}`} />
               ))}
             </div>
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 p-5">
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 p-5 lg:hidden">
               {row.statut && <span className={`mb-2 inline-block rounded-[10px] border px-2 py-1 font-ui text-xs backdrop-blur-sm ${statusClass(row.statut)}`}>{statusLabel(row.statut)}</span>}
               <h2 className="break-words font-editorial text-4xl leading-none text-foreground">{row.artiste}</h2>
               <p className="mt-2 font-ui text-sm text-foreground/80">{[row.genre, row.ville].filter(Boolean).join(' · ')}</p>
@@ -220,6 +220,11 @@ const SwipeCard = ({ row, next, progress: deckProgress, disabled, canUndo, initi
           </div>
 
           <div className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain pb-12" onScroll={(event) => setProfileScrolled(event.currentTarget.scrollTop > 20)}>
+            <header className="hidden px-4 pt-5 lg:block">
+              <h2 className="break-words font-editorial text-3xl text-foreground">{row.artiste}</h2>
+              <p className="mt-2 font-ui text-sm text-muted-foreground">{[row.genre, row.ville].filter(Boolean).join(' · ')}</p>
+              {row.statut && <span className={`mt-3 inline-block rounded-[10px] border px-2 py-1 font-ui text-xs ${statusClass(row.statut)}`}>{statusLabel(row.statut)}</span>}
+            </header>
             <div className="px-3 pt-3"><Player url={row.embed_url || row.lien_ecoute} onPlayback={({ playing: active }) => { if (active) setStarted(true); setPlaying(active); }} /></div>
             {requireListen && spotify && <p className={`px-3 pt-3 font-ui text-xs ${unlocked ? 'text-primary' : 'text-muted-foreground'}`} aria-live="polite">
               {unlocked ? `Tu peux voter · ${Math.floor(elapsed)} s écoutées` : 'Lance l’extrait pour donner ton avis ou ton étoile.'}
@@ -265,7 +270,7 @@ const SwipeCard = ({ row, next, progress: deckProgress, disabled, canUndo, initi
             </div>
           </div>
           {!profileScrolled && (
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-card via-card/90 to-transparent px-4 pb-3 pt-10 text-center">
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-card via-card/90 to-transparent px-4 pb-3 pt-10 text-center lg:left-1/2">
               <p className="font-ui text-xs text-muted-foreground">Faire défiler pour en savoir plus</p>
             </div>
           )}
