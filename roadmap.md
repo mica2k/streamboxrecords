@@ -1,5 +1,8 @@
 # Roadmap
 
+- [ ] Ajouter le dashboard admin privé et son lien, avec lecture seule des quatre onglets.
+- [ ] Vérifier les calculs, la protection et l’affichage mobile du dashboard.
+
 - [x] Empêcher l’envoi prématuré des candidatures et vérifier les quatre étapes jusqu’à la confirmation (requêtes interceptées, aucun e-mail réel envoyé).
 
 - [x] Corriger Margaux en Margot et permettre la modification des noms par l’admin sans changer les votes ni les codes.
