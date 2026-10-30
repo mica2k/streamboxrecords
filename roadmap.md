@@ -1,5 +1,8 @@
 # Roadmap
 
+- [ ] Corriger les dix points de /selection et les détails mobile, sans modifier le dashboard ni le serveur de vote.
+- [ ] Vérifier l’écoute réelle, la confirmation de l’étoile, le récapitulatif et le menu sur mobile et ordinateur.
+
 - [x] Refondre uniquement le dashboard en quatre vues analytiques, filtres URL et croisés, export et relance copiée ; aucune modification des votes.
 - [x] Vérifier les règles de calcul et les parcours desktop/mobile du dashboard avec réponses interceptées ; lecture de la source réelle vérifiée séparément.
 
