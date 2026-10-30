@@ -148,6 +148,13 @@
       "when": 1791291223009,
       "tag": "0020_rename_investor_safely",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1793372438463,
+      "tag": "0021_create_duels",
+      "breakpoints": true
     }
   ]
 }

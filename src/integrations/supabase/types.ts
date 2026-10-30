@@ -165,6 +165,39 @@ export type Database = {
         }
         Relationships: []
       }
+      duels: {
+        Row: {
+          created_at: string
+          gagnant_id: string | null
+          id: string
+          investisseur: string | null
+          investor_id: string
+          pair_key: string
+          perdant_id: string | null
+          semaine: string
+        }
+        Insert: {
+          created_at?: string
+          gagnant_id?: string | null
+          id?: string
+          investisseur?: string | null
+          investor_id: string
+          pair_key: string
+          perdant_id?: string | null
+          semaine: string
+        }
+        Update: {
+          created_at?: string
+          gagnant_id?: string | null
+          id?: string
+          investisseur?: string | null
+          investor_id?: string
+          pair_key?: string
+          perdant_id?: string | null
+          semaine?: string
+        }
+        Relationships: []
+      }
       email_send_log: {
         Row: {
           created_at: string
@@ -607,6 +640,7 @@ export type Database = {
           commentaire: string | null
           created_at: string
           direction: string
+          ecoute_s: number | null
           id: string
           investisseur: string
           investor_id: string
@@ -620,6 +654,7 @@ export type Database = {
           commentaire?: string | null
           created_at?: string
           direction: string
+          ecoute_s?: number | null
           id?: string
           investisseur: string
           investor_id: string
@@ -633,6 +668,7 @@ export type Database = {
           commentaire?: string | null
           created_at?: string
           direction?: string
+          ecoute_s?: number | null
           id?: string
           investisseur?: string
           investor_id?: string
