@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Heart, MessageCircle, RotateCcw, X, Star } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { ArtistProfile, LINKS, Player, toEmbed, formatCompact, statusClass, statusLabel, type Row } from './ArtistProfile';
+import { duelPairs, pairKey, MAX_DUELS } from '@/lib/selection-order';
+import { ArtistProfile, Player, toEmbed, formatCompact, type Row } from './ArtistProfile';
 
 export type Swipe = { artist_id: string; artiste?: string; direction: 'droite' | 'gauche'; secondes_ecoutees: number; commentaire?: string | null };
 type CallFn = (payload: Record<string, unknown>) => Promise<{ ok: boolean; status: number; data: any }>;
@@ -95,7 +96,9 @@ type CardProps = {
   allowStar: boolean;
   requireListen: boolean;
   starred: boolean;
-  onDecide: (dir: Dir, secs: number, comment: string) => void;
+  onDecide: (dir: Dir, secs: number, comment: string, ecoute: number) => void;
+  counter?: string;
+  closing?: string;
   onUndo: () => void;
   onSkipBonus?: () => void;
 };
@@ -103,7 +106,9 @@ export type Dir = 'droite' | 'gauche' | 'star';
 
 const label = 'font-ui text-xs uppercase tracking-[0.15em] text-muted-foreground';
 
-const SwipeCard = ({ row, next, progress: deckProgress, disabled, canUndo, initialComment, allowStar, requireListen, starred, onDecide, onUndo, onSkipBonus }: CardProps) => {
+const SwipeCard = ({ row, next, progress: deckProgress, disabled, canUndo, initialComment, allowStar, requireListen, starred, onDecide, onUndo, onSkipBonus, counter, closing }: CardProps) => {
+  const listenStart = useRef<number | null>(null);
+  const ecoute = () => listenStart.current ? Math.round((Date.now() - listenStart.current) / 1000) : 0;
   const [elapsed, setElapsed] = useState(0);
   const [started, setStarted] = useState(false);
   const [playing, setPlaying] = useState(false);
@@ -113,7 +118,6 @@ const SwipeCard = ({ row, next, progress: deckProgress, disabled, canUndo, initi
   const [comment, setComment] = useState(initialComment);
   const [draft, setDraft] = useState(initialComment);
   const [shake, setShake] = useState(false);
-  const [profileScrolled, setProfileScrolled] = useState(false);
   const start = useRef<{ x: number; y: number; id: number; horizontal: boolean | null } | null>(null);
   const dragX = useRef(0);
   const frame = useRef(0);
@@ -135,9 +139,10 @@ const SwipeCard = ({ row, next, progress: deckProgress, disabled, canUndo, initi
     if (disabled) return;
     if (!unlocked) { bump(); return; }
     try { navigator.vibrate?.(dir === 'star' ? [20, 40, 20] : 15); localStorage.setItem(HINT_KEY, '1'); } catch { /* noop */ }
-    if (dir === 'star') { onDecide(dir, Math.round(elapsed), comment); return; }
+    if (dir === 'star') { onDecide(dir, Math.round(elapsed), comment, ecoute()); return; }
     setExit(dir);
-    setTimeout(() => onDecide(dir, Math.round(elapsed), comment), 160);
+    const listened = ecoute();
+    setTimeout(() => onDecide(dir, Math.round(elapsed), comment, listened), 160);
   };
 
   // Horizontal drags vote; vertical movement is left to native scrolling (touch-action: pan-y).
@@ -177,20 +182,16 @@ const SwipeCard = ({ row, next, progress: deckProgress, disabled, canUndo, initi
   const likeOpacity = Math.max(0, Math.min(1, dx / THRESHOLD));
   const passOpacity = Math.max(0, Math.min(1, -dx / THRESHOLD));
 
-  const links = LINKS.filter((l) => /^https?:\/\//.test(row[l.key] || ''));
-  const stats = [
-    ['Auditeurs Spotify', formatCompact(row.auditeurs_spotify || '')],
-    ['Abonnés Instagram', formatCompact(row.abonnes_instagram || '')],
-    ['Score SBR', row.score ? `${row.score}/100` : ''],
-  ].filter(([, v]) => v);
-  const facts = (row.faits_marquants || '').split('·').map((f) => f.trim()).filter(Boolean);
-  const help = (row.sbr_aide || '').split('·').map((f) => f.trim()).filter(Boolean);
   const km = row.ville ? distanceFromStudio(row.ville) : undefined;
   const distance = km === undefined ? null : km >= 2 ? `À environ ${km} km du studio` : 'Bruxelles';
   const cardH = 'h-[calc(100svh-300px)] min-h-[340px] max-h-[720px] lg:min-h-[400px]';
 
   return (
     <div className="relative">
+    {(counter || closing) && <div className="mb-2 flex items-center justify-between gap-3 font-ui text-xs text-muted-foreground">
+      <span className="font-semibold text-foreground" aria-live="polite">{counter}</span>
+      {closing && <span>Clôture {closing}</span>}
+    </div>}
     <div className={`relative ${cardH}`}>
       {next && (
         <div className="absolute inset-x-3 top-3 bottom-0 translate-y-3 overflow-hidden rounded-[10px] border border-border bg-card opacity-70 shadow-xl" aria-hidden="true">
@@ -212,68 +213,28 @@ const SwipeCard = ({ row, next, progress: deckProgress, disabled, canUndo, initi
               ))}
             </div>
             <div className="pointer-events-none absolute inset-x-0 bottom-0 p-5 lg:hidden">
-              {row.statut && <span className={`mb-2 inline-block rounded-[10px] border px-2 py-1 font-ui text-xs backdrop-blur-sm ${statusClass(row.statut)}`}>{statusLabel(row.statut)}</span>}
-              <h2 className="break-words font-editorial text-4xl leading-none text-foreground">{row.artiste}</h2>
+                            <h2 className="break-words font-editorial text-4xl leading-none text-foreground">{row.artiste}</h2>
               <p className="mt-2 font-ui text-sm text-foreground/80">{[row.genre, row.ville].filter(Boolean).join(' · ')}</p>
               {distance && km !== 0 && <p className="mt-1 font-ui text-xs text-foreground/70">{distance}</p>}
             </div>
           </div>
 
-          <div className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain pb-12" onScroll={(event) => setProfileScrolled(event.currentTarget.scrollTop > 20)}>
+          <div className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain pb-12">
             <header className="hidden px-4 pt-5 lg:block">
               <h2 className="break-words font-editorial text-3xl text-foreground">{row.artiste}</h2>
               <p className="mt-2 font-ui text-sm text-muted-foreground">{[row.genre, row.ville].filter(Boolean).join(' · ')}</p>
-              {row.statut && <span className={`mt-3 inline-block rounded-[10px] border px-2 py-1 font-ui text-xs ${statusClass(row.statut)}`}>{statusLabel(row.statut)}</span>}
             </header>
-            <div className="px-3 pt-3"><Player url={row.embed_url || row.lien_ecoute} onPlayback={({ playing: active }) => { if (active) setStarted(true); setPlaying(active); }} /></div>
+            <div className="px-3 pt-3"><Player url={row.embed_url || row.lien_ecoute} onPlayback={({ playing: active }) => { if (active) { setStarted(true); if (!listenStart.current) listenStart.current = Date.now(); } setPlaying(active); }} /></div>
             {requireListen && spotify && <p className={`px-3 pt-3 font-ui text-xs ${unlocked ? 'text-primary' : 'text-muted-foreground'}`} aria-live="polite">
               {unlocked ? `Tu peux voter · ${Math.floor(elapsed)} s écoutées` : 'Lance l’extrait pour donner ton avis ou ton étoile.'}
             </p>}
             {comment && <p className="px-4 pt-2 font-ui text-xs text-primary">Avis : {comment}</p>}
 
-            <div className="space-y-6 px-4 pt-4">
-            {stats.length > 0 && (
-              <dl className="grid grid-cols-3 gap-2">
-                {stats.map(([k, v]) => (
-                  <div key={k} className="min-w-0 rounded-[10px] border border-border bg-muted/30 px-2 py-3 text-center">
-                    <dd className="break-words font-editorial text-xl text-foreground">{v}</dd>
-                    <dt className="mt-1 font-ui text-[10px] uppercase tracking-[0.1em] text-muted-foreground">{k}</dt>
-                  </div>
-                ))}
-              </dl>
-            )}
-            {row.score && <p className="-mt-4 font-ui text-xs text-muted-foreground">Score : potentiel selon notre radar</p>}
-            {row.dernier_titre && <div className="rounded-[10px] border border-border bg-muted/25 p-4"><p className={label}>À écouter en premier</p><p className="mt-2 font-editorial text-lg">{row.dernier_titre}</p></div>}
-            {row.style && <div><p className={label}>Style</p><p className="mt-1 font-ui text-sm text-foreground">{row.style}</p></div>}
-            {facts.length > 0 && (
-              <div><p className={label}>Faits marquants</p>
-                <ul className="mt-2 flex flex-wrap gap-2">{facts.map((f) => <li key={f} className="rounded-[10px] border border-border bg-muted/30 px-3 py-1.5 font-ui text-xs text-foreground/90">{f}</li>)}</ul>
-              </div>
-            )}
-            {row.angle && <div><p className={label}>Pourquoi SBR</p><p className="mt-2 font-ui text-sm leading-relaxed text-foreground/90">{row.angle}</p></div>}
-            {help.length > 0 && (
-              <div><p className={label}>Comment SBR peut aider</p>
-                <ul className="mt-2 space-y-2 font-ui text-sm text-foreground/90">{help.map((i) => <li key={i} className="flex gap-2 before:mt-[0.55em] before:h-1 before:w-1 before:shrink-0 before:rounded-full before:bg-primary">{i}</li>)}</ul>
-              </div>
-            )}
-            {links.length > 0 && (
-              <div className="flex flex-wrap gap-2">
-                {links.map(({ key, label: l, Icon }) => (
-                  <a key={key} href={row[key]} target="_blank" rel="noopener noreferrer" aria-label={`${l} — ${row.artiste}`} title={l}
-                    className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-border text-muted-foreground hover:border-primary hover:text-primary">
-                    <Icon className="h-5 w-5" aria-hidden="true" />
-                  </a>
-                ))}
-              </div>
-            )}
-            {row.detecte_via && <p className="font-ui text-xs text-muted-foreground">Détecté via {row.detecte_via}</p>}
+            <div className="space-y-3 px-4 pt-4">
+              {(row.style || row.genre) && <div><p className={label}>Style</p><p className="mt-1 font-ui text-sm text-foreground">{row.style || row.genre}</p></div>}
+              <p className="font-ui text-xs text-muted-foreground">Écoute à l'aveugle : les chiffres s'affichent après ton choix.</p>
             </div>
           </div>
-          {!profileScrolled && (
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-card via-card/90 to-transparent px-4 pb-3 pt-10 text-center lg:left-1/2">
-              <p className="font-ui text-xs text-muted-foreground">Faire défiler pour en savoir plus</p>
-            </div>
-          )}
         </div>
 
         <span className="pointer-events-none absolute left-5 top-8 -rotate-12 rounded-[10px] border-[3px] border-primary px-3 py-1 font-ui text-2xl font-bold tracking-[0.2em] text-primary" style={{ opacity: likeOpacity }}>J'AIME</span>
@@ -284,7 +245,7 @@ const SwipeCard = ({ row, next, progress: deckProgress, disabled, canUndo, initi
       <div className="sticky bottom-0 z-30 -mx-4 mt-3 border-t border-border bg-background px-3 pt-3 pb-[max(12px,env(safe-area-inset-bottom))]" aria-label="Actions de vote">
         <p className="mx-auto max-w-xl text-center font-ui text-xs leading-5 text-muted-foreground">Le cœur donne ton avis, l'étoile est ton vote de la semaine (une seule)</p>
         <div className="mt-2 flex items-start justify-center gap-2 sm:gap-4">
-          <Button type="button" variant="ghost" size="icon" className="mt-2 h-11 w-11 shrink-0 rounded-full text-muted-foreground" disabled={!canUndo || disabled} onClick={onUndo} aria-label="Revenir à la carte précédente" title="Revenir à la carte précédente"><RotateCcw aria-hidden="true" /></Button>
+          <Button type="button" variant="ghost" size="icon" className="mt-2 h-12 w-12 shrink-0 rounded-full text-muted-foreground" disabled={!canUndo || disabled} onClick={onUndo} aria-label="Revenir à la carte précédente" title="Revenir à la carte précédente"><RotateCcw aria-hidden="true" /></Button>
           <div className="flex flex-col items-center gap-1">
             <Button variant="outline" size="icon" disabled={disabled || !unlocked} onClick={() => decide('gauche')} aria-label="Passer" className="h-14 w-14 rounded-full border-2 text-muted-foreground [&_svg]:size-7"><X aria-hidden="true" /></Button>
             <span className="font-ui text-xs">Passer</span>
@@ -297,9 +258,9 @@ const SwipeCard = ({ row, next, progress: deckProgress, disabled, canUndo, initi
             <Button size="icon" disabled={disabled || !unlocked} onClick={() => decide('droite')} aria-label="J'aime" className="h-14 w-14 rounded-full [&_svg]:size-7"><Heart className="fill-current" aria-hidden="true" /></Button>
             <span className="font-ui text-xs">J'aime</span>
           </div>
-          <Button variant="outline" size="icon" disabled={disabled || !unlocked} onClick={() => { setDraft(comment); setCommenting(true); }} aria-label="Commenter" title="Commenter" className="mt-2 h-11 w-11 shrink-0 rounded-full text-primary"><MessageCircle aria-hidden="true" /></Button>
+          <Button variant="outline" size="icon" disabled={disabled || !unlocked} onClick={() => { setDraft(comment); setCommenting(true); }} aria-label="Commenter" title="Commenter" className="mt-2 h-12 w-12 shrink-0 rounded-full text-primary"><MessageCircle aria-hidden="true" /></Button>
         </div>
-        {onSkipBonus && <div className="mt-1 text-center"><Button variant="link" onClick={onSkipBonus} className="min-h-11 text-muted-foreground">Passer les bonus</Button></div>}
+        {onSkipBonus && <div className="mt-1 text-center"><Button variant="link" onClick={onSkipBonus} className="min-h-12 text-muted-foreground">Passer les bonus</Button></div>}
       </div>
 
       {commenting && createPortal(
@@ -319,10 +280,31 @@ const SwipeCard = ({ row, next, progress: deckProgress, disabled, canUndo, initi
   );
 };
 
+/** Shown only after the investor's own choice: figures and how SBR can help. */
+export const Reveal = ({ r }: { r: Row }) => {
+  const stats = [
+    ['Auditeurs Spotify', formatCompact(r.auditeurs_spotify || '')],
+    ['Abonnés Instagram', formatCompact(r.abonnes_instagram || '')],
+  ].filter(([, v]) => v);
+  const facts = (r.faits_marquants || '').split('·').map((f) => f.trim()).filter(Boolean);
+  const help = (r.sbr_aide || '').split('·').map((f) => f.trim()).filter(Boolean);
+  return <div className="space-y-5">
+    <div>
+      <p className={label}>Les chiffres</p>
+      {stats.length > 0 && <dl className="mt-2 grid grid-cols-2 gap-2">{stats.map(([k, v]) => <div key={k} className="rounded-[10px] border border-border bg-muted/30 px-2 py-3 text-center"><dd className="font-editorial text-xl">{v}</dd><dt className="mt-1 font-ui text-[10px] uppercase tracking-[0.1em] text-muted-foreground">{k}</dt></div>)}</dl>}
+      {r.dernier_titre && <p className="mt-3 font-ui text-sm"><span className="text-muted-foreground">Dernier titre : </span>{r.dernier_titre}</p>}
+      {facts.length > 0 && <ul className="mt-3 flex flex-wrap gap-2">{facts.map((f) => <li key={f} className="rounded-[10px] border border-border bg-muted/30 px-3 py-1.5 font-ui text-xs">{f}</li>)}</ul>}
+      {!stats.length && !r.dernier_titre && !facts.length && <p className="mt-2 font-ui text-sm text-muted-foreground">Pas de chiffres disponibles.</p>}
+    </div>
+    {help.length > 0 && <div><p className={label}>Comment SBR peut aider</p>
+      <ul className="mt-2 space-y-2 font-ui text-sm">{help.map((i) => <li key={i} className="flex gap-2 before:mt-[0.55em] before:h-1 before:w-1 before:shrink-0 before:rounded-full before:bg-primary">{i}</li>)}</ul></div>}
+  </div>;
+};
+
 type Match = { artist_id: string; artiste: string; stars: number; hearts: number };
 type ResultArtist = Row & { artist_id: string; stars: number };
 export type Results = { semaine: string; winner: ResultArtist | null; ranking: ResultArtist[]; totalVoters: number; matches: Match[]; myStar: string | null };
-type Phase = 'results' | 'main' | 'reminder' | 'bonusIntro' | 'bonus' | 'recap';
+type Phase = 'results' | 'main' | 'reminder' | 'bonusIntro' | 'bonus' | 'recap' | 'duels';
 
 /** Short-lived golden star rain / confetti overlay. */
 const StarRain = ({ burst }: { burst: number }) => {
@@ -368,12 +350,14 @@ type FlowProps = {
   endDateLabel: string;
   helpSignal?: number;
   view?: { to: 'deck' | 'recap' | 'results'; n: number };
+  initialDuels?: string[];
+  seed?: string;
   onVoted: (id: string | null) => void;
   onClosed: () => void;
   onUnauthorized: () => void;
 };
 
-export const SwipeFlow = ({ call, token, selection, bonus, votedId, initialSwipes, initialAvis, closed, matches, results, remainingLabel, endDateLabel, helpSignal = 0, view, onVoted, onClosed, onUnauthorized }: FlowProps) => {
+export const SwipeFlow = ({ call, token, selection, bonus, votedId, initialSwipes, initialAvis, closed, matches, results, remainingLabel, endDateLabel, helpSignal = 0, view, initialDuels = [], seed = '', onVoted, onClosed, onUnauthorized }: FlowProps) => {
   const [swipes, setSwipes] = useState<Record<string, Swipe>>(() => Object.fromEntries(initialSwipes.map((s) => [s.artist_id, s])));
   const resultsKey = results ? `sbr_results_seen_${results.semaine}` : '';
   const allMainDone = selection.every((r) => swipes[r.id]);
@@ -388,6 +372,10 @@ export const SwipeFlow = ({ call, token, selection, bonus, votedId, initialSwipe
   const [starConfirmation, setStarConfirmation] = useState<Row | null>(null);
   const [starSaving, setStarSaving] = useState(false);
   const [onlyLiked, setOnlyLiked] = useState(false);
+  const [reveal, setReveal] = useState<Row | null>(null);
+  const [duelsDone, setDuelsDone] = useState<string[]>(initialDuels);
+  const [duelQueue, setDuelQueue] = useState<[string, string][]>([]);
+  const [duelSaving, setDuelSaving] = useState(false);
   const [editing, setEditing] = useState<Row | null>(null);
   const [showFiche, setShowFiche] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -419,6 +407,10 @@ export const SwipeFlow = ({ call, token, selection, bonus, votedId, initialSwipe
   const deck = phase === 'bonus' ? bonus : selection;
   const row = deck[index];
   const isSel = (id: string) => selection.some((r) => r.id === id);
+  const allRows = [...selection, ...bonus];
+  const totalArtists = allRows.length;
+  const listenedCount = allRows.filter((r) => swipes[r.id]).length;
+  const allSwiped = totalArtists > 0 && listenedCount === totalArtists;
 
   const afterDeck = (p: 'main' | 'bonus', starred: boolean) => {
     if (p === 'main') {
@@ -436,9 +428,9 @@ export const SwipeFlow = ({ call, token, selection, bonus, votedId, initialSwipe
   };
 
   /** Persists a decision. Star = right swipe + the weekly signing vote. */
-  const save = async (r: Row, dir: Dir, secs: number, comment: string) => {
+  const save = async (r: Row, dir: Dir, secs: number, comment: string, ecoute = 0) => {
     const direction = dir === 'gauche' ? 'gauche' : 'droite';
-    const res = await call({ action: 'swipe', t: token, id: r.id, direction, secondes: secs, commentaire: comment });
+    const res = await call({ action: 'swipe', t: token, id: r.id, direction, secondes: secs, commentaire: comment, ecoute_s: ecoute });
     if (!res.ok) { fail(res, "Ton swipe n'a pas pu être enregistré. Réessaie."); return false; }
     if (dir === 'star') {
       const v = await call({ action: 'vote', t: token, id: r.id });
@@ -448,17 +440,18 @@ export const SwipeFlow = ({ call, token, selection, bonus, votedId, initialSwipe
     return true;
   };
 
-  const onDecide = async (r: Row, dir: Dir, secs: number, comment: string) => {
+  const onDecide = async (r: Row, dir: Dir, secs: number, comment: string, ecoute: number) => {
     const p = phase as 'main' | 'bonus';
     const i = index;
     const prev = swipes[r.id];
     setError(null);
-    if (dir === 'star') { setBurst(Date.now()); setStarConfirmation(r); setStarSaving(true); }
+    if (dir === 'star') { setBurst(Date.now()); setStarConfirmation(r); setStarSaving(true); } else setReveal(r);
     setSwipes((s) => ({ ...s, [r.id]: { artist_id: r.id, artiste: r.artiste, direction: dir === 'gauche' ? 'gauche' : 'droite', secondes_ecoutees: secs, commentaire: comment || null } }));
     setHistory((h) => [...h, { phase: p, index: i, id: r.id, prevVote: votedId }]);
     if (i + 1 < deck.length) setIndex(i + 1); else afterDeck(p, dir === 'star');
-    const ok = await save(r, dir, secs, comment);
+    const ok = await save(r, dir, secs, comment, ecoute);
     if (dir === 'star') setStarSaving(false);
+    if (!ok) setReveal(null);
     if (!ok) {
       setSwipes((s) => { const n = { ...s }; if (prev) n[r.id] = prev; else delete n[r.id]; return n; });
       setHistory((h) => h.slice(0, -1));
@@ -540,13 +533,57 @@ export const SwipeFlow = ({ call, token, selection, bonus, votedId, initialSwipe
     <StarRain burst={burst} />
     <Star className="mx-auto h-12 w-12 fill-current text-primary" aria-hidden="true" />
     <h2 role="status" className="mt-5 break-words font-editorial text-3xl">Ton étoile de la semaine : {starConfirmation.artiste}</h2>
-    <p className="mt-3 font-ui text-sm text-muted-foreground">{starSaving ? 'Enregistrement en cours…' : error ? 'Ton vote n’a pas été enregistré.' : 'Ton vote est enregistré. Tu peux encore le déplacer.'}</p>
+    <p className="mt-3 font-ui text-base text-foreground">{starSaving ? 'Enregistrement en cours…' : error ? 'Ton vote n’a pas été enregistré.' : 'Ton choix est enregistré'}</p>
+    {!starSaving && !error && endDateLabel && <p className="mt-1 font-ui text-sm text-muted-foreground">Clôture du vote : {endDateLabel}. Les résultats seront visibles après.</p>}
     {errorEl}
+    <div className="mt-6 text-left"><Reveal r={starConfirmation} /></div>
     <div className="mt-6 flex flex-wrap justify-center gap-3">
       <Button variant="outline" disabled={starSaving} onClick={() => { setStarConfirmation(null); setPhase('recap'); }}>Changer d'avis</Button>
-      <Button disabled={starSaving} onClick={() => setStarConfirmation(null)}>Continuer</Button>
+      <Button disabled={starSaving} onClick={() => { setStarConfirmation(null); setReveal(null); }}>Continuer</Button>
     </div>
   </section>;
+
+  if (reveal && !starConfirmation) return <section className="mx-auto max-w-xl py-6">
+    <p className="font-ui text-xs uppercase tracking-[0.2em] text-primary">{swipes[reveal.id]?.direction === 'gauche' ? 'Passé' : 'Aimé'}</p>
+    <h2 className="mt-2 break-words font-editorial text-3xl">{reveal.artiste}</h2>
+    <div className="mt-5"><Reveal r={reveal} /></div>
+    {errorEl}
+    <Button className="mt-6 h-12 w-full" onClick={() => setReveal(null)}>Continuer</Button>
+  </section>;
+
+  if (phase === 'duels') {
+    const pair = duelQueue[0];
+    const byId = (id: string) => allRows.find((r) => r.id === id);
+    const n = duelsDone.length;
+    if (!pair || n >= MAX_DUELS) return <section className="mx-auto max-w-xl py-12 text-center">
+      <h2 className="font-editorial text-3xl">Merci, ton classement compte double</h2>
+      <Button className="mt-6 h-12" onClick={() => setPhase('recap')}>Retour à ta semaine</Button>
+    </section>;
+    const [a, b] = [byId(pair[0]), byId(pair[1])];
+    const play = async (winner: string | null) => {
+      setDuelSaving(true); setError(null);
+      const res = await call({ action: 'duel', t: token, a: pair[0], b: pair[1], gagnant_id: winner || '' });
+      setDuelSaving(false);
+      if (!res.ok && res.data?.error !== 'duel_done') { fail(res, "Ce duel n'a pas pu être enregistré. Réessaie."); return; }
+      setDuelsDone((d) => [...d, pairKey(pair[0], pair[1])]);
+      setDuelQueue((q) => q.slice(1));
+    };
+    return <section className="mt-2">
+      <div className="flex items-center justify-between font-ui text-sm"><span className="font-semibold">Duel {n + 1} / {MAX_DUELS}</span>{endDateLabel && <span className="text-xs text-muted-foreground">Clôture {endDateLabel}</span>}</div>
+      <div className="mt-2 h-1 overflow-hidden rounded-full bg-muted"><div className="h-full bg-primary" style={{ width: `${(n / MAX_DUELS) * 100}%` }} /></div>
+      <h2 className="mt-5 font-editorial text-3xl">Lequel tu signes ?</h2>
+      <div className="mt-4 grid gap-4 md:grid-cols-2">
+        {[a, b].map((r) => r && <div key={r.id} className="flex flex-col rounded-[10px] border border-border bg-card p-3">
+          <p className="break-words font-editorial text-2xl">{r.artiste}</p>
+          <p className="mb-3 font-ui text-sm text-muted-foreground">{r.style || r.genre}</p>
+          <Player url={r.embed_url || r.lien_ecoute} />
+          <Button className="mt-3 h-12 w-full" disabled={duelSaving} onClick={() => play(r.id)}>Je signe celui-ci</Button>
+        </div>)}
+      </div>
+      {errorEl}
+      <div className="mt-3 text-center"><Button variant="ghost" className="h-12" disabled={duelSaving} onClick={() => play(null)}>Passer</Button></div>
+    </section>;
+  }
 
   if (phase === 'results' && !results) return <section className="py-10">
     <h2 className="font-editorial text-3xl">Mes résultats</h2>
@@ -615,7 +652,8 @@ export const SwipeFlow = ({ call, token, selection, bonus, votedId, initialSwipe
           progress={deck.map((artist, progressIndex) => Boolean(swipes[artist.id]) || progressIndex < index)}
           allowStar requireListen={phase === 'main'} starred={votedId === row.id}
           disabled={closed} canUndo={history.length > 0} initialComment={swipes[row.id]?.commentaire || avisByArtist[row.id] || ''}
-          onDecide={(d, s, c) => onDecide(row, d, s, c)} onUndo={undo} onSkipBonus={phase === 'bonus' ? () => setPhase('recap') : undefined} />
+          onDecide={(d, s, c, e) => onDecide(row, d, s, c, e)}
+          counter={`${listenedCount} / ${totalArtists} artistes écoutés`} closing={endDateLabel} onUndo={undo} onSkipBonus={phase === 'bonus' ? () => setPhase('recap') : undefined} />
         <Prefetch rows={deck.slice(index + 1, index + 3)} />
         {errorEl}
       </section>
@@ -727,6 +765,13 @@ export const SwipeFlow = ({ call, token, selection, bonus, votedId, initialSwipe
         {!closed && remainingLabel && <p className="mt-1 font-ui text-sm text-muted-foreground">{endDateLabel} · {remainingLabel}</p>}
       </div>
 
+      {!closed && allSwiped && duelsDone.length < MAX_DUELS && allRows.length > 1 && (
+        <div className="mt-4 rounded-[10px] border border-primary/40 p-4">
+          <p className="font-editorial text-xl">Duels : lequel tu signes ?</p>
+          <p className="mt-1 font-ui text-sm text-muted-foreground">{duelsDone.length} / {MAX_DUELS} duels joués</p>
+          <Button className="mt-3 h-12" onClick={() => { setDuelQueue(duelPairs(allRows.map((r) => r.id), seed, duelsDone)); setPhase('duels'); }}>Lancer les duels</Button>
+        </div>
+      )}
       <h2 className="mt-6 font-editorial text-3xl">Ta semaine</h2>
       <p className="mt-1 font-ui text-sm text-muted-foreground">{liked.length} aimé{liked.length > 1 ? 's' : ''} · {passed.length} passé{passed.length > 1 ? 's' : ''}</p>
 
@@ -797,7 +842,7 @@ export const SwipeFlow = ({ call, token, selection, bonus, votedId, initialSwipe
                 </div>
                 )}
               </div>
-              <div className="border-t border-border pt-4"><ArtistProfile r={editing} /></div>
+              {swipes[editing.id] ? <div className="border-t border-border pt-4"><ArtistProfile r={editing} /></div> : <p className="border-t border-border pt-4 font-ui text-xs text-muted-foreground">Les chiffres s'affichent après ton choix.</p>}
               {errorEl}
             </div>
           </div>

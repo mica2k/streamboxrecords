@@ -44,9 +44,26 @@ describe('selection voting availability', () => {
     render(<SwipeFlow {...props} />);
     fireEvent.click(screen.getByRole('button', { name: 'Lancer Spotify' }));
     fireEvent.click(screen.getByRole('button', { name: "J'aime" }));
+    await waitFor(() => expect(screen.getByText('Les chiffres')).toBeVisible());
+    fireEvent.click(screen.getByRole('button', { name: 'Continuer' }));
     await waitFor(() => expect(screen.getByRole('button', { name: 'Voir les bonus' })).toBeVisible());
     fireEvent.click(screen.getByRole('button', { name: 'Choisir parmi les artistes aimés' }));
     expect(screen.getByRole('button', { name: /Alice Wake/ })).toBeVisible();
+  });
+
+  it('hides figures before the swipe and sends listening seconds with it', async () => {
+    const props = makeProps();
+    const withFigures = { ...artist, auditeurs_spotify: '12345', sbr_aide: 'Studio · Distribution' };
+    render(<SwipeFlow {...props} selection={[withFigures, other]} />);
+    expect(screen.queryByText('Les chiffres')).toBeNull();
+    expect(screen.queryByText('12345')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Lancer Spotify' }));
+    fireEvent.click(screen.getByRole('button', { name: "J'aime" }));
+    await waitFor(() => expect(screen.getByText('12345')).toBeVisible());
+    expect(screen.getByText('Studio')).toBeVisible();
+    expect(screen.getByText('Distribution')).toBeVisible();
+    const swipe = props.call.mock.calls.find(([p]) => p.action === 'swipe')?.[0];
+    expect(typeof swipe.ecoute_s).toBe('number');
   });
 
   it('shows the actual historical result through the results menu view instead of the current recap', () => {
