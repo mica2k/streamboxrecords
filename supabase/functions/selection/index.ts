@@ -429,15 +429,18 @@ Deno.serve(async (req) => {
       let voted: string[] = []
       let followed: string[] = []
       let swipes: unknown[] = []
+      let duels: string[] = []
       const counts: Record<string, number> = {}
       const myAvis: Record<string, string> = {}
       if (semaine) {
-        const [{ data }, { data: av }, { data: sf }, { data: sw }] = await Promise.all([
+        const [{ data }, { data: av }, { data: sf }, { data: sw }, { data: du }] = await Promise.all([
           admin.from('votes').select('artist_id, investor_id').eq('semaine', semaine),
           admin.from('avis').select('artist_id, texte').eq('semaine', semaine).eq('investor_id', me.id),
           admin.from('suivis').select('artist_id').eq('semaine', semaine).eq('investor_id', me.id),
           admin.from('swipes').select('artist_id, artiste, direction, secondes_ecoutees, commentaire').eq('semaine', semaine).eq('investor_id', me.id),
+          admin.from('duels').select('pair_key').eq('semaine', semaine).eq('investor_id', me.id),
         ])
+        duels = (du || []).map((d: { pair_key: string }) => d.pair_key)
         for (const v of data || []) { counts[v.artist_id] = (counts[v.artist_id] || 0) + 1; if (v.investor_id === me.id) voted.push(v.artist_id) }
         for (const a of av || []) myAvis[a.artist_id] = a.texte
         followed = (sf || []).map((s: { artist_id: string }) => s.artist_id)
@@ -452,7 +455,7 @@ Deno.serve(async (req) => {
       ])
       // Only historical selections can be shown as final results.
       const shown = results?.winner ? results : null
-      return json({ investor: me.nom, isAdmin, rows, voted, followed, swipes, streak,
+      return json({ investor: me.nom, isAdmin, rows, voted, followed, swipes, duels, streak,
         matches: [], results: shown, counts, avis: myAvis, winner: await loadWinner(admin, semaine), closesAt: closes, votingOpen: true })
     } catch {
       return json({ error: 'sheet_unavailable', investor: me.nom, isAdmin }, 502)
@@ -474,9 +477,10 @@ Deno.serve(async (req) => {
     if (!direction) return json({ error: 'invalid_direction' }, 400)
     const secondes = Math.max(0, Math.min(3600, Math.round(Number(body?.secondes) || 0)))
     const commentaire = str(body?.commentaire, 2000)
+    const ecoute_s = Math.max(0, Math.min(3600, Math.round(Number(body?.ecoute_s) || 0)))
     const { error } = await admin.from('swipes').upsert({
       semaine: row.semaine, investor_id: me.id, investisseur: me.nom, artist_id: row.id, artiste: row.artiste,
-      direction, secondes_ecoutees: secondes, commentaire: commentaire || null, updated_at: new Date().toISOString(),
+      direction, secondes_ecoutees: secondes, ecoute_s, commentaire: commentaire || null, updated_at: new Date().toISOString(),
     }, { onConflict: 'semaine,investor_id,artist_id' })
     if (error) { console.error('swipe failed', error); return json({ error: 'failed' }, 500) }
     const isSel = ['selection', 'bonus'].includes((row.type || '').toLowerCase())
@@ -488,7 +492,30 @@ Deno.serve(async (req) => {
       await admin.from('avis').upsert({ semaine: row.semaine, investor_id: me.id, investisseur: me.nom, artist_id: row.id, artiste: row.artiste, texte: commentaire, updated_at: new Date().toISOString() }, { onConflict: 'semaine,investor_id,artist_id' })
     }
     await postSheet({ type: 'swipe', semaine: row.semaine, id: row.id, artiste: row.artiste, investisseur: me.nom, email: me.email,
-      direction, secondes, secondes_ecoutees: secondes, commentaire, categorie: row.type })
+      direction, secondes, secondes_ecoutees: secondes, commentaire, categorie: row.type, ecoute_s })
+    return json({ ok: true })
+  }
+
+  // Duels: up to 10 distinct pairs per investor and selection; appended to the Sheet "duels" tab.
+  if (action === 'duel') {
+    const a = str(body?.a, 100), b = str(body?.b, 100)
+    const winnerId = str(body?.gagnant_id, 100)
+    const rows = await loadRows(admin)
+    const ok = (id: string) => rows.some((r) => r.id === id && ['selection', 'bonus'].includes((r.type || '').toLowerCase()))
+    if (!a || !b || a === b || !ok(a) || !ok(b)) return json({ error: 'invalid_artist' }, 400)
+    if (winnerId && winnerId !== a && winnerId !== b) return json({ error: 'invalid_winner' }, 400)
+    const semaine = rows.find((r) => r.semaine)?.semaine || ''
+    const pair_key = [a, b].sort().join('|')
+    const { count } = await admin.from('duels').select('id', { count: 'exact', head: true }).eq('semaine', semaine).eq('investor_id', me.id)
+    if ((count || 0) >= 10) return json({ error: 'duel_limit' }, 409)
+    const perdant = winnerId ? (winnerId === a ? b : a) : null
+    const { error } = await admin.from('duels').insert({ semaine, investor_id: me.id, investisseur: me.nom, pair_key, gagnant_id: winnerId || null, perdant_id: perdant })
+    if (error) {
+      if (error.code === '23505') return json({ error: 'duel_done' }, 409)
+      console.error('duel failed', error); return json({ error: 'failed' }, 500)
+    }
+    if (winnerId) await postSheet({ type: 'duel', onglet: 'duels', date: new Date().toISOString(), selection: semaine, semaine,
+      investisseur: me.nom, gagnant_id: winnerId, perdant_id: perdant })
     return json({ ok: true })
   }
 
