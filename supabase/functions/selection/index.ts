@@ -1,6 +1,7 @@
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors'
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { refreshSelection } from '../_shared/sheet.ts'
+import { readDashboard } from './dashboard.ts'
 
 const json = (data: unknown, status = 200) =>
   new Response(JSON.stringify(data), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
@@ -287,6 +288,18 @@ Deno.serve(async (req) => {
   if (!me || !me.active || !safeEqual(parts[2], await hmac(`${me.id}:${parts[1]}:${me.cle}`))) return json({ error: 'unauthorized' }, 401)
   const { data: adm } = await admin.from('investor_admins').select('investor_id').eq('investor_id', me.id).maybeSingle()
   const isAdmin = !!adm
+
+  if (action === 'admin_dashboard') {
+    if (!isAdmin) return json({ error: 'forbidden' }, 403)
+    try {
+      return json(await readDashboard())
+    } catch (error) {
+      const known = ['dashboard_not_configured', 'dashboard_invalid_data']
+      const code = error instanceof Error && known.includes(error.message) ? error.message : 'dashboard_unavailable'
+      // Never log fetch errors: their URL may contain the dashboard token.
+      return json({ error: code }, 502)
+    }
+  }
 
   if (action === 'change_pin') {
     if (!isPin(body?.pin)) return json({ error: 'invalid_pin' }, 400)
