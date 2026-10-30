@@ -1,5 +1,8 @@
 # Architecture Rules
 
+- Detect Spotify playback through the official iframe controller only for interactive selection players; unlock on playback and count active listening, while other player consumers retain their existing behavior.
+- Reuse session-validated historical results supplied by selection load for the investor results view; never fabricate older weeks or fetch private voting tables directly when no historical read action exists.
+
 - Share pure voting-period calculations between the selection function and client; validate mutation week against the current Sheet-backed selection rather than a clock deadline, so countdown expiration cannot close an active lineup.
 
 - Rename investors through a service-role-only transactional function after server-side admin validation, keeping historical display names consistent without changing investor IDs or credentials.
