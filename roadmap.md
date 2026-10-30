@@ -1,7 +1,8 @@
 # Roadmap
 
-- [ ] Ajouter le dashboard admin privé et son lien, avec lecture seule des quatre onglets.
-- [ ] Vérifier les calculs, la protection et l’affichage mobile du dashboard.
+- [x] Ajouter le dashboard admin privé et son lien, avec lecture seule des quatre onglets (lecture réelle vérifiée).
+- [x] Vérifier les calculs, le refus sans session et l’affichage mobile/ordinateur avec données de test.
+- [ ] Vérifier le parcours réel connecté comme admin : attente d’une connexion admin dans l’aperçu (session investisseur personnalisée non disponible dans les outils).
 
 - [x] Empêcher l’envoi prématuré des candidatures et vérifier les quatre étapes jusqu’à la confirmation (requêtes interceptées, aucun e-mail réel envoyé).
 
