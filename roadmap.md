@@ -31,3 +31,6 @@
 - [x] Ajouter une remise à zéro confirmée des swipes, avis et vote hebdomadaire.
 - [x] Conserver les artistes passés et présenter les résultats hebdomadaires complets.
 - [x] Automatiser le rafraîchissement de la sélection avec un cache maximal de cinq minutes et une tâche horaire.
+
+- [x] Écoute à l’aveugle, ordre personnel, vote indépendant, duels, durée d’écoute et compteur mobile.
+- [ ] Ajouter l’onglet « duels » et la colonne « ecoute_s » côté Google Apps Script (le script Google n’est pas modifiable depuis ici).
