@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Adapter le vote à deux semaines et maintenir la sélection ouverte jusqu’au changement de semaine du Sheet ; vérifier les dates et actions.
+
 - [x] Ajouter le dashboard admin privé et son lien, avec lecture seule des quatre onglets (lecture réelle vérifiée).
 - [x] Vérifier les calculs, le refus sans session et l’affichage mobile/ordinateur avec données de test.
 - [ ] Vérifier le parcours réel connecté comme admin : attente d’une connexion admin dans l’aperçu (session investisseur personnalisée non disponible dans les outils).
