@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input';
 import { ArrowLeft, Info, Menu, X } from 'lucide-react';
 import { ArtistProfile, Player, type Row } from '@/components/selection/ArtistProfile';
 import { SwipeFlow, type Swipe, type Results } from '@/components/selection/SwipeFlow';
+import { votingDateLabel } from '../../supabase/functions/_shared/voting-period';
 
 export const TOKEN_KEY = 'sbr_session';
 const LEGACY = ['sbr_selection_token', 'sbr_selection_key', 'sbr_investor_name'];
@@ -66,7 +67,8 @@ const SelectionPage = () => {
   const [propMsg, setPropMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [closesAt, setClosesAt] = useState<string | null>(null);
   const remaining = useRemaining(closesAt);
-  const closed = remaining !== null && remaining <= 0;
+  const [closed, setClosed] = useState(false);
+  const endDateLabel = votingDateLabel(closesAt);
   const [winner, setWinner] = useState<{ semaine: string; artiste: string; votes: number } | null>(null);
   const [changing, setChanging] = useState(false);
   const [pinMsg, setPinMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -160,6 +162,7 @@ const SelectionPage = () => {
       setRows(res.data.rows);
       setWinner(res.data.winner || null);
       setClosesAt(res.data.closesAt || null);
+      setClosed(false);
       setVoted(Object.fromEntries((res.data.voted as string[]).map((id) => [id, true])));
       setFollowed(Object.fromEntries(((res.data.followed || []) as string[]).map((id) => [id, true])));
       setCounts(res.data.counts || {});
@@ -207,6 +210,7 @@ const SelectionPage = () => {
   };
 
   const semaine = rows?.find((r) => r.semaine)?.semaine || '';
+  const callCurrentSelection = (payload: Record<string, unknown>) => callSelection({ ...payload, semaine });
   const byRank = (a: Row, b: Row) => {
     const ar = Number.parseInt(a.rang, 10), br = Number.parseInt(b.rang, 10);
     return (Number.isFinite(ar) ? ar : Number.MAX_SAFE_INTEGER) - (Number.isFinite(br) ? br : Number.MAX_SAFE_INTEGER);
@@ -221,10 +225,10 @@ const SelectionPage = () => {
   const vote = async (r: Row) => {
     setVoteError(null);
     setPending(r.id);
-    const res = await callSelection({ action: 'vote', t: token, id: r.id });
+    const res = await callCurrentSelection({ action: 'vote', t: token, id: r.id });
     setPending(null);
     if (res.status === 401) { logout(); return; }
-    if (res.data?.error === 'closed') { setClosesAt(new Date(0).toISOString()); setVoteError('Votes clos, résultat lundi.'); return; }
+    if (res.data?.error === 'selection_changed') { setClosed(true); setVoteError('La sélection a changé. Recharge la page pour la découvrir.'); return; }
     if (!res.ok) { setVoteError("Le vote n'a pas pu être enregistré. Réessayez."); return; }
     setVoted({ [r.id]: true });
     const again = await callSelection({ action: 'load', t: token });
@@ -234,19 +238,19 @@ const SelectionPage = () => {
   const follow = async (r: Row) => {
     setVoteError(null);
     setFollowPending(r.id);
-    const res = await callSelection({ action: 'follow', t: token, id: r.id });
+    const res = await callCurrentSelection({ action: 'follow', t: token, id: r.id });
     setFollowPending(null);
     if (res.status === 401) { logout(); return; }
-    if (res.data?.error === 'closed') { setClosesAt(new Date(0).toISOString()); setVoteError('Votes clos, résultat lundi.'); return; }
+    if (res.data?.error === 'selection_changed') { setClosed(true); setVoteError('La sélection a changé. Recharge la page pour la découvrir.'); return; }
     if (!res.ok) { setVoteError("Le suivi n'a pas pu être enregistré. Réessayez."); return; }
     setFollowed((current) => ({ ...current, [r.id]: !!res.data.followed }));
   };
 
   const saveAvis = async (r: Row) => {
     setAvisMsg((m) => ({ ...m, [r.id]: 'Enregistrement…' }));
-    const res = await callSelection({ action: 'avis', t: token, id: r.id, texte: (avis[r.id] || '').slice(0, 2000) });
-    if (res.data?.error === 'closed') { setClosesAt(new Date(0).toISOString()); }
-    if (!res.ok) { setAvisMsg((m) => ({ ...m, [r.id]: res.data?.error === 'closed' ? 'Vote clôturé.' : 'Échec, réessayez.' })); return; }
+    const res = await callCurrentSelection({ action: 'avis', t: token, id: r.id, texte: (avis[r.id] || '').slice(0, 2000) });
+    if (res.data?.error === 'selection_changed') setClosed(true);
+    if (!res.ok) { setAvisMsg((m) => ({ ...m, [r.id]: res.data?.error === 'selection_changed' ? 'La sélection a changé. Recharge la page.' : 'Échec, réessayez.' })); return; }
     setAvisSaved((a) => ({ ...a, [r.id]: avis[r.id] || '' }));
     setAvisMsg((m) => ({ ...m, [r.id]: 'Avis enregistré' }));
   };
@@ -435,7 +439,7 @@ const SelectionPage = () => {
         <span className="font-editorial text-base tracking-[0.2em] text-foreground">SBR</span>
         {remaining !== null && (
           <span className={`font-ui text-sm tabular-nums ${closed ? 'text-muted-foreground' : remaining < 86400000 ? 'text-destructive' : 'text-foreground/85'}`} aria-label="Temps avant clôture des votes">
-            {closed ? 'Votes clos' : compact(remaining)}
+            {closed ? 'Sélection remplacée' : remaining <= 0 ? 'Vote ouvert' : compact(remaining)}
           </span>
         )}
         <Button variant="ghost" size="icon" className="h-10 w-10 rounded-full" onClick={() => setMenuOpen(true)} aria-label="Ouvrir le menu" aria-expanded={panelOpen}>
@@ -446,6 +450,7 @@ const SelectionPage = () => {
     <div className={`mx-auto w-full px-4 ${listMode ? "max-w-2xl py-6" : "max-w-[452px] pb-6 pt-3 lg:[&_*]:!text-base lg:[&_h2]:!text-[28px] lg:[&_h3]:!text-[28px]"}`}>
       {game.results && !localStorage.getItem(`sbr_results_seen_${game.results.semaine}`) ? null : <p className="font-ui text-xs uppercase tracking-[0.25em] text-primary">Sélection · Semaine {semaine}</p>}
       <h1 className="sr-only">SBR · Sélection de la semaine {semaine}</h1>
+      {endDateLabel && <p className="mt-2 font-ui text-sm text-muted-foreground">{remaining !== null && remaining <= 0 ? 'Vote ouvert tant que la sélection ne change pas' : `Vote ouvert jusqu'au ${endDateLabel}`}</p>}
       {propMsg?.ok && !proposing && <p role="status" className="mt-2 font-ui text-sm text-primary">{propMsg.text}</p>}
       {pinMsg?.ok && !changing && <p role="status" className="mt-2 font-ui text-sm text-primary">{pinMsg.text}</p>}
       {winner && listMode && (
@@ -458,10 +463,10 @@ const SelectionPage = () => {
       )}
       {voteError && <p role="alert" className="mt-6 font-ui text-sm text-destructive">{voteError}</p>}
       {rows && !listMode && (
-        <SwipeFlow key={semaine} call={callSelection} token={token} selection={selection} bonus={bonus}
+        <SwipeFlow key={semaine} call={callCurrentSelection} token={token} selection={selection} bonus={bonus}
           votedId={Object.keys(voted)[0] || null} initialSwipes={swipes} initialAvis={avisSaved} closed={closed} streak={game.streak} matches={game.matches} results={game.results}
-          remainingLabel={remaining === null ? '' : fmtRemaining(remaining)} helpSignal={helpSignal} view={view}
-          onVoted={(id) => setVoted(id ? { [id]: true } : {})} onClosed={() => setClosesAt(new Date(0).toISOString())} onUnauthorized={logout} />
+          remainingLabel={remaining === null || remaining <= 0 ? '' : fmtRemaining(remaining)} endDateLabel={endDateLabel} helpSignal={helpSignal} view={view}
+          onVoted={(id) => setVoted(id ? { [id]: true } : {})} onClosed={() => setClosed(true)} onUnauthorized={logout} />
       )}
       {rows && listMode && (
         <>

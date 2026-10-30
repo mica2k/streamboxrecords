@@ -1,6 +1,7 @@
 # Roadmap
 
-- [ ] Adapter le vote à deux semaines et maintenir la sélection ouverte jusqu’au changement de semaine du Sheet ; vérifier les dates et actions.
+- [x] Adapter le vote à deux semaines et maintenir la sélection ouverte jusqu’au changement de semaine du Sheet ; date réelle d’ouverture, tests et affichage simulé vérifiés.
+- [ ] Vérifier un vote réel connecté : session investisseur personnalisée indisponible dans les outils ; aucun vote ni e-mail réel envoyé pendant les tests.
 
 - [x] Ajouter le dashboard admin privé et son lien, avec lecture seule des quatre onglets (lecture réelle vérifiée).
 - [x] Vérifier les calculs, le refus sans session et l’affichage mobile/ordinateur avec données de test.

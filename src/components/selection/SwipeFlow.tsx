@@ -370,6 +370,7 @@ type FlowProps = {
   matches: Match[];
   results: Results | null;
   remainingLabel: string;
+  endDateLabel: string;
   helpSignal?: number;
   view?: { to: 'deck' | 'recap'; n: number };
   onVoted: (id: string | null) => void;
@@ -377,7 +378,7 @@ type FlowProps = {
   onUnauthorized: () => void;
 };
 
-export const SwipeFlow = ({ call, token, selection, bonus, votedId, initialSwipes, initialAvis, closed, matches, results, remainingLabel, helpSignal = 0, view, onVoted, onClosed, onUnauthorized }: FlowProps) => {
+export const SwipeFlow = ({ call, token, selection, bonus, votedId, initialSwipes, initialAvis, closed, matches, results, remainingLabel, endDateLabel, helpSignal = 0, view, onVoted, onClosed, onUnauthorized }: FlowProps) => {
   const [swipes, setSwipes] = useState<Record<string, Swipe>>(() => Object.fromEntries(initialSwipes.map((s) => [s.artist_id, s])));
   const resultsKey = results ? `sbr_results_seen_${results.semaine}` : '';
   const allMainDone = selection.every((r) => swipes[r.id]);
@@ -430,7 +431,7 @@ export const SwipeFlow = ({ call, token, selection, bonus, votedId, initialSwipe
   const fail = (res: { status: number; data: any }, msg: string) => {
     console.error('swipe save failed', { status: res.status, error: res.data });
     if (res.status === 401) { onUnauthorized(); return; }
-    if (res.data?.error === 'closed') { onClosed(); setError('Vote clôturé, résultats lundi.'); return; }
+    if (res.data?.error === 'selection_changed') { onClosed(); setError('La sélection a changé. Recharge la page pour la découvrir.'); return; }
     setError(msg);
   };
 
@@ -665,7 +666,7 @@ export const SwipeFlow = ({ call, token, selection, bonus, votedId, initialSwipe
     const res = await call({ action: 'avis', t: token, id: editing.id, texte });
     setBusy(false);
     if (res.status === 401) { onUnauthorized(); return; }
-    if (res.data?.error === 'closed') { onClosed(); setAvisMsg('Votes clos, avis verrouillé.'); return; }
+    if (res.data?.error === 'selection_changed') { onClosed(); setAvisMsg('La sélection a changé. Recharge la page.'); return; }
     if (!res.ok) { setAvisMsg("L'avis n'a pas pu être enregistré. Réessaie."); return; }
     setAvisSavedText(texte);
     setAvisByArtist((current) => ({ ...current, [editing.id]: texte }));
@@ -701,14 +702,14 @@ export const SwipeFlow = ({ call, token, selection, bonus, votedId, initialSwipe
       {top}
       <div className={`rounded-[12px] border px-4 py-3 ${closed ? 'border-border bg-muted/30' : 'border-primary/50 bg-primary/10'}`}>
         {closed ? (
-          <p className="font-ui text-base font-semibold text-foreground">Vote clôturé, résultats lundi</p>
+          <p className="font-ui text-base font-semibold text-foreground">La sélection a changé. Recharge la page.</p>
         ) : starRow ? (
-          <p className="font-ui text-base text-foreground">Tu as voté pour <span className="font-semibold text-primary">{starRow.artiste}</span> · Modifiable jusqu'à dimanche 23:59</p>
+          <p className="font-ui text-base text-foreground">Tu as voté pour <span className="font-semibold text-primary">{starRow.artiste}</span> · Modifiable tant que la sélection reste ouverte</p>
         ) : (
-          <p className="font-ui text-base text-foreground">Pas d'étoile cette semaine · Tu peux en donner une jusqu'à dimanche 23:59 en touchant un artiste.</p>
+          <p className="font-ui text-base text-foreground">Pas d'étoile cette semaine · Tu peux en donner une tant que la sélection reste ouverte en touchant un artiste.</p>
         )}
         {closed && starRow && <p className="mt-1 font-ui text-sm text-foreground/80">Ton étoile : <span className="text-primary">{starRow.artiste}</span></p>}
-        {!closed && remainingLabel && <p className="mt-1 font-ui text-sm text-muted-foreground">Clôture dans {remainingLabel}</p>}
+        {!closed && remainingLabel && <p className="mt-1 font-ui text-sm text-muted-foreground">{endDateLabel} · {remainingLabel}</p>}
       </div>
 
       <h2 className="mt-6 font-editorial text-3xl">Ta semaine</h2>
@@ -745,7 +746,7 @@ export const SwipeFlow = ({ call, token, selection, bonus, votedId, initialSwipe
             <div className="space-y-4 p-4">
               <Player url={editing.embed_url || editing.lien_ecoute} />
               {closed ? (
-                <p className="text-center font-ui text-sm text-muted-foreground">Vote clôturé, résultats lundi · Ton choix : {badgeFor(editing).label}</p>
+                <p className="text-center font-ui text-sm text-muted-foreground">Sélection remplacée · Ton choix : {badgeFor(editing).label}</p>
               ) : (<>
               <div className="grid gap-2">
                 {(isSel(editing.id) || bonus.some((b) => b.id === editing.id)) && (
@@ -762,7 +763,7 @@ export const SwipeFlow = ({ call, token, selection, bonus, votedId, initialSwipe
                   </Button>
                 </div>
               </div>
-              <p className="text-center font-ui text-xs text-muted-foreground">Modifiable jusqu'à dimanche 23:59.</p>
+              <p className="text-center font-ui text-xs text-muted-foreground">Modifiable tant que la sélection reste ouverte.</p>
               </>)}
               <div className="space-y-2 border-t border-border pt-4">
                 <label htmlFor="recap-avis" className="font-ui text-sm font-semibold text-foreground">Ton avis sur {editing.artiste}</label>

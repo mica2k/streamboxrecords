@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { callSelection, TOKEN_KEY } from './SelectionPage';
 import { useRemaining, fmtRemaining } from '@/lib/countdown';
 import { Pencil, Check, X } from 'lucide-react';
+import { votingDateLabel } from '../../supabase/functions/_shared/voting-period';
 
 type Investor = { id: string; nom: string; last_seen: string | null; visits: number; pin_locked_until: string | null; phone: string | null };
 type Vote = { semaine: string; artist_id: string; artiste: string | null; investisseur: string; investor_id: string | null; voted_at: string };
@@ -65,7 +66,7 @@ const SelectionAdminPage = () => {
   };
 
   const welcome = (nom: string, code: string) =>
-    `Salut ${nom}, chaque semaine SBR sélectionne 3 artistes belges à écouter, et tu votes pour celui que tu signerais. Page : https://streambox-records.com/selection. Choisis ton nom et entre ton code ${code} (tu peux le changer ensuite).`;
+    `Salut ${nom}, toutes les deux semaines SBR sélectionne 3 artistes belges à écouter, et tu votes pour celui que tu signerais. Page : https://streambox-records.com/selection. Choisis ton nom et entre ton code ${code} (tu peux le changer ensuite).`;
 
   const addInvestor = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -206,8 +207,9 @@ const SelectionAdminPage = () => {
             <div className={card}>
               <p className={label}>Clôture</p>
               <p className="mt-2 text-lg font-semibold">
-                {remaining === null ? '—' : remaining <= 0 ? <span className="text-destructive">Votes clos</span> : fmtRemaining(remaining)}
+                {remaining === null ? '—' : remaining <= 0 ? 'Vote ouvert' : fmtRemaining(remaining)}
               </p>
+              <p className="mt-2 text-sm text-muted-foreground">{remaining !== null && remaining <= 0 ? 'Ouvert jusqu’au changement de sélection' : data?.closesAt ? `Vote ouvert jusqu'au ${votingDateLabel(data.closesAt)}` : ''}</p>
             </div>
             <div className={card}>
               <p className={label}>Votants</p>
