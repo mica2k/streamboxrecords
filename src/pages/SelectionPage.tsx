@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input';
 import { ArrowLeft, Info, Menu, X } from 'lucide-react';
 import { ArtistProfile, Player, type Row } from '@/components/selection/ArtistProfile';
 import { SwipeFlow, type Swipe, type Results } from '@/components/selection/SwipeFlow';
+import { seededShuffle } from '@/lib/selection-order';
 import { SelectionSkeleton } from '@/components/selection/SelectionSkeleton';
 import { votingDateLabel } from '../../supabase/functions/_shared/voting-period';
 
@@ -49,6 +50,7 @@ const SelectionPage = () => {
   const [checking, setChecking] = useState(!!token);
   const [rows, setRows] = useState<Row[] | null>(null);
   const [investor, setInvestor] = useState<string | null>(null);
+  const [duels, setDuels] = useState<string[]>([]);
   const [isAdmin, setIsAdmin] = useState(false);
   const [voted, setVoted] = useState<Record<string, boolean>>({});
   const [followed, setFollowed] = useState<Record<string, boolean>>({});
@@ -174,6 +176,7 @@ const SelectionPage = () => {
       setFollowed(Object.fromEntries(((res.data.followed || []) as string[]).map((id) => [id, true])));
       setCounts(res.data.counts || {});
       setSwipes(res.data.swipes || []);
+      setDuels(res.data.duels || []);
       setGame({ streak: res.data.streak || 0, matches: res.data.matches || [], results: res.data.results || null });
       setAvis(res.data.avis || {}); setAvisSaved(res.data.avis || {});
     });
@@ -227,6 +230,9 @@ const SelectionPage = () => {
   const selection = useMemo(() => (rows || []).filter((r) => rowType(r) === 'selection' && rank(r) >= 1 && rank(r) <= 3).sort(byRank), [rows]);
   const signed = useMemo(() => (rows || []).filter((r) => rowType(r) === 'signe_sbr').sort(byRank), [rows]);
   const bonus = useMemo(() => (rows || []).filter((r) => rowType(r) === 'bonus' && rank(r) >= 4 && rank(r) <= 8).sort(byRank), [rows]);
+  const seed = `${investor || ''}:${semaine}`;
+  const swipeSelection = useMemo(() => seededShuffle(selection, seed), [selection, seed]);
+  const swipeBonus = useMemo(() => seededShuffle(bonus, `${seed}:bonus`), [bonus, seed]);
   const listMode = isAdmin && new URLSearchParams(window.location.search).get('liste') === '1';
 
   const vote = async (r: Row) => {
@@ -469,7 +475,7 @@ const SelectionPage = () => {
       )}
       {voteError && <p role="alert" className="mt-6 font-ui text-sm text-destructive">{voteError}</p>}
       {rows && !listMode && (
-        <SwipeFlow key={semaine} call={callCurrentSelection} token={token} selection={selection} bonus={bonus}
+        <SwipeFlow key={semaine} call={callCurrentSelection} token={token} selection={swipeSelection} bonus={swipeBonus} seed={seed} initialDuels={duels}
           votedId={Object.keys(voted)[0] || null} initialSwipes={swipes} initialAvis={avisSaved} closed={closed} streak={game.streak} matches={game.matches} results={game.results}
           remainingLabel={remaining === null || remaining <= 0 ? '' : fmtRemaining(remaining)} endDateLabel={endDateLabel} helpSignal={helpSignal} view={view}
           onVoted={(id) => setVoted(id ? { [id]: true } : {})} onClosed={() => setClosed(true)} onUnauthorized={logout} />
