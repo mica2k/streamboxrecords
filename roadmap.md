@@ -1,7 +1,7 @@
 # Roadmap
 
-- [ ] Refondre uniquement le dashboard en quatre vues analytiques, filtres URL et croisés, export et relance copiée ; aucune modification des votes.
-- [ ] Vérifier les règles de calcul, le cache serveur et les parcours desktop/mobile du dashboard.
+- [x] Refondre uniquement le dashboard en quatre vues analytiques, filtres URL et croisés, export et relance copiée ; aucune modification des votes.
+- [x] Vérifier les règles de calcul et les parcours desktop/mobile du dashboard avec réponses interceptées ; lecture de la source réelle vérifiée séparément.
 
 - [x] Adapter le vote à deux semaines et maintenir la sélection ouverte jusqu’au changement de semaine du Sheet ; date réelle d’ouverture, tests et affichage simulé vérifiés.
 - [ ] Vérifier un vote réel connecté : session investisseur personnalisée indisponible dans les outils ; aucun vote ni e-mail réel envoyé pendant les tests.

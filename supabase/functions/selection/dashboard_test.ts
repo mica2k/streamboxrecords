@@ -24,11 +24,11 @@ Deno.test('dashboard caches for five minutes and force refresh bypasses cache', 
     await readDashboard(true)
     time += 5 * 60 * 1000 - 1
     await readDashboard()
-    if (calls !== 1) throw new Error('Cache expired before five minutes')
+    if (Number(calls) !== 1) throw new Error('Cache expired before five minutes')
     time += 1
     await readDashboard()
-    if (calls !== 2) throw new Error('Cache did not expire at five minutes')
+    if (Number(calls) !== 2) throw new Error('Cache did not expire at five minutes')
     await readDashboard(true)
-    if (calls !== 3) throw new Error('Forced refresh did not reload')
+    if (Number(calls) !== 3) throw new Error('Forced refresh did not reload')
   } finally { globalThis.fetch = originalFetch; Date.now = originalNow }
 })
