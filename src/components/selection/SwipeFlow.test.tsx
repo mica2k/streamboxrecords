@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { SwipeFlow } from './SwipeFlow';
+import { SwipeFlow, type Results } from './SwipeFlow';
 
 vi.mock('./ArtistProfile', () => ({
   Player: ({ onPlayback }: { onPlayback?: (state: { playing: boolean }) => void }) => <button onClick={() => onPlayback?.({ playing: true })}>Lancer Spotify</button>,
@@ -51,7 +51,7 @@ describe('selection voting availability', () => {
 
   it('shows the actual historical result through the results menu view instead of the current recap', () => {
     const props = makeProps();
-    const resultArtist = { ...artist, artist_id: 'alice', stars: 4 };
+    const resultArtist = { ...artist, artist_id: 'alice', stars: 4 } as unknown as NonNullable<Results['winner']>;
     localStorage.setItem('sbr_results_seen_41', '1');
     render(<SwipeFlow {...props} results={{ semaine: '41', winner: resultArtist, ranking: [resultArtist], totalVoters: 5, matches: [], myStar: 'alice' }} view={{ to: 'results', n: 1 }} />);
     expect(screen.getByText('Gagnant · Semaine 41')).toBeVisible();
