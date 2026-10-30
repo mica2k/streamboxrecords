@@ -147,6 +147,8 @@
   border-bottom: 1px solid hsl(var(--border));
 }
 .selection-dashboard .dashboard-table tbody tr:hover { background: hsl(var(--card)); }
+main.selection-dashboard { overflow-x: clip; }
+.selection-dashboard section { border-radius: 0; }
 .selection-dashboard .dashboard-genre-chart { width: 100%; height: 340px; }
 @media (max-width: 640px) {
   .selection-dashboard .dashboard-genre-chart { height: 300px; }
