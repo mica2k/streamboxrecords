@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { Heart, MessageCircle, RotateCcw, X, Star } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { duelPairs, pairKey, MAX_DUELS } from '@/lib/selection-order';
-import { ArtistProfile, LINKS, Player, toEmbed, formatCompact, statusClass, statusLabel, type Row } from './ArtistProfile';
+import { ArtistProfile, Player, toEmbed, formatCompact, type Row } from './ArtistProfile';
 
 export type Swipe = { artist_id: string; artiste?: string; direction: 'droite' | 'gauche'; secondes_ecoutees: number; commentaire?: string | null };
 type CallFn = (payload: Record<string, unknown>) => Promise<{ ok: boolean; status: number; data: any }>;
@@ -118,7 +118,6 @@ const SwipeCard = ({ row, next, progress: deckProgress, disabled, canUndo, initi
   const [comment, setComment] = useState(initialComment);
   const [draft, setDraft] = useState(initialComment);
   const [shake, setShake] = useState(false);
-  const [profileScrolled, setProfileScrolled] = useState(false);
   const start = useRef<{ x: number; y: number; id: number; horizontal: boolean | null } | null>(null);
   const dragX = useRef(0);
   const frame = useRef(0);
@@ -220,7 +219,7 @@ const SwipeCard = ({ row, next, progress: deckProgress, disabled, canUndo, initi
             </div>
           </div>
 
-          <div className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain pb-12" onScroll={(event) => setProfileScrolled(event.currentTarget.scrollTop > 20)}>
+          <div className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain pb-12">
             <header className="hidden px-4 pt-5 lg:block">
               <h2 className="break-words font-editorial text-3xl text-foreground">{row.artiste}</h2>
               <p className="mt-2 font-ui text-sm text-muted-foreground">{[row.genre, row.ville].filter(Boolean).join(' · ')}</p>
@@ -236,11 +235,6 @@ const SwipeCard = ({ row, next, progress: deckProgress, disabled, canUndo, initi
               <p className="font-ui text-xs text-muted-foreground">Écoute à l'aveugle : les chiffres s'affichent après ton choix.</p>
             </div>
           </div>
-          {false && !profileScrolled && (
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-card via-card/90 to-transparent px-4 pb-3 pt-10 text-center lg:left-1/2">
-              <p className="font-ui text-xs text-muted-foreground">Faire défiler pour en savoir plus</p>
-            </div>
-          )}
         </div>
 
         <span className="pointer-events-none absolute left-5 top-8 -rotate-12 rounded-[10px] border-[3px] border-primary px-3 py-1 font-ui text-2xl font-bold tracking-[0.2em] text-primary" style={{ opacity: likeOpacity }}>J'AIME</span>
