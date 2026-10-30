@@ -445,13 +445,12 @@ Deno.serve(async (req) => {
       // The current Sheet selection is always open; its live totals stay private.
       for (const k of Object.keys(counts)) delete counts[k]
       const prev = semaine ? prevWeek(semaine) : null
-      const [current, results, streak] = await Promise.all([
-        null,
+      const [results, streak] = await Promise.all([
         prev ? weekStats(admin, prev, me.id) : null,
         semaine ? myStreak(admin, me.id, semaine) : 0,
       ])
       // Only historical selections can be shown as final results.
-      const shown = current?.winner ? current : results?.winner ? results : null
+      const shown = results?.winner ? results : null
       return json({ investor: me.nom, isAdmin, rows, voted, followed, swipes, streak,
         matches: [], results: shown, counts, avis: myAvis, winner: await loadWinner(admin, semaine), closesAt: closes, votingOpen: true })
     } catch {
