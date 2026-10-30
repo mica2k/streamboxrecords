@@ -39,5 +39,6 @@ async function fetchDashboard() {
     const table = parsed.data[tab as 'res_artistes' | 'res_genres' | 'res_investisseurs' | 'res_votes']
     if (table.some((row) => headers.some((header) => !(header in row)))) throw new Error('dashboard_invalid_data')
   }
+  if (parsed.data.res_swipes?.some(row => ['date', 'selection', 'investisseur', 'id_artiste', 'artiste', 'direction'].some(header => !(header in row)))) throw new Error('dashboard_invalid_data')
   return { ...parsed.data, fetchedAt: new Date().toISOString() }
 }
