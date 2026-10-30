@@ -1,5 +1,9 @@
 # Roadmap
 
+- [x] Corriger les actions visibles, l’écoute, l’étoile, la fin de sélection, la carte ordinateur, le squelette et le menu sans modifier le dashboard ni le serveur de vote.
+- [x] Vérifier la lecture Spotify réelle et le déblocage immédiat sur mobile et ordinateur ; confirmation, récapitulatif et propositions vérifiés avec requêtes interceptées, huit tests passés.
+- [ ] Afficher toutes les sélections passées dans Mes résultats : seule la sélection précédente est exposée aux investisseurs par le serveur existant, dont les modifications sont exclues de cette demande.
+
 - [x] Refondre uniquement le dashboard en quatre vues analytiques, filtres URL et croisés, export et relance copiée ; aucune modification des votes.
 - [x] Vérifier les règles de calcul et les parcours desktop/mobile du dashboard avec réponses interceptées ; lecture de la source réelle vérifiée séparément.
 

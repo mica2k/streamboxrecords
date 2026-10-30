@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input';
 import { ArrowLeft, Info, Menu, X } from 'lucide-react';
 import { ArtistProfile, Player, type Row } from '@/components/selection/ArtistProfile';
 import { SwipeFlow, type Swipe, type Results } from '@/components/selection/SwipeFlow';
+import { SelectionSkeleton } from '@/components/selection/SelectionSkeleton';
 import { votingDateLabel } from '../../supabase/functions/_shared/voting-period';
 
 export const TOKEN_KEY = 'sbr_session';
@@ -74,7 +75,13 @@ const SelectionPage = () => {
   const [pinMsg, setPinMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [helpSignal, setHelpSignal] = useState(0);
-  const [view, setView] = useState<{ to: 'deck' | 'recap'; n: number }>({ to: 'deck', n: 0 });
+  const [view, setView] = useState<{ to: 'deck' | 'recap' | 'results'; n: number }>({ to: 'deck', n: 0 });
+
+  useEffect(() => {
+    if (!proposing || !propMsg?.ok) return;
+    const timer = setTimeout(() => { setProposing(false); setMenuOpen(false); }, 2500);
+    return () => clearTimeout(timer);
+  }, [proposing, propMsg]);
 
   const logout = useCallback(() => {
     localStorage.removeItem(TOKEN_KEY);
@@ -264,7 +271,7 @@ const SelectionPage = () => {
     const res = await callSelection({ action: 'propose', t: token, artiste, lien, commentaire: prop.commentaire.trim().slice(0, 1000) });
     setBusy(false);
     if (!res.ok) { setPropMsg({ ok: false, text: "L'envoi a échoué. Réessayez." }); return; }
-    setProp({ artiste: '', lien: '', commentaire: '' }); setProposing(false);
+    setProp({ artiste: '', lien: '', commentaire: '' });
     setPropMsg({ ok: true, text: "Merci, on l'analyse cette semaine." });
   };
 
@@ -347,7 +354,7 @@ const SelectionPage = () => {
   );
 
   if (checking) {
-    return shell(<p className="p-10 text-center font-ui text-muted-foreground">Chargement…</p>);
+    return shell(<SelectionSkeleton />);
   }
 
   if (token && !investor) {
@@ -427,7 +434,6 @@ const SelectionPage = () => {
     const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60);
     return `${d > 0 ? `${d}j ` : ''}${h}h ${String(m).padStart(2, '0')}m`;
   };
-  const prenom = (investor || '').split(' ')[0];
   const panelOpen = menuOpen || changing || proposing;
   const closePanel = () => { setMenuOpen(false); setChanging(false); setProposing(false); setPinMsg(null); setPropMsg((m) => (m?.ok ? m : null)); };
   const item = 'flex w-full items-center rounded-[10px] px-3 py-3 text-left font-ui text-base text-foreground hover:bg-muted/50';
@@ -435,7 +441,7 @@ const SelectionPage = () => {
   return shell(
     <>
     <header className="sticky top-0 z-30 border-b border-border bg-background/90 backdrop-blur">
-      <div className={`mx-auto flex h-12 w-full items-center justify-between px-4 ${listMode ? 'max-w-2xl' : 'max-w-[452px]'}`}>
+      <div className={`mx-auto flex h-12 w-full items-center justify-between px-4 ${listMode ? 'max-w-2xl' : 'max-w-[452px] lg:max-w-5xl'}`}>
         <span className="font-editorial text-base tracking-[0.2em] text-foreground">SBR</span>
         {remaining !== null && (
           <span className={`font-ui text-sm tabular-nums ${closed ? 'text-muted-foreground' : remaining < 86400000 ? 'text-destructive' : 'text-foreground/85'}`} aria-label="Temps avant clôture des votes">
@@ -447,7 +453,7 @@ const SelectionPage = () => {
         </Button>
       </div>
     </header>
-    <div className={`mx-auto w-full px-4 ${listMode ? "max-w-2xl py-6" : "max-w-[452px] pb-6 pt-3 lg:[&_*]:!text-base lg:[&_h2]:!text-[28px] lg:[&_h3]:!text-[28px]"}`}>
+    <div className={`mx-auto w-full px-4 ${listMode ? "max-w-2xl py-6" : "max-w-[452px] pb-6 pt-3 lg:max-w-5xl"}`}>
       {game.results && !localStorage.getItem(`sbr_results_seen_${game.results.semaine}`) ? null : <p className="font-ui text-xs uppercase tracking-[0.25em] text-primary">Sélection · Semaine {semaine}</p>}
       <h1 className="sr-only">SBR · Sélection de la semaine {semaine}</h1>
       {endDateLabel && <p className="mt-2 font-ui text-sm text-muted-foreground">{remaining !== null && remaining <= 0 ? 'Vote ouvert tant que la sélection ne change pas' : `Vote ouvert jusqu'au ${endDateLabel}`}</p>}
@@ -493,13 +499,18 @@ const SelectionPage = () => {
         <aside role="dialog" aria-label="Menu" className="sbr-panel-in absolute inset-y-0 right-0 flex w-[86%] max-w-[360px] flex-col overflow-y-auto border-l border-border bg-card p-5" onClick={(e) => e.stopPropagation()}>
           <div className="flex items-start justify-between gap-3">
             <div>
-              <p className="font-editorial text-2xl">Bonjour {prenom}</p>
+              <p className="break-words font-editorial text-2xl">Bonjour {investor}</p>
               {game.streak > 0 && <p className="mt-1 font-ui text-sm text-primary">{game.streak} semaine{game.streak > 1 ? 's' : ''} d'affilée</p>}
             </div>
             <Button variant="ghost" size="icon" className="h-10 w-10 rounded-full" onClick={closePanel} aria-label="Fermer le menu"><X aria-hidden="true" /></Button>
           </div>
 
-          {proposing ? (
+          {proposing && propMsg?.ok ? (
+            <div className="mt-6 space-y-4">
+              <p role="status" className="font-ui text-base text-primary">{propMsg.text}</p>
+              <Button className="h-12 w-full" onClick={closePanel}>Fermer</Button>
+            </div>
+          ) : proposing ? (
             <form onSubmit={propose} className="mt-6 space-y-3">
               <h2 className="font-editorial text-xl">Proposer un artiste</h2>
               <Input className="h-12 rounded-[10px]" placeholder="Nom de l'artiste" aria-label="Nom de l'artiste" maxLength={120} required
@@ -537,16 +548,15 @@ const SelectionPage = () => {
           ) : (
             <nav className="mt-6 flex flex-1 flex-col">
               <div className="space-y-1">
-                <button type="button" className={item} onClick={() => { setView((v) => ({ to: 'deck', n: v.n + 1 })); closePanel(); }}>Sélection de la semaine</button>
-                <button type="button" className={item} onClick={() => { setProposing(true); setPropMsg(null); }}>Proposer un artiste</button>
-                <button type="button" className={item} onClick={() => { setView((v) => ({ to: 'recap', n: v.n + 1 })); closePanel(); }}>Mes résultats</button>
-                <button type="button" className={item} onClick={() => { setHelpSignal(Date.now()); closePanel(); }}>Comment ça marche</button>
-                <button type="button" className={item} onClick={() => { setChanging(true); setPinMsg(null); setCurrent(''); setPin(''); setPin2(''); }}>Paramètres : changer mon code</button>
+                <Button variant="ghost" className={`${item} justify-start h-auto whitespace-normal`} onClick={() => { setView((v) => ({ to: 'deck', n: v.n + 1 })); closePanel(); }}>Sélection de la semaine</Button>
+                <Button variant="ghost" className={`${item} justify-start h-auto whitespace-normal`} onClick={() => { setView((v) => ({ to: 'recap', n: v.n + 1 })); closePanel(); }}>Ta semaine</Button>
+                <Button variant="ghost" className={`${item} justify-start h-auto whitespace-normal`} onClick={() => { setProposing(true); setPropMsg(null); }}>Proposer un artiste</Button>
+                <Button variant="ghost" className={`${item} justify-start h-auto whitespace-normal`} onClick={() => { setView((v) => ({ to: 'results', n: v.n + 1 })); closePanel(); }}>Mes résultats</Button>
+                <Button variant="ghost" className={`${item} justify-start h-auto whitespace-normal`} onClick={() => { setHelpSignal(Date.now()); closePanel(); }}>Comment ça marche</Button>
+                <Button variant="ghost" className={`${item} justify-start h-auto whitespace-normal`} onClick={() => { setChanging(true); setPinMsg(null); setCurrent(''); setPin(''); setPin2(''); }}>Paramètres : changer mon code</Button>
                 {isAdmin && <Link to="/selection/admin" className={`${item} text-primary`}>Admin</Link>}
+                <Button variant="ghost" className={`${item} justify-start h-auto whitespace-normal`} onClick={() => { closePanel(); logout(); }}>Se déconnecter</Button>
               </div>
-              <button type="button" className="mt-auto pt-8 text-left font-ui text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground" onClick={logout}>
-                Se déconnecter
-              </button>
             </nav>
           )}
         </aside>

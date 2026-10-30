@@ -7,7 +7,6 @@ import { ArtistProfile, LINKS, Player, toEmbed, formatCompact, statusClass, stat
 export type Swipe = { artist_id: string; artiste?: string; direction: 'droite' | 'gauche'; secondes_ecoutees: number; commentaire?: string | null };
 type CallFn = (payload: Record<string, unknown>) => Promise<{ ok: boolean; status: number; data: any }>;
 
-const LOCK_SECONDS = 10;
 const HINT_KEY = 'sbr_swipe_hint_seen';
 const THRESHOLD = 110;
 
@@ -98,13 +97,16 @@ type CardProps = {
   starred: boolean;
   onDecide: (dir: Dir, secs: number, comment: string) => void;
   onUndo: () => void;
+  onSkipBonus?: () => void;
 };
 export type Dir = 'droite' | 'gauche' | 'star';
 
 const label = 'font-ui text-xs uppercase tracking-[0.15em] text-muted-foreground';
 
-const SwipeCard = ({ row, next, progress: deckProgress, disabled, canUndo, initialComment, allowStar, requireListen, starred, onDecide, onUndo }: CardProps) => {
+const SwipeCard = ({ row, next, progress: deckProgress, disabled, canUndo, initialComment, allowStar, requireListen, starred, onDecide, onUndo, onSkipBonus }: CardProps) => {
   const [elapsed, setElapsed] = useState(0);
+  const [started, setStarted] = useState(false);
+  const [playing, setPlaying] = useState(false);
   const [drag, setDrag] = useState({ x: 0, active: false });
   const [exit, setExit] = useState<Dir | null>(null);
   const [commenting, setCommenting] = useState(false);
@@ -117,13 +119,15 @@ const SwipeCard = ({ row, next, progress: deckProgress, disabled, canUndo, initi
   const frame = useRef(0);
   useEffect(() => () => cancelAnimationFrame(frame.current), []);
   // Bonus cards (no star) can be swiped immediately.
-  const unlocked = !requireListen || elapsed >= LOCK_SECONDS;
+  const spotify = /https:\/\/open\.spotify\.com\//.test(row.embed_url || row.lien_ecoute || '');
+  const unlocked = !requireListen || !spotify || started;
 
   useEffect(() => {
-    const t0 = Date.now();
-    const t = setInterval(() => setElapsed((Date.now() - t0) / 1000), 250);
+    if (!playing) return;
+    let last = Date.now();
+    const t = setInterval(() => { const now = Date.now(); setElapsed((value) => value + (now - last) / 1000); last = now; }, 250);
     return () => clearInterval(t);
-  }, []);
+  }, [playing]);
   useEffect(() => { if (unlocked) { try { navigator.vibrate?.(40); } catch { /* noop */ } } }, [unlocked]);
 
   const bump = () => { setShake(true); setTimeout(() => setShake(false), 450); };
@@ -131,8 +135,9 @@ const SwipeCard = ({ row, next, progress: deckProgress, disabled, canUndo, initi
     if (disabled) return;
     if (!unlocked) { bump(); return; }
     try { navigator.vibrate?.(dir === 'star' ? [20, 40, 20] : 15); localStorage.setItem(HINT_KEY, '1'); } catch { /* noop */ }
+    if (dir === 'star') { onDecide(dir, Math.round(elapsed), comment); return; }
     setExit(dir);
-    setTimeout(() => onDecide(dir, Math.round(elapsed), comment), dir === 'star' ? 300 : 160);
+    setTimeout(() => onDecide(dir, Math.round(elapsed), comment), 160);
   };
 
   // Horizontal drags vote; vertical movement is left to native scrolling (touch-action: pan-y).
@@ -171,8 +176,6 @@ const SwipeCard = ({ row, next, progress: deckProgress, disabled, canUndo, initi
   const rot = dx / 22;
   const likeOpacity = Math.max(0, Math.min(1, dx / THRESHOLD));
   const passOpacity = Math.max(0, Math.min(1, -dx / THRESHOLD));
-  const progress = Math.min(1, elapsed / LOCK_SECONDS);
-  const remaining = Math.max(0, Math.ceil(LOCK_SECONDS - elapsed));
 
   const links = LINKS.filter((l) => /^https?:\/\//.test(row[l.key] || ''));
   const stats = [
@@ -184,32 +187,31 @@ const SwipeCard = ({ row, next, progress: deckProgress, disabled, canUndo, initi
   const help = (row.sbr_aide || '').split('·').map((f) => f.trim()).filter(Boolean);
   const km = row.ville ? distanceFromStudio(row.ville) : undefined;
   const distance = km === undefined ? null : km >= 2 ? `À environ ${km} km du studio` : 'Bruxelles';
-  const [showHint] = useState(() => !localStorage.getItem(HINT_KEY));
-  const cardH = 'h-[calc(100svh-170px)] min-h-[538px] max-h-[788px]';
+  const cardH = 'h-[calc(100svh-300px)] min-h-[340px] max-h-[720px] lg:min-h-[400px]';
 
   return (
     <div className="relative">
     <div className={`relative ${cardH}`}>
       {next && (
-        <div className="absolute inset-x-3 top-3 bottom-0 translate-y-3 overflow-hidden rounded-[18px] border border-border bg-card opacity-70 shadow-xl" aria-hidden="true">
+        <div className="absolute inset-x-3 top-3 bottom-0 translate-y-3 overflow-hidden rounded-[10px] border border-border bg-card opacity-70 shadow-xl" aria-hidden="true">
           <Cover r={next} className="h-[45%]" />
         </div>
       )}
       <article
-        className={`absolute inset-0 flex flex-col overflow-hidden rounded-[18px] border bg-card shadow-2xl ${unlocked ? 'border-primary/50' : 'border-border'} ${shake ? 'sbr-shake' : ''} ${unlocked ? 'sbr-unlock' : ''}`}
+        className={`absolute inset-0 flex flex-col overflow-hidden rounded-[10px] border bg-card shadow-2xl ${unlocked ? 'border-primary/50' : 'border-border'} ${shake ? 'sbr-shake' : ''} ${unlocked ? 'sbr-unlock' : ''}`}
         style={{ willChange: 'transform', transform: `translate3d(${dx}px, ${dy}px, 0) rotate(${rot}deg)`, transition: drag.active ? 'none' : `transform ${exit === 'star' ? 300 : 160}ms ease-out, opacity ${exit === 'star' ? 300 : 160}ms`, opacity: exit ? 0 : 1, touchAction: 'pan-y' }}
         onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}
         aria-label={row.artiste}
       >
-        <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-          <div className="relative h-[45%] shrink-0">
+        <div className="flex min-h-0 flex-1 flex-col overflow-hidden lg:flex-row">
+          <div className="relative h-[43%] shrink-0 lg:h-full lg:w-1/2">
             <Cover r={row} interactive className="h-full w-full" />
             <div className="pointer-events-none absolute inset-x-3 top-3 z-20 flex gap-1" aria-label="Progression des artistes">
               {deckProgress.map((seen, progressIndex) => (
                 <span key={progressIndex} className={`h-0.5 flex-1 rounded-full ${seen ? 'bg-primary' : 'bg-foreground/35'}`} />
               ))}
             </div>
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 p-5">
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 p-5 lg:hidden">
               {row.statut && <span className={`mb-2 inline-block rounded-[10px] border px-2 py-1 font-ui text-xs backdrop-blur-sm ${statusClass(row.statut)}`}>{statusLabel(row.statut)}</span>}
               <h2 className="break-words font-editorial text-4xl leading-none text-foreground">{row.artiste}</h2>
               <p className="mt-2 font-ui text-sm text-foreground/80">{[row.genre, row.ville].filter(Boolean).join(' · ')}</p>
@@ -217,16 +219,16 @@ const SwipeCard = ({ row, next, progress: deckProgress, disabled, canUndo, initi
             </div>
           </div>
 
-          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-12" onScroll={(event) => setProfileScrolled(event.currentTarget.scrollTop > 20)}>
-            <div className="px-3 pt-3"><Player url={row.embed_url || row.lien_ecoute} /></div>
-            {requireListen && <div className="px-3 pt-3">
-              <div className="h-1 w-full overflow-hidden rounded-full bg-border" role="progressbar" aria-valuemin={0} aria-valuemax={LOCK_SECONDS} aria-valuenow={Math.min(LOCK_SECONDS, Math.round(elapsed))} aria-label="Temps d'écoute">
-                <div className="h-full w-full origin-left rounded-full bg-primary" style={{ transform: `scaleX(${progress})`, transition: 'transform 250ms linear' }} />
-              </div>
-              <p className={`mt-2 font-ui text-xs ${unlocked ? 'text-primary' : 'text-muted-foreground'}`} aria-live="polite">
-                {unlocked ? 'Tu peux voter' : `Écoute encore ${remaining} s…`}
-              </p>
-            </div>}
+          <div className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain pb-12" onScroll={(event) => setProfileScrolled(event.currentTarget.scrollTop > 20)}>
+            <header className="hidden px-4 pt-5 lg:block">
+              <h2 className="break-words font-editorial text-3xl text-foreground">{row.artiste}</h2>
+              <p className="mt-2 font-ui text-sm text-muted-foreground">{[row.genre, row.ville].filter(Boolean).join(' · ')}</p>
+              {row.statut && <span className={`mt-3 inline-block rounded-[10px] border px-2 py-1 font-ui text-xs ${statusClass(row.statut)}`}>{statusLabel(row.statut)}</span>}
+            </header>
+            <div className="px-3 pt-3"><Player url={row.embed_url || row.lien_ecoute} onPlayback={({ playing: active }) => { if (active) setStarted(true); setPlaying(active); }} /></div>
+            {requireListen && spotify && <p className={`px-3 pt-3 font-ui text-xs ${unlocked ? 'text-primary' : 'text-muted-foreground'}`} aria-live="polite">
+              {unlocked ? `Tu peux voter · ${Math.floor(elapsed)} s écoutées` : 'Lance l’extrait pour donner ton avis ou ton étoile.'}
+            </p>}
             {comment && <p className="px-4 pt-2 font-ui text-xs text-primary">Avis : {comment}</p>}
 
             <div className="space-y-6 px-4 pt-4">
@@ -268,7 +270,7 @@ const SwipeCard = ({ row, next, progress: deckProgress, disabled, canUndo, initi
             </div>
           </div>
           {!profileScrolled && (
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-card via-card/90 to-transparent px-4 pb-3 pt-10 text-center">
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-card via-card/90 to-transparent px-4 pb-3 pt-10 text-center lg:left-1/2">
               <p className="font-ui text-xs text-muted-foreground">Faire défiler pour en savoir plus</p>
             </div>
           )}
@@ -279,32 +281,25 @@ const SwipeCard = ({ row, next, progress: deckProgress, disabled, canUndo, initi
       </article>
     </div>
 
-      {showHint && unlocked && (
-        <p className="mt-3 text-center font-ui text-xs text-muted-foreground">
-          {allowStar ? 'Glisse à droite pour aimer, à gauche pour passer, ou utilise l’étoile pour ton choix.' : 'Glisse à droite pour aimer, à gauche pour passer.'}
-        </p>
-      )}
-
-      <div className="mt-3 flex items-center justify-center gap-3">
-        <Button type="button" variant="ghost" size="icon" className="h-9 w-9 rounded-full text-muted-foreground" disabled={!canUndo || disabled} onClick={onUndo} aria-label="Revenir à la carte précédente" title="Annuler">
-          <RotateCcw className="h-4 w-4" aria-hidden="true" />
-        </Button>
-        <button type="button" disabled={disabled || !unlocked} onClick={() => decide('gauche')} aria-label="Passer"
-          className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-muted-foreground/60 bg-background text-muted-foreground shadow-lg transition-all active:scale-90 disabled:opacity-30">
-          <X className="h-7 w-7" aria-hidden="true" />
-        </button>
-        <button type="button" disabled={disabled || !unlocked || !allowStar} onClick={() => decide('star')} aria-label={starred ? 'Mon choix de la semaine' : 'Je le signerais (super like)'}
-          className={`flex h-[72px] w-[72px] items-center justify-center rounded-full border-2 border-primary text-primary transition-all active:scale-90 disabled:opacity-30 ${unlocked ? 'shadow-[0_0_30px_-6px_hsl(var(--primary)/0.7)]' : ''} ${starred ? 'bg-primary/25 ring-2 ring-primary/40' : 'bg-background'}`}>
-          <Star className="h-9 w-9 fill-current" aria-hidden="true" />
-        </button>
-        <button type="button" disabled={disabled || !unlocked} onClick={() => decide('droite')} aria-label="J'aime"
-          className="flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition-all active:scale-90 disabled:opacity-30">
-          <Heart className="h-7 w-7 fill-current" aria-hidden="true" />
-        </button>
-        <button type="button" disabled={disabled || !unlocked} onClick={() => { setDraft(comment); setCommenting(true); }} aria-label="Commenter"
-          className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-primary/50 bg-background text-primary/80 shadow-lg transition-all active:scale-90 disabled:opacity-30">
-          <MessageCircle className="h-5 w-5" aria-hidden="true" />
-        </button>
+      <div className="sticky bottom-0 z-30 -mx-4 mt-3 border-t border-border bg-background px-3 pt-3 pb-[max(12px,env(safe-area-inset-bottom))]" aria-label="Actions de vote">
+        <p className="mx-auto max-w-xl text-center font-ui text-xs leading-5 text-muted-foreground">Le cœur donne ton avis, l'étoile est ton vote de la semaine (une seule)</p>
+        <div className="mt-2 flex items-start justify-center gap-2 sm:gap-4">
+          <Button type="button" variant="ghost" size="icon" className="mt-2 h-11 w-11 shrink-0 rounded-full text-muted-foreground" disabled={!canUndo || disabled} onClick={onUndo} aria-label="Revenir à la carte précédente" title="Revenir à la carte précédente"><RotateCcw aria-hidden="true" /></Button>
+          <div className="flex flex-col items-center gap-1">
+            <Button variant="outline" size="icon" disabled={disabled || !unlocked} onClick={() => decide('gauche')} aria-label="Passer" className="h-14 w-14 rounded-full border-2 text-muted-foreground [&_svg]:size-7"><X aria-hidden="true" /></Button>
+            <span className="font-ui text-xs">Passer</span>
+          </div>
+          <div className="flex flex-col items-center gap-1">
+            <Button variant="outline" size="icon" disabled={disabled || !unlocked || !allowStar} onClick={() => decide('star')} aria-label="Mon étoile" className={`h-16 w-16 rounded-full border-2 border-primary text-primary [&_svg]:size-8 ${starred ? 'bg-primary/25 ring-2 ring-primary/40' : 'bg-background'}`}><Star className="fill-current" aria-hidden="true" /></Button>
+            <span className="font-ui text-xs text-primary">Mon étoile</span>
+          </div>
+          <div className="flex flex-col items-center gap-1">
+            <Button size="icon" disabled={disabled || !unlocked} onClick={() => decide('droite')} aria-label="J'aime" className="h-14 w-14 rounded-full [&_svg]:size-7"><Heart className="fill-current" aria-hidden="true" /></Button>
+            <span className="font-ui text-xs">J'aime</span>
+          </div>
+          <Button variant="outline" size="icon" disabled={disabled || !unlocked} onClick={() => { setDraft(comment); setCommenting(true); }} aria-label="Commenter" title="Commenter" className="mt-2 h-11 w-11 shrink-0 rounded-full text-primary"><MessageCircle aria-hidden="true" /></Button>
+        </div>
+        {onSkipBonus && <div className="mt-1 text-center"><Button variant="link" onClick={onSkipBonus} className="min-h-11 text-muted-foreground">Passer les bonus</Button></div>}
       </div>
 
       {commenting && createPortal(
@@ -372,7 +367,7 @@ type FlowProps = {
   remainingLabel: string;
   endDateLabel: string;
   helpSignal?: number;
-  view?: { to: 'deck' | 'recap'; n: number };
+  view?: { to: 'deck' | 'recap' | 'results'; n: number };
   onVoted: (id: string | null) => void;
   onClosed: () => void;
   onUnauthorized: () => void;
@@ -390,6 +385,9 @@ export const SwipeFlow = ({ call, token, selection, bonus, votedId, initialSwipe
   const [history, setHistory] = useState<{ phase: 'main' | 'bonus'; index: number; id: string; prevVote: string | null }[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [burst, setBurst] = useState(0);
+  const [starConfirmation, setStarConfirmation] = useState<Row | null>(null);
+  const [starSaving, setStarSaving] = useState(false);
+  const [onlyLiked, setOnlyLiked] = useState(false);
   const [editing, setEditing] = useState<Row | null>(null);
   const [showFiche, setShowFiche] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -403,6 +401,8 @@ export const SwipeFlow = ({ call, token, selection, bonus, votedId, initialSwipe
   useEffect(() => {
     if (!view?.n) return;
     setError(null);
+    if (view.to === 'results') { setStarConfirmation(null); setPhase('results'); return; }
+    setOnlyLiked(false);
     if (view.to === 'recap' || votedId || closed) { setPhase('recap'); return; }
     const i = selection.findIndex((r) => !swipes[r.id]);
     setPhase('main'); setIndex(i >= 0 ? i : 0);
@@ -422,7 +422,7 @@ export const SwipeFlow = ({ call, token, selection, bonus, votedId, initialSwipe
 
   const afterDeck = (p: 'main' | 'bonus', starred: boolean) => {
     if (p === 'main') {
-      if (!votedId && !starred && bonus.length) setPhase('reminder');
+      if (!votedId && !starred) setPhase('reminder');
       else if (bonus.length) setPhase('bonusIntro');
       else setPhase('recap');
     } else setPhase('recap');
@@ -453,11 +453,12 @@ export const SwipeFlow = ({ call, token, selection, bonus, votedId, initialSwipe
     const i = index;
     const prev = swipes[r.id];
     setError(null);
-    if (dir === 'star') setBurst(Date.now());
+    if (dir === 'star') { setBurst(Date.now()); setStarConfirmation(r); setStarSaving(true); }
     setSwipes((s) => ({ ...s, [r.id]: { artist_id: r.id, artiste: r.artiste, direction: dir === 'gauche' ? 'gauche' : 'droite', secondes_ecoutees: secs, commentaire: comment || null } }));
     setHistory((h) => [...h, { phase: p, index: i, id: r.id, prevVote: votedId }]);
     if (i + 1 < deck.length) setIndex(i + 1); else afterDeck(p, dir === 'star');
     const ok = await save(r, dir, secs, comment);
+    if (dir === 'star') setStarSaving(false);
     if (!ok) {
       setSwipes((s) => { const n = { ...s }; if (prev) n[r.id] = prev; else delete n[r.id]; return n; });
       setHistory((h) => h.slice(0, -1));
@@ -485,7 +486,7 @@ export const SwipeFlow = ({ call, token, selection, bonus, votedId, initialSwipe
     const ok = await save(r, dir, prev?.secondes_ecoutees ?? 0, prev?.commentaire || '');
     setBusy(false);
     if (!ok) return;
-    if (dir === 'star') setBurst(Date.now());
+    if (dir === 'star') { setBurst(Date.now()); setStarConfirmation(r); }
     try { navigator.vibrate?.(15); } catch { /* noop */ }
     setSwipes((s) => ({ ...s, [r.id]: { ...(prev || { artist_id: r.id, artiste: r.artiste, secondes_ecoutees: 0 }), direction: dir === 'gauche' ? 'gauche' : 'droite' } }));
     setEditing(null);
@@ -523,10 +524,10 @@ export const SwipeFlow = ({ call, token, selection, bonus, votedId, initialSwipe
   );
 
   const intro = showIntro && createPortal(<div className="fixed inset-0 z-[60] flex items-center justify-center bg-background/85 p-4 backdrop-blur-sm">
-    <div className="w-full max-w-md rounded-[18px] border border-primary/35 bg-card p-6 shadow-2xl">
+    <div className="w-full max-w-md rounded-[10px] border border-primary/35 bg-card p-6 shadow-2xl">
       <h2 className="font-editorial text-3xl">Comment ça marche</h2>
       <ol className="mt-5 space-y-3 font-ui text-base leading-6 text-foreground">
-        <li>1. Écoute chaque artiste au moins 10 secondes.</li>
+        <li>1. Lance l’extrait de chaque artiste pour donner ton avis.</li>
         <li>2. Bouton cœur ou glisser à droite : il te plaît.</li>
         <li>3. Bouton croix ou glisser à gauche : pas pour toi.</li>
         <li>4. Bouton étoile : celui que tu signerais. Une seule étoile par semaine.</li>
@@ -534,6 +535,24 @@ export const SwipeFlow = ({ call, token, selection, bonus, votedId, initialSwipe
       <Button className="mt-6 h-14 w-full rounded-[10px]" onClick={() => { localStorage.setItem(introKey, '1'); setShowIntro(false); }}>Commencer</Button>
     </div>
   </div>, document.body);
+
+  if (starConfirmation) return <section className="mx-auto max-w-xl py-10 text-center">
+    <StarRain burst={burst} />
+    <Star className="mx-auto h-12 w-12 fill-current text-primary" aria-hidden="true" />
+    <h2 role="status" className="mt-5 break-words font-editorial text-3xl">Ton étoile de la semaine : {starConfirmation.artiste}</h2>
+    <p className="mt-3 font-ui text-sm text-muted-foreground">{starSaving ? 'Enregistrement en cours…' : error ? 'Ton vote n’a pas été enregistré.' : 'Ton vote est enregistré. Tu peux encore le déplacer.'}</p>
+    {errorEl}
+    <div className="mt-6 flex flex-wrap justify-center gap-3">
+      <Button variant="outline" disabled={starSaving} onClick={() => { setStarConfirmation(null); setPhase('recap'); }}>Changer d'avis</Button>
+      <Button disabled={starSaving} onClick={() => setStarConfirmation(null)}>Continuer</Button>
+    </div>
+  </section>;
+
+  if (phase === 'results' && !results) return <section className="py-10">
+    <h2 className="font-editorial text-3xl">Mes résultats</h2>
+    <p className="mt-4 font-ui text-muted-foreground">Aucun résultat de sélection passée disponible.</p>
+    <Button variant="outline" className="mt-6" onClick={() => setPhase('recap')}>Retour à ta semaine</Button>
+  </section>;
 
   if (phase === 'results' && results) {
     const flair = results.myStar && results.winner && results.myStar === results.winner.artist_id;
@@ -592,16 +611,11 @@ export const SwipeFlow = ({ call, token, selection, bonus, votedId, initialSwipe
         {intro}
         <StarRain burst={burst} />
         {top}
-        {phase === 'bonus' && (
-          <button type="button" onClick={() => setPhase('recap')} className="absolute right-0 z-30 mt-3 mr-3 rounded-[10px] bg-background/75 px-2 py-1 font-ui text-xs text-foreground underline underline-offset-4 backdrop-blur-sm hover:text-primary">
-            Passer les bonus
-          </button>
-        )}
         <SwipeCard key={`${phase}-${row.id}`} row={row} next={deck[index + 1]}
           progress={deck.map((artist, progressIndex) => Boolean(swipes[artist.id]) || progressIndex < index)}
           allowStar requireListen={phase === 'main'} starred={votedId === row.id}
           disabled={closed} canUndo={history.length > 0} initialComment={swipes[row.id]?.commentaire || avisByArtist[row.id] || ''}
-          onDecide={(d, s, c) => onDecide(row, d, s, c)} onUndo={undo} />
+          onDecide={(d, s, c) => onDecide(row, d, s, c)} onUndo={undo} onSkipBonus={phase === 'bonus' ? () => setPhase('recap') : undefined} />
         <Prefetch rows={deck.slice(index + 1, index + 3)} />
         {errorEl}
       </section>
@@ -627,10 +641,11 @@ export const SwipeFlow = ({ call, token, selection, bonus, votedId, initialSwipe
     return (
       <section className="mt-16 animate-fade-in text-center">
         <p className="font-ui text-xs uppercase tracking-[0.25em] text-primary">Sélection terminée</p>
-        <h2 className="mt-4 font-editorial text-3xl">Pas encore trouvé ton coup de cœur ?</h2>
-        <p className="mt-3 font-ui text-base text-muted-foreground">Découvre d'autres talents.</p>
+        <h2 className="mt-4 font-editorial text-3xl">Il te reste ton étoile de la semaine</h2>
+        <p className="mt-3 font-ui text-base text-muted-foreground">Tu n’as pas encore posé ton vote.</p>
         <div className="mt-8 flex flex-col gap-3">
-          <Button className="h-14 rounded-[10px] text-base" onClick={() => { setPhase('bonus'); setIndex(0); }}>Voir les bonus</Button>
+          {selection.some((artist) => swipes[artist.id]?.direction === 'droite') && <Button variant="outline" className="h-14 rounded-[10px]" onClick={() => { setOnlyLiked(true); setPhase('recap'); }}>Choisir parmi les artistes aimés</Button>}
+          {bonus.length > 0 && <Button className="h-14 rounded-[10px] text-base" onClick={() => { setPhase('bonus'); setIndex(0); }}>Voir les bonus</Button>}
           <button type="button" className="py-2 font-ui text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground" onClick={() => setPhase('recap')}>Terminer</button>
         </div>
       </section>
@@ -684,12 +699,12 @@ export const SwipeFlow = ({ call, token, selection, bonus, votedId, initialSwipe
     const b = badgeFor(r);
     return (
       <button key={r.id} type="button" onClick={() => openSheet(r)}
-        className={`relative aspect-[3/4] overflow-hidden rounded-[12px] border text-left transition-transform active:scale-95 ${r.id === votedId ? 'border-primary' : 'border-border'}`}>
+        className={`relative aspect-[3/5] overflow-hidden rounded-[10px] border text-left transition-transform active:scale-95 ${r.id === votedId ? 'border-primary' : 'border-border'}`}>
         <Cover r={r} className="h-full w-full" width={400} lazy />
         <span className={`absolute left-2 top-2 rounded-[8px] px-2 py-0.5 font-ui text-[11px] font-semibold ${b.cls}`}>{b.label}</span>
         <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-background/90 to-transparent p-2 pt-6">
-          <span className="block truncate font-ui text-sm font-semibold text-foreground">{r.artiste}</span>
-          {r.genre && <span className="block truncate font-ui text-xs text-foreground/75">{r.genre}</span>}
+          <span className="block break-words font-ui text-sm font-semibold leading-4 text-foreground">{r.artiste}</span>
+          {r.genre && <span className="mt-1 block break-words font-ui text-xs leading-4 text-foreground/75">{r.genre}</span>}
         </span>
       </button>
     );
@@ -716,13 +731,14 @@ export const SwipeFlow = ({ call, token, selection, bonus, votedId, initialSwipe
       <p className="mt-1 font-ui text-sm text-muted-foreground">{liked.length} aimé{liked.length > 1 ? 's' : ''} · {passed.length} passé{passed.length > 1 ? 's' : ''}</p>
 
       <div className="mt-5">
+        {onlyLiked && <Button variant="link" onClick={() => setOnlyLiked(false)}>Voir tous les artistes</Button>}
         <p className="font-ui text-xs uppercase tracking-[0.2em] text-muted-foreground">Sélection</p>
-        <div className="mt-3 grid grid-cols-3 gap-3">{selection.map(card)}</div>
+        <div className="mt-3 grid grid-cols-3 gap-3">{(onlyLiked ? selection.filter((artist) => swipes[artist.id]?.direction === 'droite') : selection).map(card)}</div>
       </div>
       {bonus.length > 0 && (
         <div className="mt-6">
           <p className="font-ui text-xs uppercase tracking-[0.2em] text-muted-foreground">Bonus</p>
-          <div className="mt-3 grid grid-cols-3 gap-3">{bonus.map(card)}</div>
+          <div className="mt-3 grid grid-cols-3 gap-3">{(onlyLiked ? bonus.filter((artist) => swipes[artist.id]?.direction === 'droite') : bonus).map(card)}</div>
         </div>
       )}
       {errorEl}

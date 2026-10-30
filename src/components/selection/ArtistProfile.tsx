@@ -1,4 +1,5 @@
 import { Instagram, Youtube, Music2, Apple, Disc3 } from 'lucide-react';
+import { SpotifyPlayer } from './SpotifyPlayer';
 
 export type Row = Record<string, string>;
 
@@ -59,11 +60,12 @@ export const toEmbed = (raw: string): string => {
   } catch { return raw; }
 };
 
-export const Player = ({ url: rawUrl, autoplay = false }: { url: string; autoplay?: boolean }) => {
+export const Player = ({ url: rawUrl, autoplay = false, onPlayback }: { url: string; autoplay?: boolean; onPlayback?: (state: { playing: boolean }) => void }) => {
   if (!rawUrl || !/^https:\/\//.test(rawUrl)) return null;
   const url = toEmbed(rawUrl);
   const allow = 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';
   const src = autoplay ? withAutoplay(url) : url;
+  if (onPlayback && new URL(url).hostname === 'open.spotify.com') return <SpotifyPlayer url={url} onPlayback={onPlayback} />;
   if (/youtube\.com|youtu\.be/.test(url)) {
     return (
       <div className="relative w-full overflow-hidden rounded-[10px] bg-muted/30" style={{ aspectRatio: '16 / 9' }}>
