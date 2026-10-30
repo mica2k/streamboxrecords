@@ -106,7 +106,7 @@
 
 /* Theme is scoped to the reporting page and its portalled selection menu. */
 .selection-dashboard {
-  --background: 210 20% 98%;
+  --background: 220 15.8% 96.3%;
   --foreground: 220 15% 14%;
   --card: 0 0% 100%;
   --card-foreground: 220 15% 14%;
@@ -124,8 +124,24 @@
   --destructive: 350 72% 43%;
   --font-ui: 'Inter', system-ui, sans-serif;
   --font-editorial: 'Inter', system-ui, sans-serif;
-  --dashboard-positive: hsl(151 48% 40%);
-  --dashboard-left: hsl(220 8% 76%);
+  --dashboard-positive: #1E7A4F;
+  --dashboard-left: #9AA0AE;
+  --dashboard-navy: #23305C;
+  --dashboard-navy-soft: #23305c15;
+  --dashboard-family-0: #23305C;
+  --dashboard-family-1: #D3264B;
+  --dashboard-family-2: #E39B2D;
+  --dashboard-family-3: #4F8A8B;
+  --dashboard-family-4: #8A6FD1;
+  --dashboard-family-5: #6B8E23;
+  --dashboard-family-6: #9AA0AE;
+  --dashboard-shadow: 0 2px 12px #23305c06;
+  --dashboard-heat-0: #edf3ef;
+  --dashboard-heat-1: #d9e9df;
+  --dashboard-heat-2: #add1bd;
+  --dashboard-heat-3: #72ae8d;
+  --dashboard-heat-4: #1E7A4F;
+  --dashboard-background-exact: #F4F5F7;
   --dashboard-votes: hsl(var(--primary));
   --dashboard-grid: hsl(var(--border));
   --dashboard-axis: hsl(var(--muted-foreground));
@@ -143,15 +159,58 @@
 }
 .selection-dashboard .dashboard-table th,
 .selection-dashboard .dashboard-table td {
-  padding: 14px 12px;
+  padding: 12px;
   border-bottom: 1px solid hsl(var(--border));
+  font-size: 12px;
 }
-.selection-dashboard .dashboard-table tbody tr:hover { background: hsl(var(--card)); }
+.selection-dashboard .dashboard-table tbody tr:hover { background: hsl(var(--muted)); }
 main.selection-dashboard { overflow-x: clip; }
 .selection-dashboard section { border-radius: 0; }
-.selection-dashboard .dashboard-genre-chart { width: 100%; height: 340px; }
-@media (max-width: 640px) {
-  .selection-dashboard .dashboard-genre-chart { height: 300px; }
+.dashboard-shell { display: grid; grid-template-columns: 226px minmax(0, 1fr); min-height: 100vh; }
+.dashboard-sidebar { display:flex; flex-direction:column; position:sticky; top:0; height:100vh; padding:28px 16px 24px; border-right:1px solid var(--dashboard-grid); background:var(--dashboard-surface); border-radius:0; }
+.dashboard-brand { display:flex; align-items:center; gap:10px; margin-bottom:48px; }
+.dashboard-brand-mark { display:grid; place-items:center; width:38px; height:38px; border-radius:8px; background:var(--dashboard-navy); color:var(--dashboard-surface); font-size:12px; font-weight:700; }
+.dashboard-nav { display:flex; flex-direction:column; gap:6px; }
+.dashboard-nav-item { justify-content:flex-start; width:100%; color:var(--dashboard-axis); font-size:12px; }
+.dashboard-nav-active { background:hsl(var(--accent)); color:hsl(var(--primary)); }
+.dashboard-workspace { min-width:0; padding:32px; }
+.dashboard-panel { min-width:0; border:1px solid var(--dashboard-grid); border-radius:12px; background:var(--dashboard-surface); padding:22px; box-shadow:var(--dashboard-shadow); }
+.dashboard-kpi { padding:20px; }
+.dashboard-filterbar { margin:24px 0; padding:16px 0; border-top:1px solid var(--dashboard-grid); border-bottom:1px solid var(--dashboard-grid); }
+.dashboard-filter { width:100%; gap:10px; font-size:11px; background:var(--dashboard-surface); }
+.dashboard-winner { padding:22px; border-radius:12px; border:1px solid var(--dashboard-grid); background:var(--dashboard-surface); border-left:4px solid var(--dashboard-votes); box-shadow:var(--dashboard-shadow); }
+.dashboard-positive { color:var(--dashboard-positive); }
+.dashboard-inactive { color:hsl(var(--destructive)); background:hsl(var(--destructive) / .035); }
+.dashboard-match { display:inline-flex; align-items:center; border-radius:4px; padding:3px 7px; color:var(--dashboard-positive); background:var(--dashboard-heat-0); font-size:10px; font-weight:600; }
+.dashboard-empty { display:grid; place-items:center; min-height:140px; padding:24px; text-align:center; font-size:13px; color:var(--dashboard-axis); }
+.dashboard-tooltip { padding:12px; border:1px solid var(--dashboard-grid); border-radius:12px; background:var(--dashboard-surface); color:var(--dashboard-ink); font-size:12px; line-height:1.7; box-shadow:var(--dashboard-shadow); }
+.dashboard-progress { width:100%; height:4px; appearance:none; border:0; border-radius:2px; background:hsl(var(--muted)); color:currentColor; }
+.dashboard-progress::-webkit-progress-bar { background:hsl(var(--muted)); border-radius:2px; }
+.dashboard-progress::-webkit-progress-value { background:currentColor; border-radius:2px; }
+.dashboard-progress::-moz-progress-bar { background:currentColor; border-radius:2px; }
+.dashboard-heat { width:100%; height:48px; border-radius:4px; font-size:11px; color:var(--dashboard-ink); }
+.dashboard-heat-0 { background:var(--dashboard-heat-0); }
+.dashboard-heat-1 { background:var(--dashboard-heat-1); }
+.dashboard-heat-2 { background:var(--dashboard-heat-2); }
+.dashboard-heat-3 { background:var(--dashboard-heat-3); }
+.dashboard-heat-4 { background:var(--dashboard-heat-4); color:var(--dashboard-surface); }
+.dashboard-skeleton { background:var(--dashboard-grid); border-radius:12px; animation:dashboardPulse 1.5s ease-in-out infinite; }
+.selection-dashboard h1,.selection-dashboard h2,.selection-dashboard h3 { font-family:var(--font-ui); }
+@keyframes dashboardPulse { 50% { opacity:.45; } }
+@media (max-width: 1023px) {
+  .dashboard-shell { display:block; }
+  .dashboard-sidebar { position:static; height:auto; padding:16px; border-right:0; border-bottom:1px solid var(--dashboard-grid); }
+  .dashboard-brand { margin-bottom:16px; }
+  .dashboard-nav { flex-direction:row; overflow-x:auto; padding-bottom:2px; }
+  .dashboard-nav-item { width:auto; flex-shrink:0; }
+  .dashboard-workspace { padding:24px 16px; }
+}
+@media (max-width: 639px) {
+  .dashboard-panel,.dashboard-winner { padding:16px; }
+  .dashboard-filter { font-size:12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .selection-dashboard *, .selection-dashboard *::before { animation:none !important; transition:opacity 200ms !important; }
 }
 
 @layer components {

@@ -287,8 +287,9 @@ Deno.serve(async (req) => {
 
   if (action === 'admin_dashboard') {
     if (!isAdmin) return json({ error: 'forbidden' }, 403)
+    if (body?.force !== undefined && typeof body.force !== 'boolean') return json({ error: 'invalid' }, 400)
     try {
-      return json(await readDashboard())
+      return json(await readDashboard(body?.force === true))
     } catch (error) {
       const known = ['dashboard_not_configured', 'dashboard_invalid_data']
       const code = error instanceof Error && known.includes(error.message) ? error.message : 'dashboard_unavailable'
