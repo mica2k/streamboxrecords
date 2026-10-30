@@ -1,5 +1,7 @@
 # Architecture Rules
 
+- Share pure voting-period calculations between the selection function and client; validate mutation week against the current Sheet-backed selection rather than a clock deadline, so countdown expiration cannot close an active lineup.
+
 - Rename investors through a service-role-only transactional function after server-side admin validation, keeping historical display names consistent without changing investor IDs or credentials.
 
 - Keep the weekly signing vote and artist follows in separate database tables because only signing votes determine rankings.
